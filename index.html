@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>风险地图 · 无处不在的风险</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <svg class="hero-mountains" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0,400 L0,260 L160,180 L300,250 L460,140 L640,230 L820,120 L1000,210 L1180,150 L1340,240 L1440,170 L1440,400 Z" fill="rgba(43,42,38,.06)"/>
+    <path d="M0,400 L0,320 L200,250 L380,300 L560,210 L760,290 L960,220 L1160,300 L1340,240 L1440,290 L1440,400 Z" fill="rgba(43,42,38,.09)"/>
+    <path d="M0,400 L0,360 L240,320 L520,345 L820,310 L1120,350 L1440,320 L1440,400 Z" fill="rgba(43,42,38,.12)"/>
+    <circle cx="1120" cy="120" r="46" fill="rgba(187,138,31,.12)"/>
+  </svg>
+  <div class="hero-inner">
+    <div class="hero-seal">安</div>
+    <h1>风险地图</h1>
+    <div class="hero-sub">—— 无处不在的风险 ——</div>
+    <div class="divider"></div>
+    <div class="tags">
+      <span class="tag">识别</span>
+      <span class="tag">远离</span>
+      <span class="tag">应对</span>
+      <span class="tag warn">珍爱生命</span>
+    </div>
+    <div class="poem">行到水穷处<span>，</span>坐看云起时</div>
+    <div class="blessing">生活安好 · 出行安好 · 岁月静好</div>
+  </div>
+  <div class="scroll-hint">向下<div class="line"></div></div>
+</header>
+
+<!-- 此刻 -->
+<div class="now-band">
+  <div class="now-inner">
+    <span class="pulse"></span>
+    <span class="now-text"><b>此刻</b> · 风险正在某处发生</span>
+    <span class="now-note" id="nowNote">每9分钟一人死于交通事故</span>
+  </div>
+</div>
+
+<!-- 风险图鉴 -->
+<section id="tujian">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">RISK ATLAS</div>
+      <h2 class="sec-title">无处不在 · 六类风险</h2>
+      <p class="sec-desc">从厨房里的猫抓狗咬，到旷野上的雷电山洪——风险不分室内户外，也不分古今。</p>
+    </div>
+    <div class="grid6">
+      <a class="rcard reveal" href="tujian.html#p0"><path d="M5 10v10h14V10"/><path d="M9 20v-5h6v5"/></svg>
+        <h3>生活日常</h3>
+        <div class="en">Daily Life</div>
+        <div class="chips"><span class="chip">猫狗咬</span><span class="chip">骨折</span><span class="chip">烫伤</span><span class="chip">触电</span></div>
+      </a>
+      <a class="rcard reveal" href="tujian.html#p1"><path d="M2 14c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 19h20"/></svg>
+        <h3>水域溺水</h3>
+        <div class="en">Water</div>
+        <div class="chips"><span class="chip">野泳</span><span class="chip">戏水</span><span class="chip">洪涝</span><span class="chip">船难</span></div>
+      </a>
+      <a class="rcard reveal" href="tujian.html#p2"><circle cx="7" cy="16" r="2"/><circle cx="17" cy="16" r="2"/><path d="M5 16h10M19 16h2"/></svg>
+        <h3>交通出行</h3>
+        <div class="en">Traffic</div>
+        <div class="chips"><span class="chip">车祸</span><span class="chip">航空</span><span class="chip">电梯</span><span class="chip">行人</span></div>
+      </a>
+      <a class="rcard reveal" href="tujian.html#p3"></svg>
+        <h3>自然灾害</h3>
+        <div class="en">Disaster</div>
+        <div class="chips"><span class="chip">火灾</span><span class="chip">雷击</span><span class="chip">地震</span><span class="chip">洪涝</span></div>
+      </a>
+      <a class="rcard reveal" href="tujian.html#p4"><circle cx="17" cy="6" r="2"/></svg>
+        <h3>户外运动</h3>
+        <div class="en">Outdoors</div>
+        <div class="chips"><span class="chip">中暑</span><span class="chip">失温</span><span class="chip">坠落</span><span class="chip">雷击</span></div>
+      </a>
+      <a class="rcard reveal" href="tujian.html#p5"><path d="M9 12l2 2 4-4"/></svg>
+        <h3>社会人身</h3>
+        <div class="en">Society</div>
+        <div class="chips"><span class="chip">诈骗</span><span class="chip">踩踏</span><span class="chip">坠物</span><span class="chip">暴力</span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 五篇章 -->
+<section id="ditu" style="background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">FIVE CHAPTERS</div>
+      <h2 class="sec-title">五个篇章 · 一座地图</h2>
+      <p class="sec-desc">从识别到应对，把风险讲成一个有诗情画意、又让人心头一紧的故事。</p>
+    </div>
+    <div class="modules">
+      <a class="mcard reveal" href="tujian.html">
+        <div class="no">壹</div>
+        <h3>风险图鉴</h3>
+        <p>六大场景逐一拆解：它是什么、怎么发生、谁易中招、如何自救。</p>
+        <div class="go">进入 →</div>
+      </a>
+      <a class="mcard reveal" href="map.html">
+        <div class="no">贰</div>
+        <h3>风险地图</h3>
+        <p>让数据落到地理上：热力可见、高发可查、季节可循、定位可达。</p>
+        <div class="go">进入 →</div>
+      </a>
+      <a class="mcard reveal" href="dongcha.html">
+        <div class="no">叁</div>
+        <h3>风险洞察</h3>
+        <p>矩阵看概率×严重度、传导链看蝴蝶效应、认知偏差看你中了几个、趋势看数据在说话。</p>
+        <div class="go">进入 →</div>
+      </a>
+      <a class="mcard reveal" href="mingren.html">
+        <div class="no">肆</div>
+        <h3>名人启示录</h3>
+        <p>十位先贤以命为鉴：王勃溺水、徐志摩空难……诗与风险的交集。</p>
+        <div class="go">进入 →</div>
+      </a>
+      <a class="mcard reveal" href="chengyu.html">
+        <div class="no">伍</div>
+        <h3>成语典故</h3>
+        <p>十则古训里的风险智慧：从杯弓蛇影到防患未然，老话最该听。</p>
+        <div class="go">进入 →</div>
+      </a>
+      <a class="mcard wide reveal" href="yingdui.html">
+        <div class="no">陆</div>
+        <h3>风险应对</h3>
+        <p>回避 · 控制 · 转移 · 自留——四步走，把"万一"扛在肩上、托付给保险、化解于预案。精算师视角的人生阶段配置。</p>
+        <div class="go">进入 →</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 季节提醒 -->
+<div class="season" id="season">
+  <div class="wrap season-inner">
+    <div class="season-label" id="seasonLabel">立秋</div>
+    <div class="season-msg" id="seasonMsg">
+      暑未尽而秋将至——<b>野泳溺水</b>仍处高发尾期；秋风起后，注意<b>用火用电</b>，老旧线路该换了。
+    </div>
+  </div>
+</div>
+
+<!-- 风险应对 引导 -->
+<section id="yingdui-teaser" style="padding:80px 0;background:var(--paper-2);border-top:1px solid var(--line)">
+  <div class="wrap" style="text-align:center">
+    <div class="sec-kicker reveal">RISK RESPONSE</div>
+    <h2 class="sec-title reveal" style="margin-top:8px">风险应对 · 四步走</h2>
+    <p class="sec-desc reveal" style="max-width:600px;margin:16px auto 0">回避 · 控制 · 转移 · 自留——把"万一"扛在肩上、托付给保险、化解于预案。精算师视角的人生阶段配置与三分钟救命清单。</p>
+    <a href="yingdui.html" class="reveal" style="display:inline-block;margin-top:28px;font-size:13px;letter-spacing:.16em;color:var(--paper);background:var(--cinnabar);border:1px solid var(--cinnabar);padding:12px 28px;border-radius:40px;transition:all .25s">进入风险应对 →</a>
+  </div>
+</section>
+
+<!-- 风险馆 引导 -->
+<section style="padding:80px 0;border-top:1px solid var(--line)">
+  <div class="wrap" style="text-align:center">
+    <div class="sec-kicker reveal">RISK PLAYGROUND</div>
+    <h2 class="sec-title reveal" style="margin-top:8px">风险馆 · 十种创意交互</h2>
+    <p class="sec-desc reveal" style="max-width:600px;margin:16px auto 0">摇签抽命运、拖天平比概率、闯密室逃生、推演人生沙盘、听风险声景、查今日指数——不是读安全手册，是亲手参与。紧张感即记忆，参与感即改变。</p>
+    <div class="reveal" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px">
+      <a href="wanqu.html" style="display:inline-block;font-size:13px;letter-spacing:.16em;color:var(--paper);background:var(--cinnabar);border:1px solid var(--cinnabar);padding:12px 28px;border-radius:40px;transition:all .25s">进入风险馆 →</a>
+      <a href="qian.html" style="display:inline-block;font-size:13px;letter-spacing:.16em;color:var(--cinnabar);border:1px solid rgba(181,61,46,.35);padding:12px 28px;border-radius:40px;transition:all .25s">摇一支签</a>
+      <a href="bingo.html" style="display:inline-block;font-size:13px;letter-spacing:.16em;color:var(--ink-2);border:1px solid var(--line-2);padding:12px 28px;border-radius:40px;transition:all .25s">测暴露分</a>
+    </div>
+  </div>
+</section>
+
+<!-- 保险中心 引导 -->
+<section style="padding:80px 0;background:var(--paper-2);border-top:1px solid var(--line)">
+  <div class="wrap" style="text-align:center">
+    <div class="sec-kicker reveal">RISK STEWARD</div>
+    <h2 class="sec-title reveal" style="margin-top:8px">风险保险中心</h2>
+    <p class="sec-desc reveal" style="max-width:600px;margin:16px auto 0">算清你的保障缺口，审计你家的风险盲区，汇总你的全站成绩——精算师视角，让风险从模糊变得可度量、可行动、可追踪。数据为尺，保障为盾，预案为甲。</p>
+    <div class="reveal" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px">
+      <a href="jinguan.html" style="display:inline-block;font-size:13px;letter-spacing:.16em;color:var(--paper);background:var(--cinnabar);border:1px solid var(--cinnabar);padding:12px 28px;border-radius:40px;transition:all .25s">进入保险中心 →</a>
+      <a href="baoxian.html" style="display:inline-block;font-size:13px;letter-spacing:.16em;color:var(--cinnabar);border:1px solid rgba(181,61,46,.35);padding:12px 28px;border-radius:40px;transition:all .25s">算保险缺口</a>
+      <a href="dangan.html" style="display:inline-block;font-size:13px;letter-spacing:.16em;color:var(--ink-2);border:1px solid var(--line-2);padding:12px 28px;border-radius:40px;transition:all .25s">查看风险档案</a>
+    </div>
+  </div>
+</section>
+
+<!-- 知识深化 引导 -->
+<section style="padding:80px 0;border-top:1px solid var(--line)">
+  <div class="wrap" style="text-align:center">
+    <div class="sec-kicker reveal">DEEPER · CHALLENGE · STORY</div>
+    <h2 class="sec-title reveal" style="margin-top:8px">知识深化 · 挑战闯关 · 叙事</h2>
+    <p class="sec-desc reveal" style="max-width:600px;margin:16px auto 0">节气风险历、冷知识馆、急救闪卡、段位赛、寓言集、一日微小说——把风险知识变成你想点进去看的故事，在闯关里犯错，总好过在现实里犯错。</p>
+    <div class="reveal" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px">
+      <a href="jieqi.html" style="display:inline-block;font-size:13px;letter-spacing:.16em;color:var(--ink-2);border:1px solid var(--line-2);padding:12px 28px;border-radius:40px;transition:all .25s">节气风险历</a>
+      <a href="lengzhishi.html" style="display:inline-block;font-size:13px;letter-spacing:.16em;color:var(--ink-2);border:1px solid var(--line-2);padding:12px 28px;border-radius:40px;transition:all .25s">冷知识馆</a>
+      <a href="duanwei.html" style="display:inline-block;font-size:13px;letter-spacing:.16em;color:var(--ink-2);border:1px solid var(--line-2);padding:12px 28px;border-radius:40px;transition:all .25s">段位赛</a>
+      <a href="wanqu.html" style="display:inline-block;font-size:13px;letter-spacing:.16em;color:var(--cinnabar);border:1px solid rgba(181,61,46,.35);padding:12px 28px;border-radius:40px;transition:all .25s">全部玩法 →</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <svg class="foot-mountains" viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0,160 L0,110 L200,70 L420,100 L660,60 L880,95 L1120,55 L1340,100 L1440,75 L1440,160 Z" fill="rgba(43,42,38,.07)"/>
+    <path d="M0,160 L0,135 L260,110 L560,128 L880,108 L1180,130 L1440,115 L1440,160 Z" fill="rgba(43,42,38,.11)"/>
+  </svg>
+  <div class="wrap foot-inner">
+    <div class="foot-creed reveal">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem reveal">行到水穷处，坐看云起时</div>
+    <div class="foot-meta">风险地图 · 岁月静好 · 原型预览</div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    const today=new Date();
+    const m=today.getMonth()+1, d=today.getDate();
+    let label="立秋", msg="暑未尽而秋将至——野泳溺水仍处高发尾期；秋风起后，注意用火用电，老旧线路该换了。";
+    if((m===6)||(m===7)||(m===8&&d<8)){label="盛夏";msg="高温中暑、野泳溺水、雷暴高发——午后少去野外水域，雷暴不下山。"}
+    else if(m===8||m===9){label="初秋";msg="暑气未尽，野泳仍险；秋风渐起，注意用火用电与一氧化碳。"}
+    else if(m===10||m===11||m===12||m===1){label="秋冬";msg="一氧化碳中毒、火灾、道路结冰——开窗通风、查线路、慢行车。"}
+    else{label="春夏";msg="过敏、溺水、蛇虫咬伤渐多——户外备药、远离野水。"}
+    const L=document.getElementById('seasonLabel');if(L)L.textContent=label;
+    const M=document.getElementById('seasonMsg');if(M)M.innerHTML=msg.replace(/(野泳溺水|用火用电|一氧化碳中毒|火灾|道路结冰|野泳|溺水|雷暴|高温中暑|蛇虫咬伤)/g,'<b>$1</b>');
+  })();
+  (function(){
+    if(!('IntersectionObserver'in window))return;
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})
+    },{threshold:.12});
+    document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+  })();
+  (function(){
+    var quotes=[
+      '每9分钟一人死于交通事故',
+      '每年5.7万人溺水死亡',
+      '火灾从冒烟到轰燃仅3-4分钟',
+      '狂犬病发病致死率近100%',
+      '热射病核心体温超40°C病死率20%-70%',
+      '中国年均约460人死于雷击',
+      '安全带降低死亡风险45%-50%',
+      '头盔降脑损伤风险74%',
+      '一氧化碳无色无味·冬季最危险',
+      '异物窒息黄金救援仅4-5分钟'
+    ];
+    var idx=0;
+    var el=document.getElementById('nowNote');
+    if(el){
+      setInterval(function(){
+        idx=(idx+1)%quotes.length;
+        el.style.opacity='0';
+        el.style.transition='opacity .4s';
+        setTimeout(function(){el.textContent=quotes[idx];el.style.opacity='1'},400);
+      },4000);
+    }
+  })();
+</script>
+</body>
+</html>

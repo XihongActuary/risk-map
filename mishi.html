@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>风险密室 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<script src="assets/share-helper.js"></script>
+<style>
+  .ms-stage{min-height:calc(100vh - 60px);padding:50px 28px 80px;display:flex;flex-direction:column;align-items:center}
+  .ms-title{text-align:center;font-family:var(--serif);font-size:clamp(28px,5vw,42px);letter-spacing:.16em;color:var(--ink);margin-bottom:10px}
+  .ms-sub{text-align:center;font-size:14px;letter-spacing:.2em;color:var(--ink-2);margin-bottom:50px;max-width:600px}
+
+  .ms-scenarios{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:560px;width:100%}
+  @media(max-width:480px){.ms-scenarios{grid-template-columns:1fr}}
+  .ms-sc-card{padding:24px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.55);cursor:pointer;transition:all .25s;text-align:center}
+  .ms-sc-card:hover{border-color:var(--cinnabar);box-shadow:0 8px 24px rgba(181,61,46,.12);transform:translateY(-2px)}
+  .ms-sc-card.done{border-color:var(--teal);opacity:.6}
+  .ms-sc-name{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--ink);margin-bottom:4px}
+  .ms-sc-desc{font-size:12px;color:var(--ink-3);letter-spacing:.1em}
+  .ms-sc-badge{margin-top:8px;font-size:11px;color:var(--teal);letter-spacing:.16em}
+
+  .ms-game{display:none;width:100%;max-width:680px}
+  .ms-game.show{display:block;animation:fadeIn .4s}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+  .ms-progress{display:flex;gap:6px;justify-content:center;margin-bottom:30px}
+  .ms-prog-dot{width:36px;height:4px;border-radius:2px;background:var(--paper-3)}
+  .ms-prog-dot.done{background:var(--teal)}
+  .ms-prog-dot.current{background:var(--cinnabar)}
+
+  .ms-scene-box{padding:28px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.55);margin-bottom:24px}
+  .ms-scene-lbl{font-size:11px;letter-spacing:.2em;color:var(--amber);margin-bottom:14px}
+  .ms-scene-text{font-size:16px;color:var(--ink);line-height:1.9;font-family:var(--serif)}
+  .ms-scene-text b{color:var(--cinnabar)}
+
+  .ms-choices{display:flex;flex-direction:column;gap:12px}
+  .ms-choice{padding:18px 20px;border:1px solid var(--line-2);border-radius:12px;background:var(--paper);cursor:pointer;transition:all .2s;font-size:15px;color:var(--ink);line-height:1.7;display:flex;align-items:flex-start;gap:12px}
+  .ms-choice:hover{border-color:var(--ink);box-shadow:0 4px 12px rgba(43,42,38,.08);transform:translateX(4px)}
+  .ms-choice .arrow{color:var(--ink-3);font-size:16px;flex-shrink:0;margin-top:2px}
+
+  .ms-result{display:none;text-align:center;max-width:500px}
+  .ms-result.show{display:block;animation:fadeIn .4s}
+  .ms-result-seal{width:64px;height:64px;border-radius:10px;margin:0 auto 20px;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:28px;color:var(--paper);transform:rotate(-4deg)}
+  .ms-result-title{font-family:var(--serif);font-size:26px;font-weight:700;letter-spacing:.1em;color:var(--ink);margin-bottom:16px}
+  .ms-result-desc{font-size:14px;color:var(--ink-2);line-height:1.9;margin-bottom:24px}
+  .ms-result-desc b{color:var(--ink)}
+  .ms-result-tip{padding:16px;border-radius:12px;background:rgba(181,61,46,.06);border:1px solid rgba(181,61,46,.15);margin-bottom:24px;font-size:14px;color:var(--ink);line-height:1.8}
+  .ms-result-tip b{color:var(--cinnabar)}
+
+  /* 分享弹窗 */
+  .share-overlay{position:fixed;inset:0;z-index:100;background:rgba(43,42,38,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:28px}
+  .share-overlay.show{display:flex;animation:fadeIn .3s}
+  .share-card{max-width:420px;width:100%;background:#f5f1e6;border-radius:16px;padding:18px;border:1px solid rgba(43,42,38,.12);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .share-card img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .share-hint{text-align:center;font-size:13px;color:var(--ink-3);margin-top:14px;letter-spacing:.08em;line-height:1.7}
+  .share-actions{display:flex;gap:12px;margin-top:18px}
+  .share-btn{flex:1;text-align:center;font-family:var(--serif);font-size:14px;letter-spacing:.12em;padding:12px 0;border-radius:30px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .25s;text-decoration:none}
+  .share-btn.primary{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html" class="active">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="ms-stage">
+  <h1 class="ms-title">风险密室</h1>
+  <div class="ms-sub">困在场景里 · 选对门才逃得出去<br>选错有后果 · 重玩即学习</div>
+
+  <div class="ms-scenarios" id="scList"></div>
+  <div class="ms-game" id="game"></div>
+</div>
+
+<!-- 分享弹窗 -->
+<div class="share-overlay" id="shareOverlay">
+  <div class="share-card">
+    <img id="shareImg" alt="分享图片">
+    <div class="share-hint">长按图片保存 · 或下载后分享到朋友圈</div>
+    <div class="share-actions">
+      <a id="downloadLink" class="share-btn" download="风险密室.png" style="text-decoration:none">下载图片</a>
+      <button class="share-btn primary" onclick="closeShare()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const games=[
+  {name:"住宅火灾",desc:"深夜 · 浓烟入室",rooms:[
+    {scene:"<b>凌晨3点</b>，烟感报警器尖响把你惊醒。你坐起来——门缝下冒着浓烟，空气中已有刺鼻气味。你只有<b>3-4分钟</b>窗口。",choices:[
+      {t:"打开房门冲出去",next:'fail',consequence:"你拉开门，浓烟涌入。烟气含一氧化碳和氰化氢——你吸入几口就昏倒在走廊。火灾亡人<b>主因不是火而是烟</b>。"},
+      {t:"先用手背试门温，门很烫——退回去",next:1},
+      {t:"爬窗户逃",next:'fail',consequence:"住高层直接跳=必死。住低层无保护跳也可能重伤。窗户是最后选项。"}
+    ]},
+    {scene:"门很烫，不能开。浓烟越来越重，你开始咳嗽。<b>必须找第二出路</b>。",choices:[
+      {t:"退到有窗的房间，关门，用湿布封门缝",next:2},
+      {t:"躲在床下等消防来",next:'fail',consequence:"烟会下沉。躲在低处虽比站着好，但<b>不封门缝=烟气渗入</b>，最终窒息。正确做法是退守有窗房间、封缝、到窗边呼救。"},
+      {t:"回卧室翻手机找钥匙再走",next:'fail',consequence:"你犹豫的每一秒，烟气都在加浓。<b>逃命不找物</b>——命比任何东西贵。"}
+    ]},
+    {scene:"你退到了有窗的卧室，关上门，用湿毛巾塞住门缝。烟暂时被挡住了。到窗边——<b>楼下一片混乱</b>。",choices:[
+      {t:"低姿弯腰，湿毛巾捂口鼻，到窗边挥动衣物呼救",next:'win',consequence:"正确！你<b>低姿避烟、封门阻烟、窗边呼救</b>——三步做对，消防赶到时你活着。"},
+      {t:"打开窗大口呼吸新鲜空气",next:'fail',consequence:"开窗造成对流，烟反而从门缝被吸入更快。保持窗户关闭或只开一条缝呼救更安全。"},
+      {t:"把床单系成绳子爬下去",next:'fail',consequence:"除非2-3层以下，否则床单绳长度和强度都不够。<b>不要拿命赌</b>。"}
+    ]}
+  ],tip:"火灾三原则：<b>低姿避烟、封门阻烟、窗边呼救</b>。装一个独立烟感，多争取2-3分钟——那就是一家人的命。"},
+  {name:"商场踩踏",desc:"节日 · 人群失控",rooms:[
+    {scene:"节日庆典，商场中庭人山人海。突然人群涌动，你被推着往前走——<b>开始感到呼吸困难</b>。",choices:[
+      {t:"逆人流方向挤出去",next:'fail',consequence:"<b>逆行=最致命错误</b>。逆人流会与对面碰撞，被推倒概率极高。"},
+      {t:"顺人流斜45°方向移动，向边缘靠",next:1},
+      {t:"蹲下抱头不动",next:'fail',consequence:"蹲下=被踩踏。在拥挤人群中静止不动是最危险的——你会被后面的人推倒。"}
+    ]},
+    {scene:"你在向边缘移动，但人群突然前涌——你被推倒了！<b>千钧一发。</b>",choices:[
+      {t:"蜷缩侧卧，双手护头颈，膝盖贴胸",next:2},
+      {t:"趴着不动",next:'fail',consequence:"趴着=胸腔被压，无法呼吸。<b>侧卧蜷缩</b>保护头颈和胸腔，留出呼吸空间。"},
+      {t:"拼命站起来",next:'fail',consequence:"被推倒后强行站起来很难，且容易再次被推倒。先<b>蜷缩保护</b>，等人群稍缓再站。"}
+    ]},
+    {scene:"你蜷缩侧卧，人群涌过。几分钟后人群稍缓，你挣扎着站了起来——<b>已到出口附近</b>。",choices:[
+      {t:"立即从最近的出口撤离，离开密集区",next:'win',consequence:"正确！你<b>顺人流斜移、蜷缩保护、抓住间隙撤离</b>——三步做对，你活着出来了。"},
+      {t:"回去找同伴",next:'fail',consequence:"人群刚缓，二次拥挤风险仍在。<b>先自保撤离</b>，到安全处再联系。"},
+      {t:"留下来看热闹",next:'fail',consequence:"踩踏可二次发生。<b>立刻离开密集区</b>。看热闹是最致命的好奇心。"}
+    ]}
+  ],tip:"踩踏三原则：<b>顺人流斜移边缘、蜷缩侧卧护头颈、抓住间隙速撤离</b>。节日密集场所，靠近柱子/墙边=靠近安全。"},
+  {name:"山洪暴发",desc:"峡谷 · 水涨骤至",rooms:[
+    {scene:"你在峡谷溪边徒步。天没下雨，但上游山色发暗——溪水突然变浑、水位在涨。<b>山洪可能几分钟内到。</b>",choices:[
+      {t:"往溪流下游跑",next:'fail',consequence:"下游是洪水行进方向，<b>你跑不过洪水</b>。山洪速度可达每秒数米。"},
+      {t:"立即向高处跑——爬上山坡/高地",next:1},
+      {t:"在原地等看水涨多高",next:'fail',consequence:"犹豫=死亡。山洪从上游到下游可能只要<b>几分钟</b>。水变浑就是信号——立即撤离。"}
+    ]},
+    {scene:"你向高处跑，但前方有陡壁。洪水已至，水声轰鸣。<b>身后溪谷已被淹没。</b>",choices:[
+      {t:"找大树爬上去",next:'fail',consequence:"山洪夹带石头树木，树会被冲倒。<b>高地>树上</b>。"},
+      {t:"找一块高出水面的岩台/高地等待",next:2},
+      {t:"跳进水里游向对岸",next:'fail',consequence:"山洪流速极快、夹带碎石，<b>人无法在山洪中游泳</b>。"}
+    ]},
+    {scene:"你爬上了高岩台。洪水在脚下翻涌。水开始退了——但<b>很慢</b>。",choices:[
+      {t:"等水完全退去后再下山，沿山脊走回安全区",next:'win',consequence:"正确！你<b>见信号即撤、上高地等待、水退后沿高处走</b>——三步做对，你活下来了。"},
+      {t:"水刚退一点就急着下来",next:'fail',consequence:"山洪可二次涨潮。<b>等水完全退去</b>再移动。急于下山可能遭遇泥石流或二次洪峰。"},
+      {t:"沿溪谷原路返回",next:'fail',consequence:"溪谷被冲刷后路毁、淤泥深、可能二次洪。<b>沿山脊高处走</b>回安全区。"}
+    ]}
+  ],tip:"山洪三原则：<b>水变浑即撤、向高处跑、等水退后再走</b>。峡谷徒步口诀——'看天色、听水声、站位高'。"},
+  {name:"电梯故障",desc:"轿厢 · 突然坠落",rooms:[
+    {scene:"电梯突然剧烈震动，灯光闪烁，你感觉在<b>急速下坠</b>。",choices:[
+      {t:"按亮所有楼层按钮，背靠电梯壁半蹲",next:1},
+      {t:"跳起来减少冲击",next:'fail',consequence:"<b>跳跃无用且危险</b>——你无法预判落地时机，且跳跃可能撞伤头部。"},
+      {t:"躺平在地上",next:'fail',consequence:"躺平不如半蹲——半蹲能让膝盖吸收冲击，背靠壁保护脊柱。"}
+    ]},
+    {scene:"你按亮了所有楼层、背靠壁半蹲。电梯停住了，但门打不开——<b>被困在两层之间</b>。",choices:[
+      {t:"用紧急呼叫按钮或电话求助，安静等待",next:2},
+      {t:"扒门试图爬出去",next:'fail',consequence:"<b>扒门=最危险</b>——电梯停在两层之间，外是井道，爬出可能坠入井道。"},
+      {t:"大声呼喊拍打电梯门",next:'fail',consequence:"过度消耗体力+氧气。<b>用紧急按钮或电话</b>求助，安静等待。"}
+    ]},
+    {scene:"你按了紧急按钮，救援在路上。但你开始感到闷热——<b>空气似乎在变少</b>。",choices:[
+      {t:"蹲下保持冷静，深呼吸放缓，等待救援",next:'win',consequence:"正确！你<b>按按钮+不扒门+省氧等待</b>——三步做对。电梯不是密封的，不会窒息，保持冷静省体力是关键。"},
+      {t:"继续大声呼喊求救",next:'fail',consequence:"大声呼喊消耗氧气和体力。电梯有通风口不会窒息——<b>安静等待</b>更安全。"},
+      {t:"试图撬开顶部逃生口",next:'fail',consequence:"顶部逃生口从外面打开更安全，从里面撬可能触碰井道设备。<b>等待专业救援</b>。"}
+    ]}
+  ],tip:"电梯三原则：<b>按所有楼层、背壁半蹲、不扒门等待</b>。电梯有通风口不会窒息——困住时最危险的不是缺氧，是你的慌乱。"}
+];
+let cleared=[];
+function renderScList(){
+  const list=document.getElementById('scList');
+  list.innerHTML='';
+  list.style.display='grid';
+  games.forEach((g,i)=>{
+    const card=document.createElement('div');
+    const done=cleared.includes(i);
+    card.className='ms-sc-card'+(done?' done':'');
+    card.innerHTML=`<div class="ms-sc-name">${g.name}</div><div class="ms-sc-desc">${g.desc}</div>${done?'<div class="ms-sc-badge">已通关</div>':''}`;
+    card.onclick=()=>startGame(i);
+    list.appendChild(card);
+  });
+}
+let currentGame=null,currentRoom=0;
+function startGame(idx){
+  currentGame=games[idx];currentRoom=0;
+  document.getElementById('scList').style.display='none';
+  const game=document.getElementById('game');
+  game.classList.add('show');
+  renderRoom();
+}
+function renderRoom(){
+  const room=currentGame.rooms[currentRoom];
+  const game=document.getElementById('game');
+  let dots='';
+  for(let i=0;i<currentGame.rooms.length+1;i++){
+    dots+=`<div class="ms-prog-dot${i<currentRoom?' done':''}${i===currentRoom?' current':''}"></div>`;
+  }
+  game.innerHTML=`
+    <div class="ms-progress">${dots}</div>
+    <div class="ms-scene-box"><div class="ms-scene-lbl">场景 ${currentRoom+1}/${currentGame.rooms.length}</div><div class="ms-scene-text">${room.scene}</div></div>
+    <div class="ms-choices">
+      ${room.choices.map((c,i)=>`<div class="ms-choice" onclick="chooseDoor(${i})"><span class="arrow">→</span><div>${c.t}</div></div>`).join('')}
+    </div>
+  `;
+}
+function chooseDoor(i){
+  const room=currentGame.rooms[currentRoom];
+  const choice=room.choices[i];
+  const game=document.getElementById('game');
+  if(choice.next==='fail'){
+    game.innerHTML=`
+      <div class="ms-result show">
+        <div class="ms-result-seal" style="background:var(--cinnabar)">败</div>
+        <div class="ms-result-title">选错了</div>
+        <div class="ms-result-desc">${choice.consequence}</div>
+        <div class="ms-result-tip">${currentGame.tip}</div>
+        <button class="em-btn primary" onclick="restartRoom()" style="font-size:14px;letter-spacing:.14em;padding:11px 32px;border-radius:30px;cursor:pointer;border:1px solid var(--cinnabar);background:var(--cinnabar);color:var(--paper)">重新来过 →</button>
+      </div>
+    `;
+  }else if(choice.next==='win'){
+    cleared.push(games.indexOf(currentGame));
+    try{localStorage.setItem('rm_mishi_cleared',cleared.length)}catch(e){}
+    game.innerHTML=`
+      <div class="ms-result show">
+        <div class="ms-result-seal" style="background:var(--teal)">通</div>
+        <div class="ms-result-title">通关！逃生成功</div>
+        <div class="ms-result-desc">${choice.consequence}</div>
+        <div class="ms-result-tip">${currentGame.tip}</div>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button class="em-btn" onclick="shareMishi('${currentGame.name}')" style="font-size:14px;letter-spacing:.14em;padding:11px 32px;border-radius:30px;cursor:pointer;border:1px solid var(--line-2);background:var(--paper);color:var(--ink-2)">分享通关</button>
+          <button class="em-btn" onclick="backToStart()" style="font-size:14px;letter-spacing:.14em;padding:11px 32px;border-radius:30px;cursor:pointer;border:1px solid var(--line-2);background:var(--paper);color:var(--ink-2)">换个密室 →</button>
+        </div>
+      </div>
+    `;
+  }else{
+    currentRoom=choice.next;
+    renderRoom();
+  }
+}
+function restartRoom(){currentRoom=0;renderRoom()}
+function backToStart(){
+  document.getElementById('game').classList.remove('show');
+  document.getElementById('game').innerHTML='';
+  renderScList();
+}
+function shareMishi(name){
+  var canvas=document.createElement('canvas');
+  canvas.width=600;canvas.height=880;
+  var ctx=canvas.getContext('2d');
+
+  ctx.fillStyle='#f5f1e6';ctx.fillRect(0,0,600,880);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,600,8);
+  ctx.fillStyle='rgba(43,42,38,.07)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,100);
+  ctx.quadraticCurveTo(80,50,160,80);ctx.quadraticCurveTo(240,110,320,70);
+  ctx.quadraticCurveTo(400,40,480,75);ctx.quadraticCurveTo(540,90,600,65);
+  ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(43,42,38,.11)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,125);
+  ctx.quadraticCurveTo(120,95,240,115);ctx.quadraticCurveTo(360,130,480,105);
+  ctx.quadraticCurveTo(540,95,600,110);ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+
+  ctx.save();ctx.translate(530,25);ctx.rotate(-0.06);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,40,40);
+  ctx.fillStyle='#f5f1e6';ctx.font='700 22px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('安',20,22);
+  ctx.restore();
+
+  ctx.fillStyle='#2b2a26';ctx.font='700 26px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.fillText('风险密室',300,225);
+  ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('RISK ESCAPE · 风险地图',300,248);
+
+  ctx.strokeStyle='rgba(43,42,38,.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(120,270);ctx.lineTo(480,270);ctx.stroke();
+
+  ctx.font='700 20px "Noto Serif SC",serif';ctx.fillStyle='#2b2a26';
+  ctx.fillText('通关场景',300,315);
+  ctx.fillStyle='#b53d2e';ctx.font='700 36px "Noto Serif SC",serif';
+  ctx.fillText(name,300,365);
+  ctx.font='400 14px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  shareHelper.wrapText(ctx,'你能在火场、洪水、踩踏、电梯中选对门吗？来挑战你的逃生本能。',300,420,480,24);
+  ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#9a9590';
+  shareHelper.wrapText(ctx,'选错有后果，重玩即学习——在密室里犯过错，现实里就记得。',300,490,480,22);
+
+  ctx.strokeStyle='rgba(43,42,38,.1)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(80,580);ctx.lineTo(520,580);ctx.stroke();
+
+  shareHelper.drawWebQRPlaceholder(ctx,95,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码访问\n风险地图网站',155,745,120,16);
+  shareHelper.drawGZHQR(ctx,385,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码关注\n西红精算公众号',445,745,120,16);
+
+  shareHelper.drawFooter(ctx,600,820,'风险地图');
+
+  var dataUrl=canvas.toDataURL('image/png');
+  document.getElementById('shareImg').src=dataUrl;
+  document.getElementById('downloadLink').href=dataUrl;
+  document.getElementById('shareOverlay').classList.add('show');
+}
+function closeShare(){document.getElementById('shareOverlay').classList.remove('show')}
+document.getElementById('shareOverlay').addEventListener('click',function(e){if(e.target===this)closeShare()});
+renderScList();
+</script>
+</body>
+</html>

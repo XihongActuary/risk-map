@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>一日风险微小说 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<script src="assets/share-helper.js"></script>
+<style>
+  .wx-stage{min-height:calc(100vh - 60px);padding:50px 28px 80px}
+  .wx-head{text-align:center;margin-bottom:36px}
+  .wx-head h1{font-family:var(--serif);font-size:clamp(28px,5vw,44px);letter-spacing:.14em;color:var(--ink)}
+  .wx-head .sub{margin-top:12px;font-size:14px;color:var(--ink-2);letter-spacing:.2em}
+  .wx-head .desc{margin-top:10px;font-size:13px;color:var(--ink-3);max-width:560px;margin-left:auto;margin-right:auto;line-height:1.8}
+
+  .wx-score-bar{max-width:600px;margin:0 auto 30px;display:flex;align-items:center;gap:14px;justify-content:center}
+  .wx-score-lbl{font-size:13px;color:var(--ink-2);letter-spacing:.12em}
+  .wx-score-track{flex-grow:1;max-width:300px;height:8px;border-radius:4px;background:var(--paper-2);overflow:hidden}
+  .wx-score-fill{height:100%;background:var(--cinnabar);border-radius:4px;transition:width .4s;width:0}
+  .wx-score-val{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--cinnabar)}
+  .wx-score-val .max{font-size:13px;color:var(--ink-3)}
+
+  .wx-segments{max-width:680px;margin:0 auto}
+  .wx-seg{margin-bottom:20px;background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:14px;padding:20px 22px;transition:all .3s}
+  .wx-seg.found{border-color:rgba(47,107,90,.2)}
+  .wx-seg-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .wx-time{font-family:var(--serif);font-size:14px;color:var(--cinnabar);letter-spacing:.06em;font-weight:700;flex-shrink:0}
+  .wx-seg-title{font-size:14px;color:var(--ink-2);letter-spacing:.08em}
+  .wx-narrative{font-family:var(--serif);font-size:16px;color:var(--ink);line-height:2.1;letter-spacing:.04em}
+  .wx-risk-word{position:relative;cursor:pointer;border-bottom:2px dashed var(--ink-3);transition:all .2s;display:inline}
+  .wx-risk-word:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
+  .wx-risk-word.found{border-bottom:none;background:rgba(181,61,46,.08);color:var(--cinnabar);border-radius:4px;padding:0 4px}
+  .wx-risk-reveal{display:none;margin-top:10px;padding:12px 16px;border-radius:8px;background:rgba(181,61,46,.05);border-left:3px solid var(--cinnabar);font-size:13px;color:var(--ink-2);line-height:1.7}
+  .wx-risk-reveal.show{display:block;animation:fadeIn .3s}
+  .wx-risk-reveal b{color:var(--cinnabar)}
+  .wx-seg-check{margin-left:auto;font-size:11px;color:var(--ink-3);letter-spacing:.1em;white-space:nowrap}
+  .wx-seg.found .wx-seg-check{color:var(--teal)}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .wx-complete{text-align:center;padding:30px 20px;margin-top:20px;display:none}
+  .wx-complete.show{display:block;animation:fadeIn .5s}
+  .wx-complete h2{font-family:var(--serif);font-size:24px;color:var(--ink);margin-bottom:14px;letter-spacing:.1em}
+  .wx-complete p{font-size:14px;color:var(--ink-2);line-height:1.8;margin-bottom:24px;max-width:480px;margin-left:auto;margin-right:auto}
+  .wx-complete-btn{font-family:var(--serif);font-size:15px;letter-spacing:.16em;color:var(--paper);background:var(--cinnabar);border:none;padding:12px 32px;border-radius:40px;cursor:pointer;transition:all .25s}
+  .wx-complete-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(181,61,46,.3)}
+
+  .wx-hint{text-align:center;font-size:12px;color:var(--ink-3);letter-spacing:.12em;margin-bottom:20px}
+
+  /* 分享弹窗 */
+  .share-overlay{position:fixed;inset:0;z-index:100;background:rgba(43,42,38,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:28px}
+  .share-overlay.show{display:flex;animation:fadeIn .3s}
+  .share-card{max-width:420px;width:100%;background:#f5f1e6;border-radius:16px;padding:18px;border:1px solid rgba(43,42,38,.12);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .share-card img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .share-hint{text-align:center;font-size:13px;color:var(--ink-3);margin-top:14px;letter-spacing:.08em;line-height:1.7}
+  .share-actions{display:flex;gap:12px;margin-top:18px}
+  .share-btn{flex:1;text-align:center;font-family:var(--serif);font-size:14px;letter-spacing:.12em;padding:12px 0;border-radius:30px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .25s;text-decoration:none}
+  .share-btn.primary{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html" class="active">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wx-stage">
+  <div class="wx-head">
+    <h1>一日风险微小说</h1>
+    <div class="sub">从起床到入睡 · 你能找出多少个风险？</div>
+    <div class="desc">一个普通人的一天——起床、做早餐、出门、通勤、上班、午饭、下班、回家、睡觉。<br>看起来平淡无奇，但每一段都暗藏风险伏笔。<b>点击虚线下划线的词语</b>，把它们找出来。</div>
+  </div>
+
+  <div class="wx-hint">↑ 虚线下划线 = 风险伏笔，点击揭示 ↑</div>
+
+  <div class="wx-score-bar">
+    <span class="wx-score-lbl">已发现风险</span>
+    <div class="wx-score-track"><div class="wx-score-fill" id="scoreFill"></div></div>
+    <span class="wx-score-val" id="scoreVal">0<span class="max"> / 12</span></span>
+  </div>
+
+  <div class="wx-segments" id="segments"></div>
+
+  <div class="wx-complete" id="completeBox">
+    <h2 id="completeTitle">你完成了一天的检视</h2>
+    <p id="completeMsg"></p>
+    <button class="wx-complete-btn" onclick="shareResult()">分享我的一日风险检视</button>
+  </div>
+</div>
+
+<!-- 分享弹窗 -->
+<div class="share-overlay" id="shareOverlay">
+  <div class="share-card">
+    <img id="shareImg" alt="分享图片">
+    <div class="share-hint">长按图片保存 · 或下载后分享到朋友圈</div>
+    <div class="share-actions">
+      <a id="downloadLink" class="share-btn" download="一日风险微小说.png" style="text-decoration:none">下载图片</a>
+      <button class="share-btn primary" onclick="closeShare()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-mountains">
+    <svg viewBox="0 0 1120 160" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0 160 L0 100 Q140 40 280 80 Q420 20 560 70 Q700 30 840 75 Q980 25 1120 80 L1120 160Z" fill="rgba(43,42,38,.06)"/><path d="M0 160 L0 120 Q200 70 400 100 Q600 50 800 95 Q1000 60 1120 100 L1120 160Z" fill="rgba(43,42,38,.04)"/></svg>
+  </div>
+  <div class="foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处 · 坐看云起时</div>
+    <div class="foot-meta">生活安好 · 出行安好 · 岁月静好</div>
+  </div>
+</footer>
+
+<script>
+var segments=[
+  {time:"06:30",title:"起床",text:'闹钟响了，你从枕边拿起<rw>充电过夜的手机</rw>。刷牙时，<rw>充电式牙刷</rw>底座还连着插座，你顺手就往嘴里送。洗漱完毕，你匆匆出了卫生间。',risks:["手机整夜充电放枕边——劣质充电器漏电或电池老化鼓包有起火风险。充电时不要放枕边，充电线破损及时更换。","充电式牙刷底座连电沾水——浴室潮湿环境下绝缘不良可能漏电。湿手不碰充电设备，建议浴室装漏电保护器。"]},
+  {time:"07:00",title:"做早餐",text:'你打开<rw>燃气灶</rw>煎鸡蛋，顺手热了一杯牛奶。等蛋的时候刷手机，刷着刷着忘了时间——锅里的油烟冒出来了。你关了火，端着早餐坐到餐桌前。',risks:["燃气灶使用时人不能离——离开灶台是厨房火灾最常见原因。油烟冒出来意味着油温过高，已接近自燃点。做饭时不要刷手机，厨房备一个灭火器。"]},
+  {time:"07:30",title:"出门",text:'你抓起包就往外走。电梯来了，你走进去，<rw>电梯门正在关</rw>，你伸手挡了一下。到了楼下，你骑上电动车，<rw>没戴头盔</rw>就出发了。',risks:["伸手挡正在关闭的电梯门——电梯门感应有盲区，夹住可能造成伤害。等下一趟或按开门键。","骑电动车不戴头盔——摩托车头盔可降低脑损伤74%、死亡42%。电动车同样应该戴。"]},
+  {time:"08:00",title:"通勤",text:'路上有点堵，你低头看了<rw>一眼手机</rw>——就几秒钟。前方车突然刹了，你猛打方向盘，好在有惊无险。到了公司楼下，你把车<rw>停在了货车右边</rw>。',risks:["开车看手机——几秒钟视线离开路面，以60km/h行驶3秒就是50米盲开。这是追尾事故的常见原因。","停在货车右侧盲区——大型货车右侧有巨大盲区，转弯时司机看不到你。不要停在货车右侧，尤其大型车转弯时。"]},
+  {time:"09:00",title:"到办公室",text:'你把<rw>充电宝插在插线板上</rw>充着电，顺手把手机也插到了同一个插线板上。桌面上的<rw>插线板串了两个</rw>，各种线缠在一起。',risks:["充电宝和手机同插一个插线板——总功率可能超载，充电宝受热或过充有起火风险。充电宝不放过夜充电、不与高功率设备共用插线板。","插线板串联——插线板串联使用是家庭/办公火灾常见原因。大功率设备应使用独立墙壁插座。"]},
+  {time:"12:30",title:"午饭",text:'你从冰箱里拿出昨天晚上剩的<rw>炒饭</rw>，没热透就吃了。下午两点，你开始觉得肚子不舒服。',risks:["隔夜炒饭不热透——米饭中的蜡样芽孢杆菌耐热，不充分加热可致食物中毒。隔夜饭要彻底加热至中心70°C以上，最好少做少吃。"]},
+  {time:"15:00",title:"下午",text:'你<rw>坐了三个小时</rw>没动，腰有点酸，起来活动了一下，感觉好多了。窗外阳光很好，你想出去走走，但看了看待办事项，还是算了。',risks:["久坐不动——久坐超过2小时，深静脉血栓风险升高，长期增加心脑血管疾病风险。每1-2小时起身活动5分钟，伸伸腿、走几步。"]},
+  {time:"18:30",title:"下班",text:'同事聚餐，你喝了几杯酒。散场时有人说帮你叫代驾，你说不用——「没喝多少，<rw>自己能开</rw>」。',risks:["酒驾——酒精影响判断力和反应速度，酒驾致事故率是正常驾车的7-10倍。「没喝多少」是酒驾者最常说的话。叫代驾或打车，几十块钱的事。"]},
+  {time:"20:00",title:"回家",text:'到家了，你打开<rw>电暖器</rw>放在沙发旁边，外套顺手搭在上面。有点冷，你把门窗都关紧了，打开燃气热水器洗了个澡。',risks:["电暖器旁放衣物——电暖器高温可引燃附近可燃物。保持至少1米距离，不要搭衣物在上面。","门窗紧闭+燃气热水器——如果热水器装在浴室内或通风不良，一氧化碳无色无味，可在不知不觉中中毒。燃气热水器不装浴室内，保持通风。"]},
+  {time:"23:00",title:"睡前",text:'你把手机插上充电，<rw>放在枕边</rw>。卧室窗户关得严严实实，你检查了一下门锁，关灯，睡了。',risks:["手机充电放枕边——劣质充电器漏电有触电风险，电池老化鼓包有起火风险。充电时不要放枕边，充电线破损及时更换。卧室紧闭——冬季门窗紧闭，如有燃气设备或一氧化碳来源，中毒风险升高。保持卧室有通风缝隙。"]}
+];
+
+var foundCount=0;
+var totalRisks=0;
+segments.forEach(function(s){totalRisks+=s.risks.length});
+
+var container=document.getElementById('segments');
+segments.forEach(function(seg,si){
+  var segEl=document.createElement('div');
+  segEl.className='wx-seg';
+  segEl.id='seg_'+si;
+
+  var text=seg.text;
+  var riskWords=text.match(/<rw>(.*?)<\/rw>/g);
+  var textHtml=text.replace(/<rw>(.*?)<\/rw>/g,function(m,word){
+    return '<span class="wx-risk-word" data-seg="'+si+'" data-word="'+word+'">'+word+'</span>';
+  });
+
+  segEl.innerHTML=
+    '<div class="wx-seg-head">'+
+      '<span class="wx-time">'+seg.time+'</span>'+
+      '<span class="wx-seg-title">'+seg.title+'</span>'+
+      '<span class="wx-seg-check" id="check_'+si+'">'+seg.risks.length+'个风险伏笔</span>'+
+    '</div>'+
+    '<div class="wx-narrative">'+textHtml+'</div>'+
+    '<div class="wx-risk-reveal" id="reveal_'+si+'"></div>';
+
+  container.appendChild(segEl);
+});
+
+document.querySelectorAll('.wx-risk-word').forEach(function(w){
+  w.addEventListener('click',function(){
+    if(this.classList.contains('found'))return;
+    this.classList.add('found');
+    foundCount++;
+    updateScore();
+
+    var segIdx=parseInt(this.dataset.seg);
+    var word=this.dataset.word;
+    var seg=segments[segIdx];
+
+    // Find which risk index this word corresponds to
+    var riskIdx=0;
+    var rawText=seg.text;
+    var words=rawText.match(/<rw>(.*?)<\/rw>/g).map(function(m){return m.replace(/<\/?rw>/g,'')});
+    for(var i=0;i<words.length;i++){
+      if(words[i]===word){riskIdx=i;break}
+    }
+
+    var reveal=document.getElementById('reveal_'+segIdx);
+    var existing=reveal.innerHTML;
+    reveal.innerHTML=existing+'<div style="margin-bottom:8px"><b>'+word+'</b>：'+seg.risks[riskIdx]+'</div>';
+    reveal.classList.add('show');
+
+    // Check if all risks in this segment found
+    var segEl=document.getElementById('seg_'+si);
+    var allFound=segEl.querySelectorAll('.wx-risk-word:not(.found)').length===0;
+    if(allFound){
+      segEl.classList.add('found');
+      document.getElementById('check_'+si).textContent='全部找出 ✓';
+    }
+
+    // Check if all found
+    if(foundCount>=totalRisks){
+      setTimeout(showComplete,500);
+    }
+  });
+});
+
+function updateScore(){
+  var pct=foundCount/totalRisks*100;
+  document.getElementById('scoreFill').style.width=pct+'%';
+  document.getElementById('scoreVal').innerHTML=foundCount+'<span class="max"> / '+totalRisks+'</span>';
+}
+
+function showComplete(){
+  var box=document.getElementById('completeBox');
+  var msg=document.getElementById('completeMsg');
+  var pct=Math.round(foundCount/totalRisks*100);
+  var msgText;
+  if(pct===100){
+    msgText='你找出了全部 '+totalRisks+' 个风险伏笔——你的风险嗅觉比大多数人灵敏。<br>但找出风险只是第一步——更重要的是<b>行动</b>：改掉那些你也在做的小习惯。';
+  } else if(pct>=70){
+    msgText='你找到了 '+foundCount+' / '+totalRisks+' 个风险——不错！<br>回顾一下哪些没找到，它们可能就是你日常生活中被忽视的盲区。';
+  } else {
+    msgText='你找到了 '+foundCount+' / '+totalRisks+' 个风险。<br>日常生活中有太多被忽视的风险——重新看看这一天，找出那些你漏掉的。';
+  }
+  msg.innerHTML=msgText;
+  box.classList.add('show');
+}
+
+function shareResult(){
+  var pct=Math.round(foundCount/totalRisks*100);
+
+  var canvas=document.createElement('canvas');
+  canvas.width=600;canvas.height=880;
+  var ctx=canvas.getContext('2d');
+
+  ctx.fillStyle='#f5f1e6';ctx.fillRect(0,0,600,880);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,600,8);
+  ctx.fillStyle='rgba(43,42,38,.07)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,100);
+  ctx.quadraticCurveTo(80,50,160,80);ctx.quadraticCurveTo(240,110,320,70);
+  ctx.quadraticCurveTo(400,40,480,75);ctx.quadraticCurveTo(540,90,600,65);
+  ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(43,42,38,.11)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,125);
+  ctx.quadraticCurveTo(120,95,240,115);ctx.quadraticCurveTo(360,130,480,105);
+  ctx.quadraticCurveTo(540,95,600,110);ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+
+  ctx.save();ctx.translate(530,25);ctx.rotate(-0.06);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,40,40);
+  ctx.fillStyle='#f5f1e6';ctx.font='700 22px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('安',20,22);
+  ctx.restore();
+
+  ctx.fillStyle='#2b2a26';ctx.font='700 26px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.fillText('一日风险微小说',300,225);
+  ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('RISK DETECTIVE · 风险地图',300,248);
+
+  ctx.strokeStyle='rgba(43,42,38,.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(120,270);ctx.lineTo(480,270);ctx.stroke();
+
+  ctx.font='700 48px "Noto Serif SC",serif';ctx.fillStyle='#b53d2e';
+  ctx.fillText(foundCount+' / '+totalRisks,300,340);
+  ctx.font='700 20px "Noto Serif SC",serif';ctx.fillStyle='#2b2a26';
+  ctx.fillText('今日风险嗅觉',300,385);
+  ctx.font='400 15px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('找出 '+foundCount+' 个，占比 '+pct+'%',300,415);
+
+  ctx.font='400 14px "Noto Sans SC",sans-serif';ctx.fillStyle='#2b2a26';
+  var hint='普通人的一天里藏着 '+totalRisks+' 个风险伏笔。看似平淡的日常，往往是最容易被忽视的风险场。';
+  shareHelper.wrapText(ctx,hint,300,460,460,24);
+
+  ctx.strokeStyle='rgba(43,42,38,.1)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(80,580);ctx.lineTo(520,580);ctx.stroke();
+
+  shareHelper.drawWebQRPlaceholder(ctx,95,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码访问\n风险地图网站',155,745,120,16);
+  shareHelper.drawGZHQR(ctx,385,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码关注\n西红精算公众号',445,745,120,16);
+
+  shareHelper.drawFooter(ctx,600,820,'风险地图');
+
+  var dataUrl=canvas.toDataURL('image/png');
+  document.getElementById('shareImg').src=dataUrl;
+  document.getElementById('downloadLink').href=dataUrl;
+  document.getElementById('shareOverlay').classList.add('show');
+}
+function closeShare(){document.getElementById('shareOverlay').classList.remove('show')}
+
+document.getElementById('shareOverlay').addEventListener('click',function(e){if(e.target===this)closeShare()});
+</script>
+</body>
+</html>

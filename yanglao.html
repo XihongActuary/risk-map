@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>养老年金测算 · 保险中心 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="assets/share-helper.js"></script>
+<style>
+  .yl-hero{min-height:46vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:54px 28px 30px;position:relative;overflow:hidden}
+  .yl-hero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(180deg,transparent,rgba(181,61,46,.04));pointer-events:none}
+  .yl-hero .yl-seal{width:60px;height:60px;border-radius:50%;background:var(--cinnabar);color:var(--paper);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:28px;font-weight:700;margin-bottom:20px;box-shadow:0 8px 28px rgba(181,61,46,.2)}
+  .yl-hero h1{font-family:var(--serif);font-size:clamp(28px,5vw,42px);letter-spacing:.12em;color:var(--ink)}
+  .yl-hero .sub{margin-top:12px;font-size:14px;color:var(--ink-2);letter-spacing:.18em}
+  .yl-hero .creed{margin-top:16px;font-family:var(--serif);font-size:13px;letter-spacing:.22em;color:var(--amber)}
+
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px}
+  .sec{margin:46px 0}
+  .sec-title{font-family:var(--serif);font-size:23px;font-weight:700;letter-spacing:.08em;color:var(--ink);display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .sec-title .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:rgba(181,61,46,.08);color:var(--cinnabar);font-size:15px;font-weight:700;flex-shrink:0}
+  .sec-desc{font-size:13px;color:var(--ink-3);line-height:1.8;margin:8px 0 18px;max-width:760px}
+
+  .card{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:16px;padding:26px 24px}
+  .chart-box{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+  .chart-box canvas{width:100%!important}
+
+  .callouts{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px}
+  .callout{flex:1;min-width:200px;background:rgba(47,107,90,.05);border:1px solid rgba(47,107,90,.15);border-radius:12px;padding:14px 16px}
+  .callout .k{font-size:12px;color:var(--teal);letter-spacing:.1em}
+  .callout .v{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--ink);margin-top:4px}
+  .callout .d{font-size:11px;color:var(--ink-3);margin-top:3px;line-height:1.5}
+
+  /* 参数面板 */
+  .params{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 22px}
+  @media(max-width:680px){.params{grid-template-columns:1fr}}
+  .field label{display:block;font-size:13px;color:var(--ink-2);margin-bottom:7px;letter-spacing:.05em}
+  .field .hint{font-size:11px;color:var(--ink-3);margin-left:6px}
+  .field input[type=number]{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:var(--serif);color:var(--ink);background:rgba(255,255,255,.7);outline:none;transition:border-color .2s}
+  .field input[type=number]:focus{border-color:var(--cinnabar)}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg label{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--ink-2);cursor:pointer;background:rgba(255,255,255,.6);transition:all .2s}
+  .seg input{display:none}
+  .seg input:checked+span{color:var(--cinnabar);font-weight:600}
+  .seg label:has(input:checked){border-color:rgba(181,61,46,.4);background:rgba(181,61,46,.05)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .chip{padding:8px 14px;border:1px solid var(--line);border-radius:20px;font-size:13px;color:var(--ink-2);cursor:pointer;background:rgba(255,255,255,.6);transition:all .2s}
+  .chip.active{border-color:var(--cinnabar);color:var(--cinnabar);background:rgba(181,61,46,.06)}
+
+  /* 结果 */
+  .res-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:18px}
+  @media(max-width:680px){.res-grid{grid-template-columns:1fr}}
+  .res{background:linear-gradient(135deg,rgba(181,61,46,.05),rgba(187,138,31,.03));border:1px solid rgba(181,61,46,.15);border-radius:14px;padding:20px 22px}
+  .res .lab{font-size:12px;color:var(--ink-3);letter-spacing:.08em}
+  .res .big{font-family:var(--serif);font-size:30px;font-weight:700;color:var(--cinnabar);margin-top:6px;line-height:1.1}
+  .res .big small{font-size:14px;color:var(--ink-3);font-weight:400;margin-left:4px}
+  .res .note{font-size:11px;color:var(--ink-3);margin-top:6px;line-height:1.5}
+  .res .amt{font-family:var(--serif);font-size:30px;font-weight:700;color:var(--teal);line-height:1.1}
+  .res .amt small{font-size:14px;color:var(--ink-3);font-weight:400;margin-left:4px}
+  .res.full{grid-column:1/-1;background:linear-gradient(135deg,rgba(47,107,90,.10),rgba(187,138,31,.05));border-color:rgba(47,107,90,.25)}
+  .res.full .big{font-size:38px;color:var(--teal)}
+  .formula{margin-top:18px;background:var(--paper-2);border-left:3px solid var(--amber);border-radius:8px;padding:14px 18px;font-size:12px;color:var(--ink-2);line-height:1.9;font-family:var(--serif)}
+  .formula b{color:var(--cinnabar)}
+
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+  .btn{padding:12px 26px;border-radius:40px;font-size:14px;letter-spacing:.1em;cursor:pointer;border:1px solid var(--cinnabar);background:var(--cinnabar);color:var(--paper);transition:all .25s}
+  .btn.ghost{background:transparent;color:var(--cinnabar)}
+  .btn:hover{opacity:.9;transform:translateY(-2px)}
+
+  .tag{display:inline-block;font-size:10px;padding:2px 9px;border-radius:14px;background:rgba(187,138,31,.12);color:var(--amber);border:1px solid rgba(187,138,31,.25);letter-spacing:.1em;vertical-align:middle;margin-left:8px}
+
+  /* 分享浮层 */
+  .overlay{display:none;position:fixed;inset:0;background:rgba(20,18,16,.6);align-items:center;justify-content:center;z-index:99;padding:20px}
+  .overlay img{max-width:92vw;max-height:86vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .overlay .ov-close{position:absolute;top:18px;right:24px;color:#fff;font-size:30px;cursor:pointer;line-height:1}
+  .overlay .ov-tip{position:absolute;bottom:22px;left:0;right:0;text-align:center;color:#fff;font-size:13px;opacity:.85}
+
+  /* 打印专用建议书 */
+  #advice{display:none}
+  @media print{
+    nav,.yl-hero,.sec,.actions,.no-print,.overlay{display:none!important}
+    body{background:#fff}
+    #advice{display:block;max-width:720px;margin:0 auto;padding:30px;font-family:var(--serif);color:#2b2a26}
+    #advice h2{font-size:24px;border-bottom:2px solid #b53d2e;padding-bottom:8px}
+    #advice .ar{margin:14px 0;font-size:15px;line-height:1.9}
+    #advice .ar b{color:#b53d2e}
+    #advice .ft{margin-top:24px;font-size:12px;color:#9a9590}
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html" class="active">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="yl-hero">
+  <div class="yl-seal">保</div>
+  <h1>养老年金测算</h1>
+  <div class="sub">余命推演 · 缺口量化 · 保费反推</div>
+  <div class="creed">看见万千风险 · 保险精算守护 · 保你一生无忧</div>
+</div>
+
+<div class="wrap">
+
+  <!-- 一、老龄化可视化 -->
+  <div class="sec">
+    <div class="sec-title"><span class="num">一</span>为什么养老是"必答题"</div>
+    <p class="sec-desc">中国正在以人类历史上最快的速度变老。你退休那年，身边每三个人里可能就有一个老年人——而供养你的年轻人，正在变少。</p>
+    <div class="chart-box"><canvas id="agingChart"></canvas></div>
+    <div class="callouts">
+      <div class="callout">
+        <div class="k">65 岁及以上人口占比</div>
+        <div class="v">15.4% → 30%</div>
+        <div class="d">2023 年约 15.4%，预计 2035 年前后突破 30%（重度老龄化）<span class="tag">数据待核</span></div>
+      </div>
+      <div class="callout">
+        <div class="k">总和生育率</div>
+        <div class="v">≈ 1.0–1.3</div>
+        <div class="d">远低于 2.1 的代际更替水平，年轻人口持续萎缩<span class="tag">数据待核</span></div>
+      </div>
+      <div class="callout">
+        <div class="k">老年抚养比（预测）</div>
+        <div class="v">22% → 50%</div>
+        <div class="d">2023 年约 22%，2050 年预计逼近 50%——每 2 个劳动力养 1 个老人<span class="tag">数据待核</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 二、余命推演 -->
+  <div class="sec">
+    <div class="sec-title"><span class="num">二</span>余命推演 · 你平均能活多少岁 · 你平均还能领多少年</div>
+    <p class="sec-desc">平均余命 eₓ 不是算命，是统计期望：按当前死亡率，这群同龄人平均还剩多少"份额"年。我们用 CL4 生命表从 100 万基数逐年递推得到。</p>
+    <div class="res-grid">
+      <div class="res">
+        <div class="lab">当前年龄平均余命 eₓ</div>
+        <div class="big" id="exVal">—<small>年</small></div>
+        <div class="note" id="exNote">基于 CL4（2025 版第三次生命表）</div>
+      </div>
+      <div class="res">
+        <div class="lab">退休后预计领取年限</div>
+        <div class="big" id="nVal">—<small>年</small></div>
+        <div class="note">= 平均余命 + 当前年龄 − 退休年龄（期末年金口径）</div>
+      </div>
+      <div class="res full">
+        <div class="lab">你平均能活多少岁</div>
+        <div class="big" id="liveAgeVal">—<small>岁</small></div>
+        <div class="note">= 当前年龄 + 平均余命 eₓ（即 期望寿命 = 年龄 + eₓ）</div>
+      </div>
+    </div>
+    <div class="chart-box"><canvas id="exChart"></canvas></div>
+  </div>
+
+  <!-- 参数面板 -->
+  <div class="sec">
+    <div class="sec-title"><span class="num">参</span>测算参数<span class="tag">输入即所见</span></div>
+    <p class="sec-desc">所有参数均可调。通胀率默认 0%、生息利率默认 2%，两者不必相等——它们分别驱动"领取购买力"与"保费增值"，各自独立。余命由 CL4 生命表（2025 版第三次生命表）实时推演。</p>
+    <div class="card">
+      <div class="params">
+        <div class="field">
+          <label>当前年龄 <span class="hint">周岁</span></label>
+          <input type="number" id="age" value="35" min="0" max="70">
+        </div>
+        <div class="field">
+          <label>性别</label>
+          <div class="seg">
+            <label><input type="radio" name="gender" value="M" checked><span>男</span></label>
+            <label><input type="radio" name="gender" value="F"><span>女</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label>退休年龄 <span class="hint">周岁</span></label>
+          <input type="number" id="retire" value="60" min="50" max="75">
+        </div>
+        <div class="field">
+          <label>期望每年领取 <span class="hint">退休后名义年金额</span></label>
+          <input type="number" id="draw" value="100000" min="10000" step="10000">
+          <div class="chips" id="drawChips">
+            <span class="chip" data-v="50000">5 万 · 三线</span>
+            <span class="chip active" data-v="100000">10 万 · 二线</span>
+            <span class="chip" data-v="500000">50 万 · 全球自由行</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>通货膨胀率 <span class="hint">默认 2%</span></label>
+          <input type="number" id="infl" value="0" min="0" max="10" step="0.5">
+        </div>
+        <div class="field">
+          <label>保费生息利率 <span class="hint">默认 2%</span></label>
+          <input type="number" id="intr" value="2" min="0" max="10" step="0.5">
+        </div>
+        <div class="field">
+          <label>缴费方式</label>
+          <div class="seg">
+            <label><input type="radio" name="pay" value="single"><span>趸交</span></label>
+            <label><input type="radio" name="pay" value="3"><span>3 年</span></label>
+            <label><input type="radio" name="pay" value="5"><span>5 年</span></label>
+            <label><input type="radio" name="pay" value="10" checked><span>10 年</span></label>
+            <label><input type="radio" name="pay" value="20"><span>20 年</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 肆、养老年金缺口与保费反推 -->
+  <div class="sec">
+    <div class="sec-title"><span class="num">肆</span>养老年金缺口与所需保费</div>
+    <p class="sec-desc">把"退休后想每年领多少"倒推成"现在每年该交多少"。先算退休时点需备下的养老金总额，再按生息利率折现回今天。</p>
+    <div class="res-grid">
+      <div class="res">
+        <div class="lab">退休时点需备养老金现值</div>
+        <div class="big" id="pvR">—<small>万元</small></div>
+        <div class="note">= 年领取额 × 期末年金现值系数 äₙ|i*</div>
+        <div class="note" id="totalPayout" style="margin-top:8px;color:var(--teal)">—</div>
+      </div>
+      <div class="res">
+        <div class="lab">现在一次性趸交保费</div>
+        <div class="big" id="pSingle">—<small>万元</small></div>
+        <div class="note">折现回当前年龄（距退休年数内按生息利率）</div>
+      </div>
+      <div class="res" id="pYearBox">
+        <div class="lab">现在每年缴费（期缴）</div>
+        <div class="big" id="pYear">—<small>万元/年</small></div>
+        <div class="note" id="pYearNote">按所选缴费年期，期初缴费年金现值反推</div>
+        <div class="note" id="totalPaid" style="margin-top:10px;color:var(--ink-2);font-size:15px;line-height:1.6">—</div>
+      </div>
+      <div class="res">
+        <div class="lab">实际利率 i*</div>
+        <div class="big" id="iStar">—<small>%</small></div>
+        <div class="note">= (1+生息)/(1+通胀) − 1，连接通胀与增值</div>
+      </div>
+    </div>
+    <div class="formula">
+      公式链路：<br>
+      <b>实际利率</b> i* = (1+j)/(1+i) − 1，其中 i=通胀率、j=生息利率<br>
+      <b>退休需备</b> PV_R = A × äₙ|i* ，äₙ|i* = (1 − (1+i*)⁻ⁿ)/i*（n=领取年限，期末年金）<br>
+      <b>趸交</b> P_单 = PV_R ÷ (1+j)^m ，m=退休年龄−当前年龄<br>
+      <b>期缴</b> P_年 = PV_R ÷ [ (1+j)^m × ä̈ₖ|j ] ，ä̈ₖ|j = (1 − (1+j)^⁻ᵏ)/j × (1+j)（k=缴费年期，期初缴费年金现值系数）
+    </div>
+    <div class="actions no-print">
+      <button class="btn" onclick="window.print()">打印建议书</button>
+      <button class="btn ghost" onclick="shareResult()">分享建议书</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- 打印专用建议书 -->
+<div id="advice"></div>
+
+<!-- 分享浮层 -->
+<div class="overlay" id="shareOverlay" onclick="if(event.target===this)this.style.display='none'">
+  <span class="ov-close" onclick="document.getElementById('shareOverlay').style.display='none'">×</span>
+  <img id="shareImg" alt="养老年金建议书">
+  <div class="ov-tip">长按或右键图片即可保存 · 分享给客户</div>
+</div>
+
+<footer>
+  <div class="foot-mountains">
+    <svg viewBox="0 0 1120 160" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0 160 L0 100 Q140 40 280 80 Q420 20 560 70 Q700 30 840 75 Q980 25 1120 80 L1120 160Z" fill="rgba(43,42,38,.06)"/><path d="M0 160 L0 120 Q200 70 400 100 Q600 50 800 95 Q1000 60 1120 100 L1120 160Z" fill="rgba(43,42,38,.04)"/></svg>
+  </div>
+  <div class="foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处 · 坐看云起时</div>
+    <div class="foot-meta">生活安好 · 出行安好 · 岁月安好</div>
+  </div>
+</footer>
+
+<script>
+// ============ CL4 生命表数据（2025 版第三次生命表，单位 ‰） ============
+const CL4_MALE=[0.252,0.206,0.167,0.136,0.111,0.094,0.085,0.082,0.087,0.097,0.112,0.13,0.149,0.169,0.187,0.203,0.216,0.228,0.239,0.25,0.262,0.276,0.293,0.312,0.333,0.355,0.378,0.401,0.425,0.448,0.473,0.499,0.529,0.563,0.604,0.652,0.709,0.773,0.846,0.927,1.015,1.11,1.215,1.329,1.454,1.591,1.74,1.903,2.079,2.272,2.481,2.711,2.964,3.245,3.557,3.905,4.29,4.715,5.18,5.686,6.233,6.822,7.454,8.135,8.872,9.675,10.561,11.55,12.671,13.959,15.454,17.202,19.255,21.665,24.486,27.77,31.568,35.927,40.89,46.496,52.78,59.71,67.244,75.608,84.861,95.062,106.26,118.496,131.8,146.186,161.651,178.169,195.691,214.143,233.424,253.408,273.947,294.871,315.999,337.14,358.103,378.702,398.764,418.135,436.681,1000];
+const CL4_FEMALE=[0.222,0.164,0.122,0.093,0.075,0.064,0.06,0.061,0.065,0.071,0.079,0.088,0.097,0.104,0.11,0.115,0.118,0.121,0.124,0.127,0.132,0.137,0.144,0.151,0.157,0.164,0.17,0.175,0.181,0.187,0.194,0.202,0.212,0.223,0.237,0.252,0.27,0.29,0.314,0.343,0.376,0.413,0.456,0.504,0.558,0.618,0.685,0.758,0.838,0.923,1.015,1.112,1.216,1.328,1.45,1.585,1.737,1.911,2.11,2.336,2.592,2.879,3.201,3.561,3.964,4.42,4.941,5.546,6.258,7.107,8.126,9.353,10.829,12.597,14.7,17.181,20.083,23.448,27.314,31.722,36.709,42.313,48.57,55.515,63.267,72.418,82.707,94.222,107.039,121.222,136.81,153.818,172.226,191.977,212.97,235.058,258.052,281.724,305.814,330.042,354.12,377.767,400.72,422.749,443.661,1000];
+
+function buildLifeTable(qxArr){
+  const radix=1000000,n=qxArr.length;
+  const lx=[],dx=[],Lx=[],Tx=[],ex=[];
+  lx[0]=radix;
+  for(let i=0;i<n-1;i++){ dx[i]=lx[i]*qxArr[i]/1000; lx[i+1]=lx[i]-dx[i]; }
+  dx[n-1]=lx[n-1];
+  for(let i=0;i<n-1;i++){ Lx[i]=lx[i+1]+0.5*dx[i]; }
+  Lx[n-1]=0.5*lx[n-1];
+  Tx[n-1]=Lx[n-1];
+  for(let i=n-2;i>=0;i--){ Tx[i]=Lx[i]+Tx[i+1]; }
+  for(let i=0;i<n;i++){ ex[i]=Tx[i]/lx[i]; }
+  return {lx,dx,Lx,Tx,ex};
+}
+const LIFE_M=buildLifeTable(CL4_MALE);
+const LIFE_F=buildLifeTable(CL4_FEMALE);
+function calcLifeExpectancy(age,gender){
+  const LT=gender==='F'?LIFE_F:LIFE_M;
+  const a=Math.max(0,Math.min(105,age|0));
+  return LT.ex[a];
+}
+function genderLife(gender){ return gender==='F'?LIFE_F:LIFE_M; }
+
+// ============ 工具函数 ============
+function wan(v){ if(v==null||isNaN(v))return '—'; return (v/10000).toLocaleString('zh-CN',{maximumFractionDigits:2}); }
+function pct(v){ if(v==null||isNaN(v))return '—'; return (v*100).toLocaleString('zh-CN',{maximumFractionDigits:2}); }
+
+// ============ 老龄化可视化（数据待核，公开示例） ============
+const agingYears=[2000,2005,2010,2015,2020,2023,2030,2035,2050];
+const agingPct=[7.0,7.7,8.9,10.5,13.5,15.4,20.0,30.0,30.0];
+new Chart(document.getElementById('agingChart').getContext('2d'),{
+  type:'line',
+  data:{labels:agingYears,datasets:[{
+    label:'65 岁及以上人口占比（%，示意/待核）',
+    data:agingPct,borderColor:'#b53d2e',backgroundColor:'rgba(181,61,46,.12)',
+    borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#b53d2e',tension:0.3,fill:true
+  }]},
+  options:{
+    responsive:true,
+    plugins:{legend:{labels:{color:'#6b665e',font:{size:12}}},
+      tooltip:{callbacks:{label:c=>'占比 '+c.parsed.y+'%'}}},
+    scales:{
+      x:{title:{display:true,text:'年份',color:'#9a9590'},ticks:{color:'#9a9590'},grid:{color:'rgba(43,42,38,.06)'}},
+      y:{title:{display:true,text:'占比 %',color:'#9a9590'},ticks:{color:'#9a9590'},grid:{color:'rgba(43,42,38,.06)'},min:0}
+    }
+  }
+});
+
+// ============ 余命曲线 ============
+let exChartInst=null;
+function renderExChart(gender){
+  const LT=genderLife(gender);
+  const ages=Array.from({length:106},(_,i)=>i);
+  const data=LT.ex.map(v=>+v.toFixed(2));
+  const ctx=document.getElementById('exChart').getContext('2d');
+  if(exChartInst)exChartInst.destroy();
+  exChartInst=new Chart(ctx,{
+    type:'line',
+    data:{labels:ages,datasets:[{
+      label:(gender==='F'?'女性':'男性')+' 平均余命 eₓ（年）',
+      data:data,borderColor:'#2f6b5a',backgroundColor:'rgba(47,107,90,.08)',
+      borderWidth:2,pointRadius:0,tension:0.3,fill:true
+    }]},
+    options:{
+      responsive:true,
+      plugins:{legend:{labels:{color:'#6b665e',font:{size:12}}},
+        tooltip:{callbacks:{label:c=>'eₓ = '+c.parsed.y+' 年'}}},
+      scales:{
+        x:{title:{display:true,text:'当前年龄 x',color:'#9a9590'},ticks:{color:'#9a9590',maxTicksLimit:20},grid:{color:'rgba(43,42,38,.06)'}},
+        y:{title:{display:true,text:'平均余命（年）',color:'#9a9590'},ticks:{color:'#9a9590'},grid:{color:'rgba(43,42,38,.06)'},min:0}
+      }
+    }
+  });
+}
+
+// ============ 主计算 ============
+var ylCache={};
+function recalc(){
+  const age=+document.getElementById('age').value;
+  const gender=document.querySelector('input[name=gender]:checked').value;
+  const retire=+document.getElementById('retire').value;
+  const A=+document.getElementById('draw').value;
+  const infl=+document.getElementById('infl').value/100;
+  const intr=+document.getElementById('intr').value/100;
+  const pay=document.querySelector('input[name=pay]:checked').value;
+
+  const ex=calcLifeExpectancy(age,gender);
+  let n=Math.floor(ex)+age-retire; if(n<0)n=0;
+  const iStar=(1+intr)/(1+infl)-1;
+  const aN=Math.abs(iStar)<1e-9 ? n : (1-Math.pow(1+iStar,-n))/iStar;
+  const pvR=A*aN;
+  const m=retire-age;
+  let pSingle=null,pYear=null,totalPaid=null;
+  if(m<=0){ pSingle=pvR; }
+  else { pSingle=pvR/Math.pow(1+intr,m); }
+  if(pay==='single'){ pYear=null; totalPaid=pSingle; }
+  else {
+    const k=+pay;
+    const aK=intr>0 ? (1-Math.pow(1+intr,-k))/intr*(1+intr) : k;   // 期初缴费年金现值系数 ä̈ₖ|j = äₖ|j×(1+j)
+    pYear=pvR/(Math.pow(1+intr,m)*aK);
+    totalPaid=pYear*k;
+  }
+  const totalPayout=A*n;   // 名义总计领取金额
+
+  document.getElementById('exVal').innerHTML=ex.toFixed(2)+'<small>年</small>';
+  document.getElementById('exNote').textContent=(gender==='F'?'女性':'男性')+' · 基于 CL4（2025 版第三次生命表）';
+  document.getElementById('nVal').innerHTML=n+'<small>年</small>';
+  document.getElementById('liveAgeVal').innerHTML=Math.round(age+ex)+'<small>岁</small>';
+  document.getElementById('pvR').innerHTML=wan(pvR)+'<small>万元</small>';
+  document.getElementById('totalPayout').innerHTML='预计领 '+n+' 期 · 名义合计 <span class="amt">'+wan(totalPayout)+'<small>万元</small></span>';
+  document.getElementById('pSingle').innerHTML=wan(pSingle)+'<small>万元</small>';
+  document.getElementById('iStar').innerHTML=pct(iStar)+'<small>%</small>';
+
+  const pYearBox=document.getElementById('pYearBox');
+  if(pYear==null){
+    pYearBox.style.display='none';
+  }else{
+    pYearBox.style.display='';
+    document.getElementById('pYear').innerHTML=wan(pYear)+'<small>万元/年</small>';
+    document.getElementById('pYearNote').textContent='按 '+pay+' 年缴费 · 期初缴费年金现值反推';
+    document.getElementById('totalPaid').innerHTML=pay+' 年累计约 <span class="amt">'+wan(totalPaid)+'<small>万元</small></span>';
+  }
+
+  renderExChart(gender);
+
+  // 写入个人档案（P4 联动）
+  localStorage.setItem('rm_yanglao_age',age);
+  localStorage.setItem('rm_yanglao_gender',gender);
+  localStorage.setItem('rm_yanglao_ex',ex.toFixed(2));
+  localStorage.setItem('rm_yanglao_n',n);
+  localStorage.setItem('rm_yanglao_liveage',Math.round(age+ex));
+  localStorage.setItem('rm_yanglao_pvR',pvR.toFixed(0));
+  localStorage.setItem('rm_yanglao_single',pSingle?pSingle.toFixed(0):'');
+  localStorage.setItem('rm_yanglao_year',pYear?pYear.toFixed(0):'');
+
+  buildAdvice({age,gender,retire,A,infl,intr,pay,ex,n,iStar,pvR,pSingle,pYear,totalPayout,totalPaid});
+  ylCache={ex:ex,n:n,pvR:pvR,pSingle:pSingle,pYear:pYear,totalPayout:totalPayout,totalPaid:totalPaid};
+}
+
+// ============ 打印建议书内容 ============
+function buildAdvice(d){
+  const g=(d.gender==='F'?'女性':'男性');
+  const payTxt=d.pay==='single'?'趸交':(d.pay+' 年缴费');
+  let html='<h2>养老年金测算建议书</h2>';
+  html+='<div class="ar">被测算人：'+g+' · 当前 '+d.age+' 岁 · 计划 '+d.retire+' 岁退休</div>';
+  html+='<div class="ar">平均余命 eₓ ≈ <b>'+d.ex.toFixed(2)+' 年</b>，退休后预计领取 <b>'+d.n+' 年</b>，预计平均可活到 <b>'+Math.round(d.age+d.ex)+' 岁</b>。</div>';
+  html+='<div class="ar">期望每年领取 <b>'+(d.A/10000).toLocaleString('zh-CN')+' 万元</b>（名义）；通胀率 '+d.infl*100+'%、生息利率 '+d.intr*100+'%，实际利率 i* = <b>'+(d.iStar*100).toFixed(2)+'%</b>。</div>';
+  html+='<div class="ar">退休时点需备养老金现值 ≈ <b>'+wan(d.pvR)+' 万元</b>。</div>';
+  html+='<div class="ar">退休后预计共领 <b>'+d.n+' 期</b>，名义合计约 <b>'+wan(d.totalPayout)+' 万元</b>（每年 '+wan(d.A)+' 万元 × '+d.n+' 期）。</div>';
+  html+='<div class="ar">现在一次性趸交 ≈ <b>'+wan(d.pSingle)+' 万元</b>；'+payTxt+' 则每年约 <b>'+(d.pYear==null?'—':wan(d.pYear)+' 万元')+'</b>。</div>';
+  html+='<div class="ar">累计缴费：'+(d.pay==='single'?('趸交一次性 '+wan(d.pSingle)+' 万元'):(wan(d.totalPaid)+' 万元（'+d.pay+' 年 × 每年 '+wan(d.pYear)+' 万元）'))+'。</div>';
+  html+='<div class="ar" style="color:#9a9590;font-size:12px">注：测算基于 CL4 生命表与公开示例参数，仅作规划演示，不构成投保建议。老龄化与人口结构数据为公开示例，待核。</div>';
+  html+='<div class="ft">风险地图 · 保险中心 · 看见万千风险 · 保险精算守护 · 保你一生无忧</div>';
+  document.getElementById('advice').innerHTML=html;
+}
+
+// ============ 分享建议书图片 ============
+function shareResult(){
+  const c=document.createElement('canvas'); c.width=600; c.height=880;
+  const ctx=c.getContext('2d');
+  const g=ctx.createLinearGradient(0,0,0,880); g.addColorStop(0,'#f7f3e8'); g.addColorStop(1,'#ece4d2');
+  ctx.fillStyle=g; ctx.fillRect(0,0,600,880);
+  ctx.fillStyle='rgba(43,42,38,0.05)'; ctx.beginPath();
+  ctx.moveTo(0,770);ctx.quadraticCurveTo(150,700,300,748);ctx.quadraticCurveTo(450,795,600,725);
+  ctx.lineTo(600,880);ctx.lineTo(0,880);ctx.closePath();ctx.fill();
+
+  ctx.fillStyle='#b53d2e'; ctx.beginPath();ctx.arc(300,92,30,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f5f1e6';ctx.font='700 26px serif';ctx.textAlign='center';ctx.fillText('保',300,101);
+
+  ctx.fillStyle='#2b2a26';ctx.font='700 25px serif';ctx.fillText('养老年金测算建议',300,168);
+  ctx.fillStyle='#9a9590';ctx.font='13px sans-serif';ctx.fillText('风险地图 · 保险中心',300,194);
+
+  ctx.textAlign='left';ctx.font='15px sans-serif';ctx.fillStyle='#2b2a26';
+  const ex=document.getElementById('exVal').textContent;
+  const n=document.getElementById('nVal').textContent;
+  const liveAge=document.getElementById('liveAgeVal').textContent;
+  const pvR=document.getElementById('pvR').textContent;
+  const pSingle=document.getElementById('pSingle').textContent;
+  const pYear=document.getElementById('pYear').textContent;
+  const payMode=document.querySelector('input[name=pay]:checked').value;
+  const lines=[
+    '平均余命 eₓ：'+ex,
+    '平均能活到：'+liveAge,
+    '退休后领取：'+n,
+    '退休需备养老金：'+pvR,
+    '现在趸交：'+pSingle,
+    '现在每年缴费：'+pYear
+  ];
+  const extra=[
+    '退休后共领：'+n+' · 名义'+wan(ylCache.totalPayout)+'万',
+    '累计缴费：'+(payMode==='single'?wan(ylCache.pSingle)+'万(趸交)':wan(ylCache.totalPaid)+'万('+payMode+'年)')
+  ];
+  let y=250;
+  for(const t of lines.concat(extra)){ ctx.fillText(t,60,y); y+=40; }
+
+  if(typeof shareHelper!=='undefined'){
+    shareHelper.drawGZHQR(ctx,80,680,140);
+    shareHelper.drawWebQRPlaceholder(ctx,380,680,140);
+  }
+  ctx.textAlign='center';ctx.fillStyle='#2b2a26';ctx.font='13px sans-serif';
+  ctx.fillText('关注西红精算',150,842);
+  ctx.fillText('访问风险地图',450,842);
+  ctx.fillStyle='#9a9590';ctx.font='11px sans-serif';
+  ctx.fillText('识别风险 · 远离风险 · 应对风险 · 珍爱生命',300,868);
+
+  document.getElementById('shareImg').src=c.toDataURL('image/png');
+  document.getElementById('shareOverlay').style.display='flex';
+}
+
+// ============ 事件绑定 ============
+document.querySelectorAll('input[name=gender]').forEach(el=>el.addEventListener('change',recalc));
+document.querySelectorAll('input[name=pay]').forEach(el=>el.addEventListener('change',recalc));
+['age','retire','draw','infl','intr'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',recalc);
+});
+document.querySelectorAll('#drawChips .chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    document.querySelectorAll('#drawChips .chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    document.getElementById('draw').value=chip.getAttribute('data-v');
+    recalc();
+  });
+});
+
+recalc();
+</script>
+</body>
+</html>

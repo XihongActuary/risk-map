@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>诗与险 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .syx-stage{min-height:calc(100vh - 60px);padding:50px 28px 80px}
+  .syx-title{text-align:center;font-family:var(--serif);font-size:clamp(28px,5vw,42px);letter-spacing:.16em;color:var(--ink);margin-bottom:10px}
+  .syx-sub{text-align:center;font-size:14px;letter-spacing:.2em;color:var(--ink-2);margin-bottom:50px;max-width:600px;margin-left:auto;margin-right:auto}
+
+  .syx-tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:50px}
+  .syx-tab{font-family:var(--serif);font-size:15px;letter-spacing:.1em;padding:8px 20px;border-radius:30px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink-2);cursor:pointer;transition:all .2s}
+  .syx-tab:hover{border-color:var(--ink);color:var(--ink)}
+  .syx-tab.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+  .poem-container{display:none;max-width:720px;margin:0 auto}
+  .poem-container.show{display:block;animation:fadeIn .5s}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .poem-meta{text-align:center;margin-bottom:30px}
+  .poem-author{font-family:var(--serif);font-size:16px;color:var(--ink-2);letter-spacing:.1em}
+  .poem-author b{color:var(--ink)}
+  .poem-info{font-size:12px;letter-spacing:.16em;color:var(--ink-3);margin-top:6px}
+  .poem-info .seal-mini{display:inline-block;width:20px;height:20px;border-radius:3px;background:var(--cinnabar);color:var(--paper);font-size:11px;line-height:20px;text-align:center;transform:rotate(-3deg);vertical-align:middle;margin:0 4px}
+
+  .poem-body{display:flex;justify-content:center;gap:8px;font-family:var(--serif);font-size:clamp(20px,3.5vw,28px);line-height:2.4;color:var(--ink);letter-spacing:.15em;min-height:200px;flex-wrap:wrap}
+  .poem-col{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .poem-char{cursor:pointer;transition:all .2s;padding:4px 6px;border-radius:4px;position:relative}
+  .poem-char.risky{color:var(--cinnabar);font-weight:700}
+  .poem-char.risky::after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--cinnabar);opacity:0;transition:opacity .2s}
+  .poem-char.risky:hover::after,.poem-char.risky.active::after{opacity:1}
+  .poem-char.risky:hover,.poem-char.risky.active{background:rgba(181,61,46,.08)}
+
+  .poem-annotation{max-width:680px;margin:40px auto 0;padding:24px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.55);display:none;animation:fadeIn .4s}
+  .poem-annotation.show{display:block}
+  .pa-label{font-size:11px;letter-spacing:.2em;color:var(--cinnabar);margin-bottom:12px}
+  .pa-text{font-size:15px;color:var(--ink);line-height:1.9}
+  .pa-text b{color:var(--cinnabar)}
+  .pa-link{margin-top:16px;display:inline-block;font-size:13px;letter-spacing:.14em;color:var(--cinnabar);border:1px solid rgba(181,61,46,.3);padding:8px 20px;border-radius:30px;transition:all .2s}
+  .pa-link:hover{background:var(--cinnabar);color:var(--paper)}
+
+  .pa-list{margin-top:20px}
+  .pa-item{padding:16px 0;border-bottom:1px solid var(--line);cursor:pointer;transition:all .2s}
+  .pa-item:hover{padding-left:8px}
+  .pa-item-key{font-family:var(--serif);font-size:16px;color:var(--cinnabar);font-weight:700;margin-bottom:6px}
+  .pa-item-text{font-size:14px;color:var(--ink-2);line-height:1.8}
+  .pa-item-text b{color:var(--ink)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html" class="active">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="syx-stage">
+  <h1 class="syx-title">诗与险</h1>
+  <div class="syx-sub">你背过的诗 · 藏着没看到的风险暗线<br>悬停朱砂字 · 推开那扇门</div>
+
+  <div class="syx-tabs" id="tabs"></div>
+
+  <div id="poemArea"></div>
+</div>
+
+<script>
+const poems=[
+  {id:0,author:"王勃",years:"650-676",fate:"渡海溺水 · 年二十七",work:"滕王阁序（节选）",
+   lines:[
+     [{c:"落",r:false},{c:"霞",r:false},{c:"与",r:false},{c:"孤",r:false},{c:"鹜",r:false},{c:"齐",r:false},{c:"飞",r:false}],
+     [{c:"秋",r:false},{c:"水",r:true},{c:"共",r:false},{c:"长",r:false},{c:"天",r:false},{c:"一",r:false},{c:"色",r:false}]
+   ],
+   annotations:[
+     {key:"秋水",text:"王勃写完此序后南渡探父，<b>渡海时溺水而亡</b>，年二十七。秋水共长天之美与渡海之险，是同一片水。天才纵笔写下千古名句，数月后便溺于异乡海上。"},
+     {key:"提示",text:"水之美与水之险，从来是同一片水。'落霞孤鹜'是诗，'野渡舟横'是风险。"}
+   ],
+   link:"mingren.html"},
+  {id:1,author:"杜甫",years:"712-770",fate:"客死湘江舟中 · 年五十九",work:"登高",
+   lines:[
+     [{c:"风",r:false},{c:"急",r:false},{c:"天",r:false},{c:"高",r:false},{c:"猿",r:false},{c:"啸",r:false},{c:"哀",r:false}],
+     [{c:"渚",r:false},{c:"清",r:false},{c:"沙",r:false},{c:"白",r:false},{c:"鸟",r:false},{c:"飞",r:false},{c:"回",r:false}],
+     [{c:"无",r:false},{c:"边",r:false},{c:"落",r:false},{c:"木",r:false},{c:"萧",r:false},{c:"萧",r:false},{c:"下",r:false}],
+     [{c:"不",r:false},{c:"尽",r:false},{c:"长",r:false},{c:"江",r:true},{c:"滚",r:false},{c:"滚",r:false},{c:"来",r:false}]
+   ],
+   annotations:[
+     {key:"长江",text:"杜甫晚年漂泊于湘江舟中，写此诗后次年<b>客死舟中</b>。'不尽长江滚滚来'是壮阔，也是他一生与水为伴、最终死于舟中的隐喻。"},
+     {key:"提示",text:"一生漂泊于水上——壮阔的诗句背后，是一生未得安居的风险。"}
+   ],
+   link:"mingren.html"},
+  {id:2,author:"李白",years:"701-762",fate:"传说醉后捞月溺水",work:"将进酒（节选）",
+   lines:[
+     [{c:"君",r:false},{c:"不",r:false},{c:"见",r:false},{c:"黄",r:false},{c:"河",r:true},{c:"之",r:false},{c:"水",r:true},{c:"天",r:false},{c:"上",r:false},{c:"来",r:false}],
+     [{c:"奔",r:false},{c:"流",r:false},{c:"到",r:false},{c:"海",r:true},{c:"不",r:false},{c:"复",r:false},{c:"回",r:false}]
+   ],
+   annotations:[
+     {key:"黄河之水",text:"李白传说醉后于采石矶<b>捞月溺水</b>而亡（民间传说，史学界有争议）。黄河之水天上来——诗仙写尽了水的壮美，传说也让他终于水。"},
+     {key:"海",text:"'奔流到海不复回'——水的壮美与不可逆。李白一生豪饮，<b>醉酒+水=致命组合</b>。传说是后人以诗为谶，但警世之意深刻。"},
+     {key:"提示",text:"传说不可尽信，但'醉酒近水'的风险组合是真的——饮酒后溺水是溺水死亡的重要诱因。"}
+   ],
+   link:"mingren.html"},
+  {id:3,author:"苏轼",years:"1037-1101",fate:"贬谪险途终得善终 · 年六十四",work:"定风波",
+   lines:[
+     [{c:"莫",r:false},{c:"听",r:false},{c:"穿",r:false},{c:"林",r:false},{c:"打",r:false},{c:"叶",r:false},{c:"声",r:false}],
+     [{c:"何",r:false},{c:"妨",r:false},{c:"吟",r:false},{c:"啸",r:false},{c:"且",r:false},{c:"徐",r:false},{c:"行",r:false}],
+     [{c:"竹",r:false},{c:"杖",r:false},{c:"芒",r:false},{c:"鞋",r:false},{c:"轻",r:false},{c:"胜",r:false},{c:"马",r:false}],
+     [{c:"谁",r:false},{c:"怕",r:true},{c:"一",r:false},{c:"蓑",r:false},{c:"烟",r:false},{c:"雨",r:true},{c:"任",r:false},{c:"平",r:false},{c:"生",r:false}]
+   ],
+   annotations:[
+     {key:"怕",text:"苏轼一生贬谪，走过最险的路——从黄州到惠州到儋州，穿越瘴疠、山洪、盗匪，<b>却活到了六十四岁善终</b>。'谁怕'二字，是穿越风险后的从容。"},
+     {key:"烟雨",text:"风雨不可免，但'一蓑'在手即可任平生。苏轼不是不怕风险，是<b>做足了准备再上路</b>——这正是'风险控制'的智慧。"},
+     {key:"提示",text:"苏轼是名人启示录中'智慧穿越'的代表——风雨中从容前行，是因为有备。"}
+   ],
+   link:"mingren.html"},
+  {id:4,author:"徐志摩",years:"1897-1931",fate:"航空意外 · 年三十四",work:"再别康桥（节选）",
+   lines:[
+     [{c:"轻",r:true},{c:"轻",r:true},{c:"的",r:false},{c:"我",r:false},{c:"走",r:true},{c:"了",r:false}],
+     [{c:"正",r:false},{c:"如",r:false},{c:"我",r:false},{c:"轻",r:true},{c:"轻",r:true},{c:"的",r:false},{c:"来",r:false}]
+   ],
+   annotations:[
+     {key:"轻轻",text:"徐志摩1931年因所乘客机在济南坠毁<b>罹难</b>，年三十四。'轻轻的我走了'——诗中的轻盈告别，成了他人生结局的谶语。航空风险，一瞬永别。"},
+     {key:"走了",text:"再别是诗，也是真的走了。1931年11月19日，那架邮政飞机在大雾中触山——诗人的浪漫与飞行的风险，在同一条航线交汇。"},
+     {key:"提示",text:"航空仍是人类最安全的出行方式之一，但1931年的航空安全远不如今。风险的下降，靠的是制度与技术，不是侥幸。"}
+   ],
+   link:"mingren.html"}
+];
+let currentPoem=0;
+function renderTabs(){
+  const tabs=document.getElementById('tabs');
+  tabs.innerHTML='';
+  poems.forEach((p,i)=>{
+    const t=document.createElement('div');
+    t.className='syx-tab'+(i===currentPoem?' active':'');
+    t.textContent=p.author;
+    t.onclick=()=>selectPoem(i);
+    tabs.appendChild(t);
+  });
+}
+function selectPoem(i){
+  currentPoem=i;
+  renderTabs();
+  renderPoem();
+}
+function renderPoem(){
+  const p=poems[currentPoem];
+  const area=document.getElementById('poemArea');
+  let html=`<div class="poem-container show">
+    <div class="poem-meta">
+      <div class="poem-author"><b>${p.author}</b> · ${p.years}</div>
+      <div class="poem-info">${p.work}<span class="seal-mini">险</span>${p.fate}</div>
+    </div>
+    <div class="poem-body">`;
+  p.lines.forEach((line)=>{
+    html+='<div class="poem-col">';
+    line.forEach(ch=>{
+      html+=`<span class="poem-char${ch.r?' risky':''}" ${ch.r?`onclick="showAnnotation(${ch.c})"`:''}>${ch.c}</span>`;
+    });
+    html+='</div>';
+  });
+  html+=`</div><div class="poem-annotation" id="annot"></div></div>`;
+  area.innerHTML=html;
+  const annot=document.getElementById('annot');
+  let aHtml='<div class="pa-label">风险暗线 · 点击朱砂字逐条展开</div><div class="pa-list">';
+  p.annotations.forEach(a=>{
+    aHtml+=`<div class="pa-item" onclick="showAnnotText('${a.key}')"><div class="pa-item-key">${a.key}</div><div class="pa-item-text">${a.text}</div></div>`;
+  });
+  aHtml+='</div>';
+  aHtml+=`<a href="${p.link}" class="pa-link">查看名人启示录 →</a>`;
+  annot.innerHTML=aHtml;
+  annot.classList.add('show');
+}
+renderTabs();renderPoem();
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>风险馆 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .wq-hero{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 28px}
+  .wq-hero h1{font-family:var(--serif);font-size:clamp(32px,6vw,52px);letter-spacing:.14em;color:var(--ink)}
+  .wq-hero .sub{margin-top:16px;font-size:15px;color:var(--ink-2);letter-spacing:.2em}
+  .wq-hero .desc{margin-top:14px;font-size:14px;color:var(--ink-3);max-width:500px;line-height:1.8}
+
+  .wq-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1000px;margin:0 auto;padding:0 28px 60px}
+  @media(max-width:860px){.wq-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.wq-grid{grid-template-columns:1fr}}
+
+  .wq-card{
+    position:relative;background:rgba(255,255,255,.55);border:1px solid var(--line);
+    border-radius:16px;padding:30px 24px;transition:all .3s;display:flex;flex-direction:column;
+    gap:10px;text-decoration:none;color:inherit;overflow:hidden;
+  }
+  .wq-card::before{content:"";position:absolute;left:0;top:0;height:3px;width:0;transition:width .35s}
+  .wq-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(43,42,38,.1);border-color:rgba(181,61,46,.2)}
+  .wq-card:hover::before{width:100%}
+  .wq-card.amber::before{background:var(--amber)}
+  .wq-card.teal::before{background:var(--teal)}
+  .wq-card.purple::before{background:#7f77dd}
+  .wq-card.coral::before{background:var(--cinnabar)}
+  .wq-card .wq-num{font-family:var(--serif);font-size:12px;letter-spacing:.2em;color:var(--ink-3)}
+  .wq-card .wq-icon{font-size:28px;line-height:1;margin-bottom:4px}
+  .wq-card .wq-name{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.08em;color:var(--ink)}
+  .wq-card .wq-tag{font-size:11px;letter-spacing:.16em;color:var(--ink-3)}
+  .wq-card .wq-desc{font-size:13px;color:var(--ink-2);line-height:1.7;flex-grow:1}
+  .wq-card .wq-go{font-size:12px;letter-spacing:.16em;color:var(--cinnabar);margin-top:6px}
+
+  /* 网格内跨列的分组标题与脚注（让 1-10 与 11-16 连贯不断开） */
+  .wq-grid-head{grid-column:1/-1;text-align:center;margin:30px 0 8px;padding-top:12px}
+  .wq-head-kicker{font-size:11px;letter-spacing:.24em;color:var(--ink-3)}
+  .wq-head-title{font-family:var(--serif);font-size:24px;letter-spacing:.1em;color:var(--ink);margin:8px 0 10px}
+  .wq-head-desc{font-size:13px;color:var(--ink-3);max-width:560px;margin:0 auto;line-height:1.7}
+  .wq-foot-note{grid-column:1/-1;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html" class="active">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wq-hero">
+  <h1>风险馆</h1>
+  <div class="sub">让人忍不住点进去玩的 · 风险参与体验 · 有胆你就来</div>
+  <div class="desc">不是读一篇安全手册 · 而是亲手摇签、拖天平、闯密室、做选择、听声景<br>十种创意交互 · 紧张感即记忆 · 参与感即改变</div>
+</div>
+
+<div class="wq-grid">
+  <a class="wq-card amber" href="qian.html">
+    <div class="wq-num">壹</div>
+    <div class="wq-icon">~</div>
+    <div class="wq-name">风险抽签</div>
+    <div class="wq-tag">游戏化 · 抽卡</div>
+    <div class="wq-desc">摇一支竹签，抽到一种风险的易经卦象——签诗、概率、哲思。寺庙求签 × 风险科普 × 易经智慧，每次来都不一样。</div>
+    <div class="wq-go">摇签 →</div>
+  </a>
+  <a class="wq-card teal" href="bingo.html">
+    <div class="wq-num">贰</div>
+    <div class="wq-icon">#</div>
+    <div class="wq-name">风险宾果</div>
+    <div class="wq-tag">游戏化 · 自测</div>
+    <div class="wq-desc">勾选你做过的风险行为——野泳、闯红灯、充电过夜……看看你的暴露分有多高。不是没出事，是还没轮到。</div>
+    <div class="wq-go">自测 →</div>
+  </a>
+  <a class="wq-card teal" href="tianping.html">
+    <div class="wq-num">叁</div>
+    <div class="wq-icon">=</div>
+    <div class="wq-name">概率天平</div>
+    <div class="wq-tag">模拟 · 拖拽</div>
+    <div class="wq-desc">把两种日常活动放上天平——飞行 vs 开车，雷击 vs 中彩，你的直觉和真相差多远？人对概率的感觉比想象中糟。</div>
+    <div class="wq-go">比一比 →</div>
+  </a>
+  <a class="wq-card purple" href="shiyuxian.html">
+    <div class="wq-num">肆</div>
+    <div class="wq-icon">"</div>
+    <div class="wq-name">诗与险</div>
+    <div class="wq-tag">叙事 · 悬停揭示</div>
+    <div class="wq-desc">你背过的诗，藏着没看到的风险暗线。悬停朱砂字，推开那扇门——落霞孤鹜背后是渡海溺水。</div>
+    <div class="wq-go">展卷 →</div>
+  </a>
+  <a class="wq-card coral" href="emergency.html">
+    <div class="wq-num">伍</div>
+    <div class="wq-icon">!</div>
+    <div class="wq-name">倒计时急救</div>
+    <div class="wq-tag">挑战 · 限时</div>
+    <div class="wq-desc">四分钟内你做对了吗？倒计时启动，选对继续选错即时反馈。紧张感即记忆——在游戏里犯过错，现实里就记得。</div>
+    <div class="wq-go">挑战 →</div>
+  </a>
+  <a class="wq-card coral" href="mishi.html">
+    <div class="wq-num">陆</div>
+    <div class="wq-icon">[]</div>
+    <div class="wq-name">风险密室</div>
+    <div class="wq-tag">挑战 · 逃脱</div>
+    <div class="wq-desc">困在火场、洪水、踩踏、电梯里，选对门才逃得出去。选错有后果提示，重玩即学习。你能在火场里活下来吗？</div>
+    <div class="wq-go">逃脱 →</div>
+  </a>
+  <a class="wq-card teal" href="shapan.html">
+    <div class="wq-num">柒</div>
+    <div class="wq-icon">/</div>
+    <div class="wq-name">人生沙盘</div>
+    <div class="wq-tag">模拟 · 推演</div>
+    <div class="wq-desc">每个选择改写风险命运线——戴头盔吗？查电线吗？走到终点揭晓结局，蝴蝶效应回顾你的每一步。</div>
+    <div class="wq-go">推演 →</div>
+  </a>
+  <a class="wq-card purple" href="juanzhou.html">
+    <div class="wq-num">捌</div>
+    <div class="wq-icon">~</div>
+    <div class="wq-name">水墨卷轴</div>
+    <div class="wq-tag">叙事 · 卷轴</div>
+    <div class="wq-desc">展卷看一日晨昏——煮茶、出行、山行、安寝。静好画面里浮出朱砂风险浮签，点击推开风险的门。</div>
+    <div class="wq-go">展卷 →</div>
+  </a>
+  <a class="wq-card amber" href="shengjing.html">
+    <div class="wq-num">玖</div>
+    <div class="wq-icon">♪</div>
+    <div class="wq-name">风险声音</div>
+    <div class="wq-tag">沉浸 · 声景</div>
+    <div class="wq-desc">闭上眼，用耳朵感受风险逼近——雷暴、火场、溺水、踩踏，每种风险都有声音签名。Web Audio 实时合成，戴耳机体验。</div>
+    <div class="wq-go">聆听 →</div>
+  </a>
+  <a class="wq-card teal" href="riskindex.html">
+    <div class="wq-num">拾</div>
+    <div class="wq-icon">°</div>
+    <div class="wq-name">今日风险指数</div>
+    <div class="wq-tag">每日 · 指数卡</div>
+    <div class="wq-desc">像看天气预报一样看风险——按日期/季节生成今日风险指数、高发风险清单和一首相配的古诗。每日回访，翻页查看。</div>
+    <div class="wq-go">查看今日 →</div>
+  </a>
+
+  <div class="wq-grid-head">
+    <div class="wq-head-kicker">KNOWLEDGE · CHALLENGE · STORY</div>
+    <div class="wq-head-title">知识深化 · 挑战闯关 · 叙事</div>
+    <div class="wq-head-desc">从读一条冷知识到闯一段段位赛，从一则寓言到一日微小说——把风险知识变成你想点进去看的故事。</div>
+  </div>
+
+  <a class="wq-card teal" href="jieqi.html">
+    <div class="wq-num">十一</div>
+    <div class="wq-icon">历</div>
+    <div class="wq-name">二十四节气风险历</div>
+    <div class="wq-tag">知识 · 节气</div>
+    <div class="wq-desc">立春蛇虫苏醒、大暑热射病、霜降一氧化碳季——二十四节气×当期高发风险，水墨长卷横向滚动，点击翻面看防范。</div>
+    <div class="wq-go">翻日历 →</div>
+  </a>
+  <a class="wq-card amber" href="lengzhishi.html">
+    <div class="wq-num">十二</div>
+    <div class="wq-icon">?</div>
+    <div class="wq-name">风险冷知识馆</div>
+    <div class="wq-tag">知识 · 冷知识</div>
+    <div class="wq-desc">闪电比太阳还热、溺水者大多不喊、烧烫伤不能涂牙膏——五十条颠覆直觉的风险冷知识，点击翻面看答案。</div>
+    <div class="wq-go">翻牌看 →</div>
+  </a>
+  <a class="wq-card teal" href="shanka.html">
+    <div class="wq-num">十三</div>
+    <div class="wq-icon">☰</div>
+    <div class="wq-name">急救闪卡</div>
+    <div class="wq-tag">学习 · 间隔复习</div>
+    <div class="wq-desc">海姆立克、CPR、烧烫伤、溺水……十五张急救闪卡，正面场景背面步骤。记得的间隔拉长，不记得的立即重出——学了不等于记得。</div>
+    <div class="wq-go">开始复习 →</div>
+  </a>
+  <a class="wq-card coral" href="duanwei.html">
+    <div class="wq-num">十四</div>
+    <div class="wq-icon">★</div>
+    <div class="wq-name">风险段位赛</div>
+    <div class="wq-tag">挑战 · 闯关</div>
+    <div class="wq-desc">六段闯关三十题——从小白到达人，答对继续答错扣血。题目来自图鉴、成语、名人、急救、保险。你的风险段位在哪？</div>
+    <div class="wq-go">闯关 →</div>
+  </a>
+  <a class="wq-card purple" href="yuyan.html">
+    <div class="wq-num">十五</div>
+    <div class="wq-icon">书</div>
+    <div class="wq-name">风险寓言集</div>
+    <div class="wq-tag">叙事 · 寓言</div>
+    <div class="wq-desc">井底之蛙新编、蝴蝶与飓风、温水青蛙的真相、松与竹……六则水墨短篇寓言，用小故事讲大道理，三百字一篇读完就懂。</div>
+    <div class="wq-go">展卷 →</div>
+  </a>
+  <a class="wq-card purple" href="weixiaoshuo.html">
+    <div class="wq-num">十六</div>
+    <div class="wq-icon">日</div>
+    <div class="wq-name">一日风险微小说</div>
+    <div class="wq-tag">叙事 · 找风险</div>
+    <div class="wq-desc">一个普通人的一天——起床到入睡，每段暗藏风险伏笔。点击虚线词语把它们找出来。看似平淡无奇，你能找出多少个？</div>
+    <div class="wq-go">开始检视 →</div>
+  </a>
+
+  <div class="wq-foot-note">
+    <a href="jinguan.html" style="display:inline-block;font-size:13px;letter-spacing:.16em;color:var(--cinnabar);border:1px solid rgba(181,61,46,.3);padding:12px 28px;border-radius:40px;transition:all .25s">实用工具请至 · 风险保险中心 →</a>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-mountains">
+    <svg viewBox="0 0 1120 160" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0 160 L0 100 Q140 40 280 80 Q420 20 560 70 Q700 30 840 75 Q980 25 1120 80 L1120 160Z" fill="rgba(43,42,38,.06)"/><path d="M0 160 L0 120 Q200 70 400 100 Q600 50 800 95 Q1000 60 1120 100 L1120 160Z" fill="rgba(43,42,38,.04)"/></svg>
+  </div>
+  <div class="foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处 · 坐看云起时</div>
+    <div class="foot-meta">生活安好 · 出行安好 · 岁月静好</div>
+  </div>
+</footer>
+</body>
+</html>

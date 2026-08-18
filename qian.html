@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>风险抽签 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<script src="assets/share-helper.js"></script>
+<style>
+  .qian-stage{min-height:calc(100vh - 60px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 28px;position:relative}
+  .qian-title{font-family:var(--serif);font-size:clamp(28px,5vw,42px);letter-spacing:.16em;color:var(--ink);margin-bottom:10px}
+  .qian-sub{font-size:14px;letter-spacing:.2em;color:var(--ink-2);margin-bottom:50px}
+
+  .tube-wrap{position:relative;width:200px;height:280px;cursor:pointer;user-select:none}
+  .tube{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:160px;height:240px}
+  .tube-body{position:absolute;bottom:0;width:100%;height:200px;background:linear-gradient(180deg,#d4a96a,#b8915a);border-radius:12px 12px 4px 4px;border:2px solid #8a6d3b;box-shadow:inset 0 4px 8px rgba(255,255,255,.2),0 8px 24px rgba(138,109,59,.3)}
+  .tube-rim{position:absolute;top:30px;left:-4px;right:-4px;height:16px;background:#8a6d3b;border-radius:4px}
+  .tube-label{position:absolute;top:60px;left:50%;transform:translateX(-50%);font-family:var(--serif);font-size:22px;color:#5a4423;writing-mode:vertical-rl;letter-spacing:.3em;font-weight:700}
+  .sticks{position:absolute;top:46px;left:50%;transform:translateX(-50%);display:flex;gap:2px}
+  .stick{width:4px;height:150px;background:linear-gradient(180deg,#c4955a,#a87a3e);border-radius:2px;position:relative}
+  .stick::after{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:10px;height:14px;background:#b53d2e;border-radius:2px}
+  .tube-wrap.shaking .tube-body{animation:shake .5s ease-in-out infinite}
+  .tube-wrap.shaking .sticks{animation:stickShake .3s ease-in-out infinite}
+  @keyframes shake{0%,100%{transform:translateX(-50%) rotate(0)}25%{transform:translateX(-48%) rotate(-2deg)}75%{transform:translateX(-52%) rotate(2deg)}}
+  @keyframes stickShake{0%,100%{transform:translateX(-50%) rotate(0)}50%{transform:translateX(-50%) rotate(1deg)}}
+
+  .qian-btn{margin-top:50px;font-family:var(--serif);font-size:16px;letter-spacing:.2em;color:var(--paper);background:var(--cinnabar);border:none;padding:14px 40px;border-radius:40px;cursor:pointer;transition:all .25s;box-shadow:0 6px 20px rgba(181,61,46,.25)}
+  .qian-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(181,61,46,.35)}
+  .qian-btn:disabled{opacity:.5;cursor:default;transform:none}
+  .qian-hint{margin-top:16px;font-size:12px;letter-spacing:.16em;color:var(--ink-3)}
+
+  .fortune-overlay{position:fixed;inset:0;z-index:100;background:rgba(43,42,38,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:28px}
+  .fortune-overlay.show{display:flex;animation:fadeIn .3s}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .fortune-card{
+    width:340px;max-width:100%;max-height:calc(100vh - 56px);background:var(--paper);border-radius:16px;padding:0;overflow:hidden;
+    box-shadow:0 24px 80px rgba(0,0,0,.3);animation:cardIn .5s cubic-bezier(.34,1.56,.64,1);position:relative;display:flex;flex-direction:column
+  }
+  @keyframes cardIn{from{transform:scale(.7) translateY(40px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+  .fc-top{background:var(--cinnabar);padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+  .fc-num{font-family:var(--serif);font-size:14px;color:var(--paper);letter-spacing:.2em}
+  .fc-seal{width:32px;height:32px;border-radius:4px;background:var(--paper);color:var(--cinnabar);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:18px;transform:rotate(-3deg)}
+  .fc-body{padding:28px 26px 20px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .fc-risk{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:.1em;color:var(--ink);margin-bottom:4px}
+  .fc-cat{font-size:12px;letter-spacing:.16em;color:var(--ink-3);margin-bottom:20px}
+  .fc-divider{height:1px;background:var(--line);margin:0 0 20px}
+  .fc-poem{font-family:var(--serif);font-size:17px;line-height:2.2;color:var(--ink);letter-spacing:.1em;text-align:center;margin-bottom:20px;min-height:70px}
+  .fc-prob{background:var(--paper-2);border-radius:10px;padding:16px;margin-bottom:16px}
+  .fc-prob-lbl{font-size:11px;letter-spacing:.2em;color:var(--amber);margin-bottom:8px}
+  .fc-prob-val{font-size:15px;color:var(--ink);line-height:1.7}
+  .fc-prob-val b{color:var(--cinnabar)}
+  .fc-tip{font-size:14px;color:var(--ink-2);line-height:1.8;margin-bottom:24px}
+  .fc-tip b{color:var(--ink)}
+  .fc-actions{display:flex;gap:12px}
+  .fc-btn{flex:1;font-size:14px;letter-spacing:.14em;padding:11px;border-radius:30px;cursor:pointer;border:1px solid var(--line-2);background:var(--paper);color:var(--ink-2);transition:all .2s;font-family:var(--sans)}
+  .fc-btn:hover{border-color:var(--ink);color:var(--ink)}
+  .fc-btn.primary{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+  .fc-btn.primary:hover{background:var(--cinnabar-soft);border-color:var(--cinnabar-soft)}
+  .fc-src{font-size:11px;color:var(--ink-3);letter-spacing:.1em;padding:0 26px 20px;line-height:1.6}
+
+  /* 易经卦象 */
+  .fc-gua{background:rgba(43,42,38,.04);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+  .fc-gua-lbl{font-size:11px;letter-spacing:.2em;color:var(--teal);margin-bottom:8px}
+  .fc-gua-name{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.1em;color:var(--ink);margin-bottom:6px}
+  .fc-gua-text{font-size:13px;color:var(--ink-2);line-height:1.7;font-style:italic}
+
+  /* 吉祥卦象（正面） */
+  .fc-gua-bless{background:rgba(47,107,90,.07);border:1px solid rgba(47,107,90,.3);border-radius:10px;padding:16px;margin-bottom:14px;position:relative}
+  .fc-gua-bless::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;background:var(--teal);border-radius:3px}
+  .fc-bless-tag{display:inline-block;font-size:11px;letter-spacing:.16em;color:#fff;background:var(--teal);padding:3px 11px;border-radius:20px;margin-bottom:10px}
+  .fc-bless-name{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.1em;color:var(--teal);margin-bottom:6px}
+  .fc-bless-text{font-size:13px;color:var(--ink-2);line-height:1.7}
+  .fc-bless-text b{color:var(--teal)}
+  .fc-philosophy{background:rgba(181,61,46,.05);border-left:3px solid var(--cinnabar);border-radius:0 10px 10px 0;padding:16px 16px 16px 18px;margin-bottom:16px}
+  .fc-philosophy-lbl{font-size:11px;letter-spacing:.2em;color:var(--cinnabar);margin-bottom:8px}
+  .fc-philosophy-text{font-size:14px;color:var(--ink);line-height:2;letter-spacing:.04em}
+  .fc-philosophy-text b{color:var(--cinnabar)}
+
+  .drawn-list{margin-top:40px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:500px}
+  .drawn-chip{font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid var(--line-2);color:var(--ink-2);background:var(--paper)}
+
+  /* 分享弹窗 */
+  .share-overlay{position:fixed;inset:0;z-index:100;background:rgba(43,42,38,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:28px}
+  .share-overlay.show{display:flex;animation:fadeIn .3s}
+  .share-card{max-width:420px;width:100%;background:#f5f1e6;border-radius:16px;padding:18px;border:1px solid rgba(43,42,38,.12);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .share-card img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .share-hint{text-align:center;font-size:13px;color:var(--ink-3);margin-top:14px;letter-spacing:.08em;line-height:1.7}
+  .share-actions{display:flex;gap:12px;margin-top:18px}
+  .share-btn{flex:1;text-align:center;font-family:var(--serif);font-size:14px;letter-spacing:.12em;padding:12px 0;border-radius:30px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .25s;text-decoration:none}
+  .share-btn.primary{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html" class="active">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="qian-stage">
+  <h1 class="qian-title">风险抽签</h1>
+  <div class="qian-sub">摇一支签 · 看今日命运给你发了什么风险牌</div>
+
+  <!-- 善意提示 -->
+  <div style="max-width:460px;margin:-20px 0 40px;padding:20px 24px;background:rgba(181,61,46,.06);border:1px solid rgba(181,61,46,.18);border-radius:14px;text-align:center">
+    <div style="font-family:var(--serif);font-size:14px;letter-spacing:.16em;color:var(--cinnabar);margin-bottom:10px">☰ 善 意 提 示 ☰</div>
+    <p style="font-size:13px;color:var(--ink-2);line-height:1.9;letter-spacing:.04em">抽签非占卜吉凶，而是以签为镜，映照身边无处不在的风险。<br>易经云「君子以思患而豫防之」——<b style="color:var(--ink)">知险者安，识危者全</b>。<br>愿你在签中看到的不只是概率，更是一份珍爱生命的提醒。<br>生活安好，出行安好，岁月静好。</p>
+  </div>
+
+  <div class="tube-wrap" id="tubeWrap" onclick="drawFortune()">
+    <div class="tube">
+      <div class="tube-body">
+        <div class="tube-rim"></div>
+        <div class="tube-label">命运签</div>
+      </div>
+      <div class="sticks" id="sticks">
+        <div class="stick"></div><div class="stick"></div><div class="stick"></div>
+        <div class="stick"></div><div class="stick"></div><div class="stick"></div>
+      </div>
+    </div>
+  </div>
+
+  <button class="qian-btn" id="drawBtn" onclick="drawFortune()">摇 签</button>
+  <div class="qian-hint" id="hint">点击签筒或按钮 · 随机抽取一支命运签</div>
+
+  <div class="drawn-list" id="drawnList"></div>
+</div>
+
+<div class="fortune-overlay" id="overlay">
+  <div class="fortune-card" id="card"><!-- JS填充 --></div>
+</div>
+
+<!-- 分享弹窗 -->
+<div class="share-overlay" id="shareOverlay">
+  <div class="share-card">
+    <img id="shareImg" alt="分享图片">
+    <div class="share-hint">长按图片保存 · 或下载后分享到朋友圈</div>
+    <div class="share-actions">
+      <a id="downloadLink" class="share-btn" download="风险抽签.png" style="text-decoration:none">下载图片</a>
+      <button class="share-btn primary" onclick="closeShare()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const fortunes=[
+  {n:"第一签",risk:"溺水",cat:"水域溺水 · 上上签",gua:"坎为水 ☵☵",guaText:"习坎，有孚，维心亨，行有尚。",
+   poem:"落花满地无人扫\n野渡舟横水自流\n君问此签何所指\n水厄虽凶可预谋",
+   prob:"中国每年约<b>5.7万</b>人溺水死亡；1-14岁儿童伤害致死<b>首位</b>。",
+   tip:"<b>九成溺亡发生在天然水域</b>。不野泳、不嬉水、带孩子时视线不离——水之美与水之险，同一片秋水。",
+   philosophy:"坎为水，重险陷也。然水流而不盈，险行而不改其性。君子观坎，知险在前而不冒进，如舟子识暗礁。<b>爱水者不狎水，知险者不涉险</b>——这便是坎卦所示：尊重每一片水，它养命也收命。",
+   src:"来源：疾控中心/卫健委联合口径"},
+  {n:"第二签",risk:"交通事故",cat:"交通出行 · 中平签",gua:"震为雷 ☳☳",guaText:"震来虩虩，笑言哑哑。震惊百里，不丧匕鬯。",
+   poem:"长路漫漫车轮急\n暮色苍茫归心切\n莫道平安寻常事\n一念之差隔阴阳",
+   prob:"中国每年约<b>6万</b>人死于道路交通事故，平均每<b>不到9分钟</b>一人。",
+   tip:"<b>头盔降脑损伤74%、死亡42%</b>；<b>安全带降死亡45-50%</b>。最便宜的两道防线，却最常被忽视。",
+   philosophy:"震为雷，雷动而万物惊。震来虩虩——恐惧是本能，是好的；笑言哑哑——惊过之后能笑出来，才是从容。君子因雷而修省，因险而加备。<b>系上安全带的那一秒，便是震卦的智慧落地</b>——不是怕死，是尊重生。",
+   src:"来源：统计年鉴2024/公安部交管局/WHO 2023"},
+  {n:"第三签",risk:"火灾",cat:"自然灾害 · 中下签",gua:"离为火 ☲☲",guaText:"突如其来如，焚如，死如，弃如。突如其来如，无所容也。",
+   poem:"寒夜围炉暖意浓\n一星飞火入帘栊\n莫待浓烟遮望眼\n逃命只在须臾中",
+   prob:"2024年全国火灾<b>90.8万</b>起，亡<b>2001</b>人。烟气中毒为亡人<b>主因</b>。",
+   tip:"从冒烟到轰燃仅<b>3-4分钟</b>。装一个<b>独立烟感</b>，可能就是一家人的命。电动车不进楼道不入户充电。",
+   philosophy:"离为火，火性炎上，附丽而明。火予人光与暖，亦予人灾与痛。离卦之德在'丽'——依附于正则明，依附于邪则焚。<b>防火不是怕火，是让火只做它该做的事</b>——照亮，而非吞噬。一个烟感器，便是让火守本分的法器。",
+   src:"来源：国家消防救援局 2025.1"},
+  {n:"第四签",risk:"狂犬病",cat:"生活日常 · 上下签",gua:"噬嗑卦 ☰☲☳",guaText:"噬嗑，亨。利用狱。颐中有物曰噬嗑。",
+   poem:"春风庭院犬吠花\n指尖微痕似无疤\n莫道小伤不足惧\n病发之时无药加",
+   prob:"中国每年约<b>4000万</b>人被猫狗咬伤；狂犬病发病<b>致死率近100%</b>。",
+   tip:"被咬后<b>立即肥皂水冲洗15分钟</b>，<b>24小时内</b>接种疫苗。三级暴露加打免疫球蛋白。<b>发病即不治，但暴露后处置几乎100%可预防</b>。",
+   philosophy:"噬嗑，亨。颐中有物，咬合而通。噬嗑之象，在于当机立断——咬住问题不放，便是亨通之道。被咬后的每一分钟都是与死神赛跑。<b>噬嗑卦所示：小伤口处见大意，不轻忽则亨通，轻忽则噬脐莫及</b>。爱猫爱狗，更要爱自己的命。",
+   src:"来源：国家疾控局 2025"},
+  {n:"第五签",risk:"中暑·热射病",cat:"户外运动 · 下下签",gua:"鼎卦 ☴☲☴",guaText:"鼎，元吉，亨。鼎颠趾，利出否。",
+   poem:"烈日当空如火烧\n汗枯脉绝意识消\n莫道壮汉扛得住\n热射病来命如毛",
+   prob:"热射病核心体温超<b>40℃</b>，病死率<b>20%-70%</b>。",
+   tip:"<b>降温比送医更急</b>——发病后30分钟内降至39℃以下，显著降低死亡风险。冰水浸泡大动脉处（颈/腋/腹股沟），<b>边降温边呼120</b>。",
+   philosophy:"鼎，元吉。鼎有三足，缺一则倾。人之三足：水、盐、凉。缺水则枯，缺盐则痉，缺凉则热射。<b>鼎颠趾，利出否</b>——鼎倾才能倒出坏东西，人过热就要赶紧“倒出”热量。降温不是治标，是保命的鼎之正道。敬畏烈日，方得清凉。",
+   src:"来源：国家卫健委热射病诊疗共识"},
+  {n:"第六签",risk:"雷击",cat:"户外运动 · 中平签",gua:"无妄卦 ☳☰",guaText:"无妄，元亨利贞。其匪正有眚，不利有攸往。",
+   poem:"黑云压城城欲摧\n一声霹雳天边来\n莫在孤树下避雨\n低洼蹲身可免灾",
+   prob:"中国年均约<b>460人</b>死于雷击。",
+   tip:"电闪后<b>30秒内闻雷=危险近</b>。远离孤树、山顶、水边；低姿蹲于低洼处。<b>下山比登顶更重要</b>。",
+   philosophy:"无妄，元亨利贞。无妄者，不妄为也。无妄之灾——天降之祸，非人所能料。然君子处无妄之道，在于行正则灾轻，妄为则眚至。<b>雷暴天不在孤树下避雨，便是“不妄为”的一个微小实践</b>。天威不可测，人智可自持——这便是无妄卦给登山者的忠告。",
+   src:"来源：中国气象科学研究院 1997-2010均值"},
+  {n:"第七签",risk:"电信诈骗",cat:"社会人身 · 下签",gua:"讼卦 ☲☵",guaText:"讼，有孚窒惕，中吉，终凶。利见大人。",
+   poem:"锦书忽至言辞急\n称尔涉案须保密\n莫信花言与巧语\n冷静核实破奸谋",
+   prob:"电信诈骗最易中招的不是\"笨人\"，是<b>处于情绪波动期的人</b>。",
+   tip:"<b>三不一多</b>：未知链接不点击、陌生来电不轻信、个人信息不透露、转账汇款多核实。已被骗<b>第一时间96110</b>。",
+   philosophy:"讼，有孚窒惕。讼之象，在于言语之争、是非之辨。讼卦告诫：有理也要冷静，冲动则从吉转凶。<b>骗子最擅挑起讼心——让你急、让你怕、让你来不及想</b>。冷静核实，是为“不讼”之上策。君子不争于虚言，而辨于实情，诈骗自然无机可乘。",
+   src:"来源：公安部反诈中心"},
+  {n:"第八签",risk:"踩踏",cat:"社会人身 · 下下签",gua:"大过卦 ☴☱",guaText:"大过，栋桡。利有攸往，亨。",
+   poem:"人山人海似潮涌\n进退不得困其中\n莫逆人流争出路\n护胸蜷体待隙空",
+   prob:"密集场所踩踏可致<b>窒息性死亡</b>，多发生在节日庆典、疏散通道狭窄处。",
+   tip:"遇拥挤<b>顺人流不逆行</b>，双手护胸留呼吸空间；跌倒即<b>蜷缩侧卧护头颈</b>。",
+   philosophy:"大过，栋桡。大过者，过越常分也。栋梁弯曲，承受过载——人群密度超过临界，便是大过之象。<b>栋桡则倾，人众则险</b>。君子知大过之危，不赴非常之地；不得已处非常之地，则顺其势而不逆，保其身而不争。护胸蜷体，便是大过卦中最朴素的生存智慧。",
+   src:"来源：应急管理部公共安全研究"},
+  {n:"第九签",risk:"跌倒坠落",cat:"生活日常 · 中签",gua:"蹇卦 ☵☶",guaText:"蹇，利西南，不利东北。利见大人，贞吉。",
+   poem:"庭院深深阶生苔\n一步失足祸事来\n莫道老来筋骨健\n防滑防坠须安排",
+   prob:"跌倒是<b>老人伤害致死</b>主要原因之一，也居儿童伤害前列。",
+   tip:"浴室防滑垫、楼梯扶手、阳台防坠网、夜灯照明——<b>几块钱的东西能防大祸</b>。",
+   philosophy:"蹇，利西南，不利东北。蹇者，行路难也。蹇卦之象，前有水后有山，进退皆难。然蹇卦之德，在于知难而择路——<b>不利东北则往西南，此路不通另寻他途</b>。防滑垫、扶手、夜灯，便是为蹇者铺设的“西南路”。几块钱的投入，换来的是蹇卦从“蹇”到“吉”的转变。爱老人，就从防滑开始。",
+   src:"来源：国家疾控中心伤害监测"},
+  {n:"第十签",risk:"一氧化碳中毒",cat:"生活日常 · 下签",gua:"明夷卦 ☷☲",guaText:"明夷，利艰贞。明入地中，明夷。",
+   poem:"寒夜门窗紧闭严\n无色无味杀手潜\n莫待头晕方觉醒\n通风换气保平安",
+   prob:"冬季一氧化碳中毒高发，<b>无色无味</b>，察觉时往往已无力自救。",
+   tip:"燃气热水器<b>不装浴室内</b>；取暖保持<b>通风</b>；装一氧化碳报警器。<b>头晕恶心即开窗通风、撤离</b>。",
+   philosophy:"明夷，利艰贞。明入地中，光明被掩——这恰如一氧化碳之害：无色无味，暗中夺命，人浑然不觉。明夷卦教人：在光被掩时，“艰贞”——守正不动、等待光明复来。<b>通风就是让“明”复出，报警器就是“明”的眼睛</b>。寒夜取暖，留一扇窗缝，便是明夷卦中最朴素的护身法。宁可凉一分，不可灭一明。",
+   src:"来源：国家卫健委中毒干预"},
+  {n:"第十一签",risk:"触电",cat:"生活日常 · 中平签",gua:"小过卦 ☳☶",guaText:"小过，亨利贞。可小事，不可大事。",
+   poem:"铜线银丝暗藏机\n漏电只在毫厘间\n莫贪便宜用旧线\n一触即亡悔已晚",
+   prob:"家庭触电多因<b>老化线路、劣质电器、无漏电保护</b>。",
+   tip:"<b>定期检查老化电线</b>；装漏电保护器；湿手不碰开关。<b>触电先断电源再施救</b>，忌徒手拉拽。",
+   philosophy:"小过，亨利贞。小过者，小有过越也。电之过在毫厘之间——一根老化电线、一个劣质插头，便是“小过”酿成大祸的种子。<b>小过卦所示：大事不可轻举，小事尤当谨防</b>。漏电保护器，便是将“小过”拦截在成灾之前的法器。敬畏电流，方得光明——它予人便利，亦予人教训。",
+   src:"来源：应急管理部用电安全"},
+  {n:"第十二签",risk:"食物噎住",cat:"生活日常 · 急签",gua:"颐卦 ☳☶",guaText:"颐，贞吉。观颐，自求口实。",
+   poem:"果冻花生落喉间\n气堵面赤难开言\n莫待窒息方后悔\n海姆立克记心间",
+   prob:"异物窒息是<b>婴幼儿意外死亡</b>重要原因，黄金救援仅<b>4-5分钟</b>。",
+   tip:"<b>海姆立克法</b>：从背后环抱，拳头放脐上两指，快速向上冲击。<b>婴幼儿用背部拍击+胸部按压</b>。记住这个手法，能救命。",
+   philosophy:"颐，贞吉。观颐，自求口实。颐者，养也。颐卦之象，山下有雷——动而止，恰如吞咽之象。颐卦教人：<b>养身之道，入口当慎</b>。口实者，入口之物也。观颐——审视自己入口的每一样东西，便是不给“噎”以可乘之机。海姆立克法，是颐卦在危急时刻的终极应用——将“颐”从被动的“养”变为主动的“救”。爱生命，从咽喉始。",
+   src:"来源：美国红十字会急救指南"}
+];
+// ===== 吉祥卦象（正面）：遇险而知防，即是吉 =====
+const blessings=[
+  {name:"既济卦 ☵☲",text:"既济，事已济也。水火相交而得其宜，正因<b>事先有备</b>。你既知水险而远之、识之，则今日之渡便成平安之济——<b>识水者，水养之而不溺</b>。"},
+  {name:"履卦 ☰☱",text:"履，履虎尾而不咥人，亨。慎步于险途而安然，正因<b>行前有备</b>。系好安全带、戴牢头盔，便是履卦的从容——<b>步步谨慎，路虽长而亨通</b>。"},
+  {name:"家人卦 ☴☲",text:"家人，正家而天下定。家有烟感、有规程，火便只照明不吞噬。<b>提前布防</b>，便是家人卦的齐家之德——<b>火守其分，家得其安</b>。"},
+  {name:"豫卦 ☳☷",text:"豫，顺而动，豫。先时备豫，祸不及身。被咬即洗、即种，便是<b>豫之智</b>——你比危险先一步行动，<b>安心无忧</b>。"},
+  {name:"井卦 ☵☴",text:"井，养而不穷。携水知歇、知降温，如井之养人不竭。你既识热射之险而先避，<b>井德在身</b>——<b>热不至射，命得其养</b>。"},
+  {name:"谦卦 ☷☶",text:"谦，谦尊而光。雷暴知避、低姿自守，正是谦卦之德。天威之下谦者安——<b>你退一步，便全十分</b>。"},
+  {name:"比卦 ☵☷",text:"比，亲辅于善则安。遇疑即核、与官方比辅，骗局自散。你比于“实”，诈骗便无机可乘——<b>核实那一刻，便是吉</b>。"},
+  {name:"渐卦 ☴☶",text:"渐，进以序也。顺人流、护胸待隙，如鸿渐于陆。<b>不抢不逆</b>，终得平安之陆——<b>从容者，人潮中亦自全</b>。"},
+  {name:"艮卦 ☶☶",text:"艮，止其所也。居处设防滑、布夜灯，便是艮之止。<b>险至而止，跌无可跌</b>——你为家人铺的每一步，都是吉。"},
+  {name:"晋卦 ☲☷",text:"晋，明出地上。留窗缝、装报警器，让明复出于地中。寒夜取暖而<b>晋以康宁</b>——你通的那一隙风，<b>便是光明归来</b>。"},
+  {name:"节卦 ☵☱",text:"节，亨。电线按期检、漏保先行，便是节之度。<b>小过不越，光明常驻</b>——你节制的每一处，电只予便利不予伤。"},
+  {name:"复卦 ☷☳",text:"复，返生也。你既记海姆立克于胸，噎时可复其息。<b>养之慎、救之备</b>，生命往复不息——<b>这便是最好的吉卦</b>。"}
+];
+let drawn=[],lastIdx=-1;
+function drawFortune(){
+  const wrap=document.getElementById('tubeWrap');
+  const btn=document.getElementById('drawBtn');
+  const hint=document.getElementById('hint');
+  if(wrap.classList.contains('shaking'))return;
+  wrap.classList.add('shaking');
+  btn.disabled=true;
+  hint.textContent='签筒摇动中……';
+  setTimeout(()=>{
+    wrap.classList.remove('shaking');
+    btn.disabled=false;
+    let idx;
+    do{idx=Math.floor(Math.random()*fortunes.length)}while(idx===lastIdx&&fortunes.length>1);
+    lastIdx=idx;
+    showFortune(idx);
+    hint.textContent='点击签筒或按钮 · 再抽一支';
+  },1200);
+}
+function showFortune(idx){
+  const f=fortunes[idx];
+  const overlay=document.getElementById('overlay');
+  const card=document.getElementById('card');
+  card.innerHTML=`
+    <div class="fc-top"><div class="fc-num">${f.n} · ${f.cat}</div><div class="fc-seal">签</div></div>
+    <div class="fc-body">
+      <div class="fc-risk">${f.risk}</div>
+      <div class="fc-cat">${f.cat}</div>
+      <div class="fc-divider"></div>
+      <div class="fc-poem">${f.poem.replace(/\n/g,'<br>')}</div>
+      <div class="fc-gua">
+        <div class="fc-gua-lbl">☰ 易经卦象 ☰</div>
+        <div class="fc-gua-name">${f.gua}</div>
+        <div class="fc-gua-text">${f.guaText}</div>
+      </div>
+      <div class="fc-gua-bless">
+        <span class="fc-bless-tag">✓ 吉祥卦象 · 遇险有备即是吉</span>
+        <div class="fc-bless-name">${blessings[idx].name}</div>
+        <div class="fc-bless-text">${blessings[idx].text}</div>
+      </div>
+      <div class="fc-prob"><div class="fc-prob-lbl">概率锚定</div><div class="fc-prob-val">${f.prob}</div></div>
+      <div class="fc-tip">${f.tip}</div>
+      <div class="fc-philosophy">
+        <div class="fc-philosophy-lbl">签中哲思</div>
+        <div class="fc-philosophy-text">${f.philosophy}</div>
+      </div>
+      <div class="fc-actions">
+        <button class="fc-btn" onclick="closeFortune()">收签</button>
+        <button class="fc-btn" onclick="shareFortune(${idx})">分享签运</button>
+        <button class="fc-btn primary" onclick="closeFortune();drawFortune()">再抽一签</button>
+      </div>
+    </div>
+    <div class="fc-src">${f.src}</div>
+  `;
+  overlay.classList.add('show');
+  if(!drawn.includes(f.risk)){
+    drawn.push(f.risk);
+    const list=document.getElementById('drawnList');
+    const chip=document.createElement('div');
+    chip.className='drawn-chip';
+    chip.textContent=f.risk;
+    list.appendChild(chip);
+  }
+}
+function closeFortune(){document.getElementById('overlay').classList.remove('show')}
+function shareFortune(idx){
+  const f=fortunes[idx];
+  var canvas=document.createElement('canvas');
+  canvas.width=600;canvas.height=880;
+  var ctx=canvas.getContext('2d');
+
+  ctx.fillStyle='#f5f1e6';ctx.fillRect(0,0,600,880);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,600,8);
+  ctx.fillStyle='rgba(43,42,38,.07)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,100);
+  ctx.quadraticCurveTo(80,50,160,80);ctx.quadraticCurveTo(240,110,320,70);
+  ctx.quadraticCurveTo(400,40,480,75);ctx.quadraticCurveTo(540,90,600,65);
+  ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(43,42,38,.11)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,125);
+  ctx.quadraticCurveTo(120,95,240,115);ctx.quadraticCurveTo(360,130,480,105);
+  ctx.quadraticCurveTo(540,95,600,110);ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+
+  ctx.save();ctx.translate(530,25);ctx.rotate(-0.06);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,40,40);
+  ctx.fillStyle='#f5f1e6';ctx.font='700 22px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('安',20,22);
+  ctx.restore();
+
+  ctx.fillStyle='#2b2a26';ctx.font='700 26px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.fillText('风险抽签',300,225);
+  ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('RISK FORTUNE · 风险地图',300,248);
+
+  ctx.strokeStyle='rgba(43,42,38,.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(120,270);ctx.lineTo(480,270);ctx.stroke();
+
+  ctx.fillStyle='#b53d2e';ctx.font='700 24px "Noto Serif SC",serif';
+  ctx.fillText(f.n+' · '+f.risk,300,310);
+  ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText(f.cat,300,338);
+  ctx.font='400 14px "Noto Serif SC",serif';ctx.fillStyle='#2b2a26';
+  ctx.fillText(f.gua,300,368);
+  ctx.font='400 13px "Noto Serif SC",serif';ctx.fillStyle='#2f6b5a';
+  ctx.fillText('吉祥 · '+blessings[idx].name,300,392);
+  ctx.font='400 16px "Noto Serif SC",serif';ctx.fillStyle='#2b2a26';
+  shareHelper.wrapText(ctx,f.poem,300,432,480,30);
+  ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.fillStyle='#9a9590';
+  ctx.fillText(f.src,300,560);
+
+  ctx.strokeStyle='rgba(43,42,38,.1)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(80,580);ctx.lineTo(520,580);ctx.stroke();
+
+  shareHelper.drawWebQRPlaceholder(ctx,95,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码访问\n风险地图网站',155,745,120,16);
+  shareHelper.drawGZHQR(ctx,385,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码关注\n西红精算公众号',445,745,120,16);
+
+  shareHelper.drawFooter(ctx,600,820,f.src);
+
+  var dataUrl=canvas.toDataURL('image/png');
+  document.getElementById('shareImg').src=dataUrl;
+  document.getElementById('downloadLink').href=dataUrl;
+  document.getElementById('shareOverlay').classList.add('show');
+}
+function closeShare(){document.getElementById('shareOverlay').classList.remove('show')}
+document.getElementById('shareOverlay').addEventListener('click',function(e){if(e.target===this)closeShare()});
+document.getElementById('overlay').addEventListener('click',function(e){if(e.target===this)closeFortune()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeFortune()});
+</script>
+</body>
+</html>

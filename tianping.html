@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>概率天平 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<script src="assets/share-helper.js"></script>
+<style>
+  .tp-stage{min-height:calc(100vh - 60px);padding:50px 28px 80px;display:flex;flex-direction:column;align-items:center}
+  .tp-title{font-family:var(--serif);font-size:clamp(28px,5vw,42px);letter-spacing:.16em;color:var(--ink);margin-bottom:10px}
+  .tp-sub{font-size:14px;letter-spacing:.2em;color:var(--ink-2);margin-bottom:40px;text-align:center;max-width:600px}
+
+  .tp-area{display:flex;flex-direction:column;align-items:center;gap:30px;width:100%;max-width:700px}
+  .tp-cards-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .tp-card{
+    padding:10px 18px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.6);
+    font-size:13px;cursor:grab;transition:all .2s;user-select:none;display:flex;align-items:center;gap:8px;
+  }
+  .tp-card:hover{border-color:var(--ink);box-shadow:0 4px 12px rgba(43,42,38,.1)}
+  .tp-card.dragging{opacity:.4}
+  .tp-card.used{opacity:.3;cursor:default}
+  .tp-card .dot{width:6px;height:6px;border-radius:50%;background:var(--amber)}
+
+  .tp-balance{position:relative;width:100%;max-width:600px;height:240px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+  .tp-beam{position:relative;width:100%;height:8px;background:var(--ink);border-radius:4px;transform-origin:center;transition:transform .8s cubic-bezier(.34,1.56,.64,1)}
+  .tp-beam.tilt-left{transform:rotate(-8deg)}
+  .tp-beam.tilt-right{transform:rotate(8deg)}
+  .tp-pan{position:absolute;bottom:-100px;width:170px;height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .tp-pan.left{left:0}
+  .tp-pan.right{right:0}
+  .tp-pan-label{font-size:11px;letter-spacing:.16em;color:var(--ink-3);margin-bottom:6px}
+  .tp-pan-content{min-height:40px;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:14px;font-weight:700;color:var(--ink);text-align:center;line-height:1.5;word-break:keep-all;padding:0 6px}
+  .tp-pan-content.empty{color:var(--ink-3);font-weight:400;font-size:13px}
+  .tp-pan-rope{position:absolute;top:-90px;width:2px;height:90px;background:var(--line-2)}
+  .tp-stand{width:12px;height:110px;background:var(--ink);margin-top:0;border-radius:4px 4px 0 0}
+  .tp-base{width:60px;height:12px;background:var(--ink);border-radius:6px}
+
+  .tp-reveal{width:100%;max-width:600px;min-height:120px;border:1px solid var(--line);border-radius:14px;padding:24px;background:rgba(255,255,255,.5);display:none}
+  .tp-reveal.show{display:block;animation:fadeIn .4s}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .tp-reveal-lbl{font-size:11px;letter-spacing:.2em;color:var(--amber);margin-bottom:10px}
+  .tp-reveal-title{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--ink);margin-bottom:10px}
+  .tp-reveal-text{font-size:14px;color:var(--ink-2);line-height:1.8}
+  .tp-reveal-text b{color:var(--cinnabar)}
+  .tp-reveal-src{font-size:11px;color:var(--ink-3);margin-top:12px}
+
+  .tp-actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .tp-btn{font-size:14px;letter-spacing:.14em;padding:11px 28px;border-radius:30px;cursor:pointer;border:1px solid var(--line-2);background:var(--paper);color:var(--ink-2);transition:all .2s;font-family:var(--sans)}
+  .tp-btn:hover{border-color:var(--ink);color:var(--ink)}
+  .tp-btn.primary{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+  .tp-btn:disabled{opacity:.4;cursor:default}
+
+  .tp-progress{font-size:12px;color:var(--ink-3);letter-spacing:.16em}
+  .tp-progress b{color:var(--ink)}
+
+  /* 分享弹窗 */
+  .tp-share-overlay{position:fixed;inset:0;z-index:100;background:rgba(43,42,38,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:28px}
+  .tp-share-overlay.show{display:flex;animation:tpFade .3s}
+  @keyframes tpFade{from{opacity:0}to{opacity:1}}
+  .tp-share-card{
+    background:var(--paper);border-radius:16px;padding:28px;max-width:420px;width:100%;
+    box-shadow:0 24px 80px rgba(0,0,0,.3);animation:tpCardIn .5s cubic-bezier(.34,1.56,.64,1)
+  }
+  @keyframes tpCardIn{from{transform:scale(.8) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+  .tp-share-card img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .tp-share-hint{text-align:center;font-size:13px;color:var(--ink-3);margin-top:14px;letter-spacing:.08em;line-height:1.7}
+  .tp-share-actions{display:flex;gap:12px;margin-top:18px}
+  .tp-share-actions .tp-btn{flex:1;text-align:center}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html" class="active">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="tp-stage">
+  <h1 class="tp-title">概率天平</h1>
+  <div class="tp-sub">选两张卡放到天平两端 · 看看你的直觉和真相差多远<br>人对概率的直觉 · 比想象中糟糕得多</div>
+
+  <div class="tp-area">
+    <div class="tp-progress">第 <b id="round">1</b> 组 / 共 <b id="total">10</b> 组</div>
+    <div class="tp-cards-row" id="cardsRow"></div>
+
+    <div class="tp-balance">
+      <div class="tp-beam" id="beam">
+        <div class="tp-pan left">
+          <div class="tp-pan-label">左侧</div>
+          <div class="tp-pan-rope"></div>
+          <div class="tp-pan-content empty" id="panLeft">拖一张卡到这</div>
+        </div>
+        <div class="tp-pan right">
+          <div class="tp-pan-label">右侧</div>
+          <div class="tp-pan-rope"></div>
+          <div class="tp-pan-content empty" id="panRight">拖一张卡到这</div>
+        </div>
+      </div>
+      <div class="tp-stand"></div>
+      <div class="tp-base"></div>
+    </div>
+
+    <div class="tp-reveal" id="reveal"></div>
+
+    <div class="tp-actions">
+      <button class="tp-btn" id="resetBtn" onclick="resetRound()" disabled>重置本组</button>
+      <button class="tp-btn" id="shareBtn" onclick="shareResult()" disabled>分享结果</button>
+      <button class="tp-btn primary" id="nextBtn" onclick="nextRound()" disabled>下一组 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 分享弹窗 -->
+<div class="tp-share-overlay" id="shareOverlay">
+  <div class="tp-share-card">
+    <img id="shareImg" alt="分享图片">
+    <div class="tp-share-hint">长按图片保存 · 或下载后分享到朋友圈</div>
+    <div class="tp-share-actions">
+      <a id="downloadLink" class="tp-btn" download="概率天平.png" style="text-decoration:none">下载图片</a>
+      <button class="tp-btn primary" onclick="closeShare()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const comparisons=[
+  {a:{t:"坐飞机",v:0.0000003,u:"次/飞行"},b:{t:"开车出行",v:0.000013,u:"次/出行"},
+   title:"飞行 vs 开车",truth:"开车出行致死率约为坐飞机的<b>43倍</b>。",
+   detail:"人怕飞机不怕汽车，但数据恰恰相反——飞机是最安全的出行方式之一。对'看得见的操控感'的信任，让人低估了方向盘后的风险。",src:"WHO全球道路安全报告/航空安全统计"},
+  {a:{t:"被雷击",v:0.000001,u:"年/人"},b:{t:"中双色球头奖",v:0.000000018,u:"次/注"},
+   title:"雷击 vs 中头奖",truth:"你一生被雷击的概率，比中双色球头奖高<b>约50倍</b>。",
+   detail:"人对'罕见中奖'的渴望远超对'罕见灾害'的恐惧——彩票广告铺天盖地，雷击警示却无人关心。",src:"气象局/双色球概率"},
+  {a:{t:"野泳溺水",v:0.0001,u:"次/人"},b:{t:"在正规泳池游泳",v:0.0000015,u:"次/人"},
+   title:"野泳 vs 泳池",truth:"野泳溺亡概率约为正规泳池的<b>67倍</b>。",
+   detail:"九成溺亡发生在天然水域——没有救生员、水情不明、暗流涌动。同样的清凉，风险天差地别。",src:"疾控中心伤害监测"},
+  {a:{t:"骑车不戴头盔",v:0.0008,u:"次/出行"},b:{t:"骑车戴头盔",v:0.00021,u:"次/出行"},
+   title:"不戴头盔 vs 戴头盔",truth:"不戴头盔的致死风险约为戴头盔的<b>3.8倍</b>。",
+   detail:"头盔降脑损伤74%、死亡42%。一顶几十块的头盔，是'最便宜的保命装备'。",src:"WHO 2023道路安全"},
+  {a:{t:"被狗咬伤(未处置)",v:0.0005,u:"年/人"},b:{t:"吃果冻噎住",v:0.00003,u:"次/人"},
+   title:"狗咬 vs 果冻",truth:"被猫狗咬伤的概率约为果冻噎住的<b>17倍</b>。但前者发病致死率近100%。",
+   detail:"果冻噎住虽更罕见但更急迫；狗咬更常见且狂犬病发病即不治。两者都需重视，但被咬后肥皂水冲洗15分钟+疫苗是唯一出路。",src:"疾控局/急救统计"},
+  {a:{t:"冬季一氧化碳中毒",v:0.0002,u:"年/户"},b:{t:"家中触电",v:0.00005,u:"年/人"},
+   title:"一氧化碳 vs 触电",truth:"冬季一氧化碳中毒风险约为触电的<b>4倍</b>。",
+   detail:"一氧化碳无色无味，被称为'隐形杀手'。燃气热水器装在浴室内、门窗紧闭取暖——察觉时往往已无力自救。",src:"卫健委中毒干预"},
+  {a:{t:"住宅火灾",v:0.00015,u:"年/户"},b:{t:"入室盗窃",v:0.0004,u:"年/户"},
+   title:"火灾 vs 盗窃",truth:"入室盗窃概率约为住宅火灾的<b>2.7倍</b>。",
+   detail:"人们装防盗门、买保险柜，却常常不装烟感报警器。其实火灾致死远比盗窃致命——但'被偷'的焦虑远大于'着火'的恐惧。",src:"消防局/公安部治安统计"},
+  {a:{t:"酒驾出事故",v:0.005,u:"次/出行"},b:{t:"正常驾驶",v:0.0003,u:"次/出行"},
+   title:"酒驾 vs 正常",truth:"酒驾事故风险约为正常驾驶的<b>17倍</b>。",
+   detail:"酒精让反应时间延迟0.3-0.5秒——在60km/h时这意味着多冲出5-8米。一杯酒的快感，换来的是致命级的概率跃升。",src:"公安部交管局"},
+  {a:{t:"高温作业中暑(重症)",v:0.0008,u:"天/人"},b:{t:"冬季失温",v:0.0001,u:"天/人"},
+   title:"中暑 vs 失温",truth:"高温作业中暑风险约为冬季失温的<b>8倍</b>。",
+   detail:"'中暑扛一扛就好'是致命误解——热射病不挑壮汉，病死率20-70%。反失温更冷门但同样致命，户外三件套（穿衣/饮食/避风）缺一不可。",src:"卫健委/户外救援统计"},
+  {a:{t:"电信诈骗(年)",v:0.003,u:"年/人"},b:{t:"被抢劫(年)",v:0.00008,u:"年/人"},
+   title:"诈骗 vs 抢劫",truth:"遭遇电信诈骗的概率约为被抢劫的<b>38倍</b>。",
+   detail:"人们怕街头抢劫，却对电话那头的骗局掉以轻心。骗子的武器不是刀，是信息——你的身份、关系、消费习惯，远比你以为的透明。",src:"公安部反诈中心/治安统计"}
+];
+let round=0,leftSel=null,rightSel=null,revealed=false;
+document.getElementById('total').textContent=comparisons.length;
+function renderRound(){
+  const c=comparisons[round];
+  document.getElementById('round').textContent=round+1;
+  const row=document.getElementById('cardsRow');
+  row.innerHTML='';
+  [c.a,c.b].forEach((item,i)=>{
+    const card=document.createElement('div');
+    card.className='tp-card';
+    card.draggable=true;
+    card.innerHTML=`<div class="dot"></div>${item.t}`;
+    card.ondragstart=e=>{e.dataTransfer.setData('text',i);card.classList.add('dragging')};
+    card.ondragend=()=>card.classList.remove('dragging');
+    card.onclick=()=>selectCard(i);
+    row.appendChild(card);
+  });
+  document.getElementById('panLeft').textContent='拖一张卡到这';
+  document.getElementById('panLeft').className='tp-pan-content empty';
+  document.getElementById('panRight').textContent='拖一张卡到这';
+  document.getElementById('panRight').className='tp-pan-content empty';
+  document.getElementById('beam').className='tp-beam';
+  document.getElementById('reveal').classList.remove('show');
+  document.getElementById('resetBtn').disabled=true;
+  document.getElementById('nextBtn').disabled=true;
+  document.getElementById('shareBtn').disabled=true;
+  leftSel=null;rightSel=null;revealed=false;
+}
+function selectCard(i){
+  if(revealed)return;
+  if(leftSel===null){placeCard('left',i)}
+  else if(rightSel===null&&i!==leftSel){placeCard('right',i)}
+}
+function placeCard(side,i){
+  const c=comparisons[round];
+  const item=i===0?c.a:c.b;
+  const el=document.getElementById(side==='left'?'panLeft':'panRight');
+  el.textContent=item.t;
+  el.className='tp-pan-content';
+  if(side==='left')leftSel=i;else rightSel=i;
+  document.querySelectorAll('.tp-card')[i].classList.add('used');
+  if(leftSel!==null&&rightSel!==null){revealTruth()}
+  document.getElementById('resetBtn').disabled=false;
+}
+function revealTruth(){
+  revealed=true;
+  const c=comparisons[round];
+  const leftItem=leftSel===0?c.a:c.b;
+  const rightItem=rightSel===0?c.a:c.b;
+  const beam=document.getElementById('beam');
+  if(leftItem.v>rightItem.v){beam.className='tp-beam tilt-left'}
+  else if(rightItem.v>leftItem.v){beam.className='tp-beam tilt-right'}
+  const ratio=(Math.max(leftItem.v,rightItem.v)/Math.min(leftItem.v,rightItem.v)).toFixed(1);
+  const reveal=document.getElementById('reveal');
+  reveal.innerHTML=`
+    <div class="tp-reveal-lbl">真相揭示</div>
+    <div class="tp-reveal-title">${c.title}</div>
+    <div class="tp-reveal-text">${c.truth}</div>
+    <div class="tp-reveal-text" style="margin-top:10px">${c.detail}</div>
+    <div class="tp-reveal-src">${c.src}</div>
+  `;
+  reveal.classList.add('show');
+  document.getElementById('nextBtn').disabled=false;
+  document.getElementById('shareBtn').disabled=false;
+}
+function resetRound(){renderRound()}
+function nextRound(){
+  round++;
+  if(round>=comparisons.length){round=0}
+  renderRound();
+}
+document.querySelectorAll('.tp-pan').forEach(pan=>{
+  const side=pan.classList.contains('left')?'left':'right';
+  pan.addEventListener('dragover',e=>e.preventDefault());
+  pan.addEventListener('drop',e=>{
+    e.preventDefault();
+    const i=parseInt(e.dataTransfer.getData('text'));
+    if(revealed)return;
+    if(side==='left'&&leftSel===null)placeCard('left',i);
+    else if(side==='right'&&rightSel===null&&i!==leftSel)placeCard('right',i);
+  });
+});
+function shareResult(){
+  var c=comparisons[round];
+  var leftItem=leftSel===0?c.a:c.b;
+  var rightItem=rightSel===0?c.a:c.b;
+  var leftName=leftItem.t, rightName=rightItem.t;
+  var leftVal=leftItem.v, rightVal=rightItem.v;
+  var ratio=(Math.max(leftVal,rightVal)/Math.min(leftVal,rightVal)).toFixed(1);
+  var higher=leftVal>rightVal?'left':(rightVal>leftVal?'right':'equal');
+
+  var canvas=document.createElement('canvas');
+  canvas.width=600;canvas.height=880;
+  var ctx=canvas.getContext('2d');
+
+  // 1. 背景
+  ctx.fillStyle='#f5f1e6';
+  ctx.fillRect(0,0,600,880);
+  // 2. 顶部朱砂条
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,600,8);
+  // 3. 水墨山水插图
+  ctx.save();
+  ctx.fillStyle='rgba(43,42,38,.07)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,100);
+  ctx.quadraticCurveTo(80,50,160,80);ctx.quadraticCurveTo(240,110,320,70);
+  ctx.quadraticCurveTo(400,40,480,75);ctx.quadraticCurveTo(540,90,600,65);
+  ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(43,42,38,.11)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,125);
+  ctx.quadraticCurveTo(120,95,240,115);ctx.quadraticCurveTo(360,130,480,105);
+  ctx.quadraticCurveTo(540,95,600,110);ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(59,125,216,.1)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(60,175);ctx.quadraticCurveTo(150,170,240,175);
+  ctx.quadraticCurveTo(330,180,420,174);ctx.quadraticCurveTo(490,170,540,176);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(80,188);ctx.quadraticCurveTo(180,183,280,188);
+  ctx.quadraticCurveTo(380,193,480,187);ctx.stroke();
+  ctx.restore();
+  // 4. 印章
+  ctx.save();ctx.translate(530,25);ctx.rotate(-0.06);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,40,40);
+  ctx.fillStyle='#f5f1e6';ctx.font='700 22px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('安',20,22);
+  ctx.restore();
+  // 5. 标题
+  ctx.fillStyle='#2b2a26';ctx.font='700 26px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.fillText('概率天平',300,225);
+  ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('RISK BALANCE · 风险地图',300,248);
+  // 6. 分隔线
+  ctx.strokeStyle='rgba(43,42,38,.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(120,270);ctx.lineTo(480,270);ctx.stroke();
+  // 7. 对比标题
+  ctx.fillStyle='#2b2a26';ctx.font='700 18px "Noto Serif SC",serif';
+  ctx.fillText(c.title,300,302);
+  // 8. 左右卡片
+  var boxY=330,boxH=70;
+  ctx.fillStyle='rgba(187,138,31,.08)';roundRect(ctx,60,boxY,210,boxH,10);ctx.fill();
+  ctx.strokeStyle='rgba(187,138,31,.25)';ctx.lineWidth=1;roundRect(ctx,60,boxY,210,boxH,10);ctx.stroke();
+  ctx.fillStyle='#2b2a26';ctx.font='700 16px "Noto Serif SC",serif';ctx.textAlign='center';
+  wrapText(ctx,leftName,165,boxY+22,200,20);
+  ctx.fillStyle='rgba(181,61,46,.08)';roundRect(ctx,330,boxY,210,boxH,10);ctx.fill();
+  ctx.strokeStyle='rgba(181,61,46,.25)';ctx.lineWidth=1;roundRect(ctx,330,boxY,210,boxH,10);ctx.stroke();
+  ctx.fillStyle='#2b2a26';ctx.font='700 16px "Noto Serif SC",serif';
+  wrapText(ctx,rightName,435,boxY+22,200,20);
+  // 9. 倍数
+  ctx.fillStyle='#b53d2e';ctx.font='700 24px "Noto Serif SC",serif';
+  ctx.fillText(ratio+'倍',300,boxY+boxH/2+8);
+  ctx.font='400 11px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText(higher==='left'?leftName+'更高':(higher==='right'?rightName+'更高':'相等'),300,boxY+boxH/2+28);
+  // 10. 真相
+  ctx.fillStyle='#2b2a26';ctx.font='400 14px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  wrapText(ctx,c.truth.replace(/<[^>]+>/g,''),300,445,460,24);
+  wrapText(ctx,c.detail.replace(/<[^>]+>/g,''),300,495,460,22);
+  // 11. 分隔线
+  ctx.strokeStyle='rgba(43,42,38,.1)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(80,580);ctx.lineTo(520,580);ctx.stroke();
+  // 12. 二维码
+  shareHelper.drawWebQRPlaceholder(ctx,95,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  wrapText(ctx,'扫码访问\n风险地图网站',155,745,120,16);
+  shareHelper.drawGZHQR(ctx,385,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  wrapText(ctx,'扫码关注\n西红精算公众号',445,745,120,16);
+  // 13. 底部slogan
+  ctx.fillStyle='#2b2a26';ctx.font='400 14px "Noto Serif SC",serif';ctx.textAlign='center';
+  ctx.fillText('识别风险 · 远离风险 · 应对风险 · 珍爱生命',300,800);
+  ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.fillStyle='#9a9590';
+  ctx.fillText('行到水穷处，坐看云起时',300,825);
+  ctx.font='400 10px "Noto Sans SC",sans-serif';ctx.fillStyle='#bbb6b0';
+  ctx.fillText('数据来源：'+c.src,300,850);
+  // 显示
+  var dataUrl=canvas.toDataURL('image/png');
+  document.getElementById('shareImg').src=dataUrl;
+  document.getElementById('downloadLink').href=dataUrl;
+  document.getElementById('shareOverlay').classList.add('show');
+}
+function closeShare(){document.getElementById('shareOverlay').classList.remove('show')}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);
+  ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+function wrapText(ctx,text,x,y,maxWidth,lineHeight){
+  var chars=text.split('');var line='';var yPos=y;
+  for(var i=0;i<chars.length;i++){
+    if(chars[i]==='\n'){ctx.fillText(line,x,yPos);line='';yPos+=lineHeight;continue;}
+    var testLine=line+chars[i];
+    if(ctx.measureText(testLine).width>maxWidth && line.length>0){
+      ctx.fillText(line,x,yPos);line=chars[i];yPos+=lineHeight;
+    }else{line=testLine;}
+  }
+  ctx.fillText(line,x,yPos);
+}
+document.getElementById('shareOverlay').addEventListener('click',function(e){if(e.target===this)closeShare()});
+renderRound();
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>风险冷知识馆 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<script src="assets/share-helper.js"></script>
+<style>
+  .lz-hero{min-height:50vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 28px 30px}
+  .lz-hero h1{font-family:var(--serif);font-size:clamp(30px,5vw,48px);letter-spacing:.14em;color:var(--ink)}
+  .lz-hero .sub{margin-top:14px;font-size:15px;color:var(--ink-2);letter-spacing:.2em}
+  .lz-hero .desc{margin-top:12px;font-size:14px;color:var(--ink-3);max-width:520px;line-height:1.9}
+  .lz-btn-row{display:flex;gap:14px;margin-top:24px;flex-wrap:wrap;justify-content:center}
+  .lz-btn{font-family:var(--serif);font-size:15px;letter-spacing:.16em;color:var(--paper);background:var(--cinnabar);border:none;padding:12px 28px;border-radius:40px;cursor:pointer;transition:all .25s;box-shadow:0 6px 20px rgba(181,61,46,.2)}
+  .lz-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(181,61,46,.3)}
+  .lz-btn.alt{background:var(--paper);color:var(--cinnabar);border:1px solid rgba(181,61,46,.35)}
+
+  .lz-grid{columns:3;column-gap:18px;max-width:1000px;margin:0 auto;padding:20px 28px 60px}
+  @media(max-width:860px){.lz-grid{columns:2}}
+  @media(max-width:520px){.lz-grid{columns:1}}
+
+  .lz-card{break-inside:avoid;margin-bottom:18px;perspective:800px;cursor:pointer}
+  .lz-card-inner{position:relative;transition:transform .6s;transform-style:preserve-3d;min-height:100px}
+  .lz-card.flipped .lz-card-inner{transform:rotateY(180deg)}
+  .lz-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;border:1px solid var(--line);padding:18px 16px;display:flex;flex-direction:column;justify-content:center}
+  .lz-front{background:rgba(255,255,255,.6)}
+  .lz-front .lz-q{font-size:14px;color:var(--ink);line-height:1.7;font-weight:500}
+  .lz-front .lz-flip-hint{font-size:11px;color:var(--ink-3);letter-spacing:.14em;margin-top:10px;text-align:center}
+  .lz-back{background:linear-gradient(180deg,var(--paper-2),var(--paper));transform:rotateY(180deg)}
+  .lz-back .lz-a{font-size:13px;color:var(--ink);line-height:1.8}
+  .lz-back .lz-a b{color:var(--cinnabar)}
+  .lz-back .lz-src{font-size:10px;color:var(--ink-3);letter-spacing:.1em;margin-top:8px}
+
+  .lz-card.coral .lz-front{border-top:3px solid var(--cinnabar)}
+  .lz-card.amber .lz-front{border-top:3px solid var(--amber)}
+  .lz-card.teal .lz-front{border-top:3px solid var(--teal)}
+
+  /* 分享弹窗 */
+  .share-overlay{position:fixed;inset:0;z-index:100;background:rgba(43,42,38,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:28px}
+  .share-overlay.show{display:flex;animation:fadeIn .3s}
+  .share-card{max-width:420px;width:100%;background:#f5f1e6;border-radius:16px;padding:18px;border:1px solid rgba(43,42,38,.12);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .share-card img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .share-hint{text-align:center;font-size:13px;color:var(--ink-3);margin-top:14px;letter-spacing:.08em;line-height:1.7}
+  .share-actions{display:flex;gap:12px;margin-top:18px}
+  .share-btn{flex:1;text-align:center;font-family:var(--serif);font-size:14px;letter-spacing:.12em;padding:12px 0;border-radius:30px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .25s;text-decoration:none}
+  .share-btn.primary{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html" class="active">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="lz-hero">
+  <h1>风险冷知识馆</h1>
+  <div class="sub">那些你不知道的 · 每一条都可能救命</div>
+  <div class="desc">闪电比太阳还热、溺水者大多不会呼喊、烧烫伤不能涂牙膏……五十条风险冷知识，颠覆你的直觉。点击卡片翻面看答案。</div>
+  <div class="lz-btn-row">
+    <button class="lz-btn" onclick="randomOne()">随机抽一条</button>
+    <button class="lz-btn alt" onclick="flipAll()">全部翻面</button>
+  </div>
+</div>
+
+<div class="lz-grid" id="lzGrid"></div>
+
+<div style="text-align:center;padding:0 28px 60px">
+  <button class="lz-btn alt" onclick="shareRandom()">分享一条冷知识</button>
+</div>
+
+<!-- 分享弹窗 -->
+<div class="share-overlay" id="shareOverlay">
+  <div class="share-card">
+    <img id="shareImg" alt="分享图片">
+    <div class="share-hint">长按图片保存 · 或下载后分享到朋友圈</div>
+    <div class="share-actions">
+      <a id="downloadLink" class="share-btn" download="风险冷知识.png" style="text-decoration:none">下载图片</a>
+      <button class="share-btn primary" onclick="closeShare()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-mountains">
+    <svg viewBox="0 0 1120 160" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0 160 L0 100 Q140 40 280 80 Q420 20 560 70 Q700 30 840 75 Q980 25 1120 80 L1120 160Z" fill="rgba(43,42,38,.06)"/><path d="M0 160 L0 120 Q200 70 400 100 Q600 50 800 95 Q1000 60 1120 100 L1120 160Z" fill="rgba(43,42,38,.04)"/></svg>
+  </div>
+  <div class="foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处 · 坐看云起时</div>
+    <div class="foot-meta">生活安好 · 出行安好 · 岁月静好</div>
+  </div>
+</footer>
+
+<script>
+var trivia=[
+  {q:"闪电的温度有多高？",a:"闪电温度约为<b>30000°C</b>，是太阳表面温度的<b>约5倍</b>。",s:"美国国家气象局",c:"coral"},
+  {q:"狂犬病发病后还能治好吗？",a:"狂犬病一旦发病，<b>致死率接近100%</b>。但暴露后及时处置（冲洗+疫苗+免疫球蛋白），<b>几乎100%可预防</b>。",s:"WHO狂犬病专家委员会",c:"coral"},
+  {q:"溺水者会大声呼喊挣扎吗？",a:"大多数溺水者<b>不会呼喊</b>，也不会挣扎拍水——头部微仰、嘴在水面、手臂前伸，安静无声。<b>这是溺水最危险的信号</b>。",s:"美国CDC溺水识别指南",c:"amber"},
+  {q:"热射病的病死率有多高？",a:"热射病核心体温超过<b>40°C</b>，病死率<b>20%-70%</b>。降温比送医更急——30分钟内降至39°C以下显著降低死亡风险。",s:"国家卫健委热射病诊疗共识",c:"coral"},
+  {q:"火灾死者大多是被烧死的吗？",a:"不是。火灾中大部分死者死于<b>烟气中毒窒息</b>，而非直接烧伤。浓烟中的一氧化碳和氰化氢可在<b>2-3分钟</b>内致人失去意识。",s:"国家消防救援局",c:"amber"},
+  {q:"被雷击中幸存的人会怎样？",a:"雷击幸存者可能终生留有<b>神经系统后遗症</b>：记忆力减退、慢性疼痛、睡眠障碍、性格改变。闪电的电流可达<b>3万安培</b>。",s:"美国国家雷电安全研究所",c:"amber"},
+  {q:"安全带能降低多少死亡风险？",a:"正确使用安全带可降低车祸死亡风险<b>45%-50%</b>。最便宜的两道防线——安全带和头盔，却最常被忽视。",s:"WHO道路安全报告2023",c:"teal"},
+  {q:"头盔的保护力有多大？",a:"摩托车头盔可降低<b>脑损伤风险74%</b>、<b>死亡风险42%</b>。电动车骑行同样应佩戴头盔。",s:"美国IIHS高速公路安全研究所",c:"teal"},
+  {q:"从冒烟到火灾轰燃有多久？",a:"从冒烟到轰燃通常只有<b>3-4分钟</b>。一个独立烟感报警器可能就是一家人的命。",s:"国家消防救援局实验数据",c:"coral"},
+  {q:"一氧化碳是什么味道？",a:"<b>无色无味</b>。中毒者常在不知不觉中失去意识，察觉时往往已无力自救。冬季门窗紧闭最危险。",s:"国家卫健委中毒干预中心",c:"coral"},
+  {q:"食物噎住后有多少黄金救援时间？",a:"异物窒息黄金救援仅<b>4-5分钟</b>。海姆立克法（腹部冲击）可在窒息初期有效排出异物——记住这个手法能救命。",s:"美国红十字会急救指南",c:"coral"},
+  {q:"老人最容易因什么意外去世？",a:"<b>跌倒</b>是65岁以上老人伤害死亡的主要原因之一。浴室防滑垫、楼梯扶手、夜灯照明——几块钱能防大祸。",s:"国家疾控中心伤害监测",c:"amber"},
+  {q:"喝酒能暖身吗？",a:"不能。酒精<b>加速体表散热</b>，「喝酒暖身」是错觉，实际<b>加速失温</b>。醉酒者在寒冷环境中比清醒者更危险。",s:"梅奥诊所医学知识库",c:"amber"},
+  {q:"儿童误吞纽扣电池有多危险？",a:"纽扣电池卡在食道后，<b>6小时内</b>即可烧穿食道壁，可致死。发现误吞应立即就医，切勿催吐。",s:"美国儿科学会",c:"coral"},
+  {q:"充电宝在什么情况下会爆炸？",a:"过充、受挤压、高温环境下均可能起火爆炸。充电时<b>不放床头</b>、不边充边用、使用原装充电器。",s:"应急管理部用电安全",c:"amber"},
+  {q:"飞机哪个位置最安全？",a:"统计显示机尾乘客存活率比机头<b>高约40%</b>。但飞行仍是<b>最安全</b>的交通方式之一。",s:"《大众机械》航空安全分析",c:"teal"},
+  {q:"电梯坠落时跳起有用吗？",a:"<b>几乎无用</b>——人起跳的速度远不及坠落速度。但按亮所有楼层按钮、屈膝微弯、背贴内壁，可略微缓冲冲击。",s:"电梯安全技术规范",c:"amber"},
+  {q:"地震时躲「生命三角」对吗？",a:"已被证伪。正确做法是<b>「伏地、遮挡、手抓牢」</b>——趴下、钻到坚固桌下、抓紧桌腿。",s:"美国联邦紧急事务管理局FEMA",c:"teal"},
+  {q:"手机充电时打电话会触电吗？",a:"用原装充电器<b>不会</b>。但<b>劣质充电器</b>绝缘不良，可能导致漏电触电。充电线破损应及时更换。",s:"应急管理部用电安全",c:"teal"},
+  {q:"被毒蛇咬后该怎么做？",a:"<b>不吸吮、不切口、不绑太紧</b>。记清蛇样、保持静卧、尽快送医。抗蛇毒血清是唯一有效解药。",s:"中国蛇伤救治专家共识",c:"coral"},
+  {q:"烧烫伤后涂牙膏酱油有用吗？",a:"<b>有害无益</b>。正确做法：用<b>15-25°C流动冷水冲15分钟以上</b>，再就医。牙膏酱油增加感染风险并影响判断伤情。",s:"中华烧伤杂志临床指南",c:"coral"},
+  {q:"鱼刺卡喉吞饭团有用吗？",a:"<b>有害</b>。饭团可能把刺推更深，甚至刺穿食道壁。正确做法：少量喝水吞咽，无法排出则<b>就医</b>。",s:"中华耳鼻喉头颈外科",c:"amber"},
+  {q:"流鼻血时该仰头吗？",a:"<b>不应仰头</b>。仰头会让血液流向咽喉可能呛入气管。正确：<b>前倾低头、捏鼻翼10分钟</b>、冷敷鼻根。",s:"美国儿科学会急救指南",c:"teal"},
+  {q:"扭伤后应立即热敷吗？",a:"<b>不应</b>。急性扭伤应先<b>冷敷48小时</b>消肿止血，之后才热敷促进恢复。立即热敷会加重肿胀出血。",s:"美国骨科医师学会",c:"teal"},
+  {q:"百草枯中毒有解药吗？",a:"<b>至今无有效解毒剂</b>。口服百草枯死亡率超过<b>60%</b>，可导致不可逆肺纤维化。已被中国全面禁售。",s:"国家中毒控制中心",c:"coral"},
+  {q:"雪天的暗冰看得见吗？",a:"<b>看不见</b>。路面看似干燥实则覆有透明薄冰，是最危险的路面状态。缓刹缓转、不急打方向。",s:"公安部交通管理局冬季出行提示",c:"amber"},
+  {q:"游泳抽筋时该怎么办？",a:"<b>不要挣扎</b>。仰面漂浮、轻柔牵拉抽筋部位、缓一缓再游向岸边。恐慌是溺水最大的帮凶。",s:"国际救生联合会ILS",c:"teal"},
+  {q:"火场逃生该怎么做？",a:"<b>弯腰低姿前进</b>——浓烟在上层，贴近地面空气相对清洁。用湿毛巾捂口鼻，沿墙摸向出口。",s:"国家消防救援局逃生指南",c:"coral"},
+  {q:"被狗咬伤伤口很小要紧吗？",a:"<b>必须接种疫苗</b>。狂犬病潜伏期最长可达<b>一年</b>，伤口大小与发病风险无关。立即肥皂水冲洗15分钟+24小时内接种疫苗。",s:"国家疾控局狂犬病防控指南",c:"coral"},
+  {q:"闪电能击中同一地方两次吗？",a:"<b>能</b>。帝国大厦每年被闪电击中约<b>25次</b>。被击中过的地方不代表安全。",s:"美国国家气象局",c:"amber"},
+  {q:"热水器用多久该换？",a:"使用超过<b>8年</b>，漏电风险大幅增加。电热水器建议<b>定期检查镁棒和漏电保护</b>，燃气热水器确保通风。",s:"国家标准GB4706电热水器安全",c:"amber"},
+  {q:"插线板串联安全吗？",a:"<b>不安全</b>。插线板串联使用是家庭<b>火灾常见原因</b>——总电流超载导致发热起火。大功率电器使用独立插座。",s:"应急管理部用电安全",c:"coral"},
+  {q:"电瓶车能在室内充电吗？",a:"<b>不能</b>。电瓶车电池在室内充电比室外火灾风险<b>高数倍</b>。一旦起火，有毒烟气可在<b>30秒</b>内充满整个房间。",s:"国家消防救援局2024警示",c:"coral"},
+  {q:"飞行是最安全的交通方式吗？",a:"是。每亿客公里死亡率<b>远低于公路</b>。飞行的事故率约为<b>百万分之一</b>量级，远低于驾车。",s:"国际航空运输协会IATA",c:"teal"},
+  {q:"夜间行车为什么不该开远光灯？",a:"对向来车被远光灯<b>致盲</b>3-5秒，可能引发对撞事故。有对向来车或前车时<b>必须切近光</b>。",s:"公安部交管局安全驾驶",c:"amber"},
+  {q:"大型货车盲区有多大？",a:"大型货车<b>右侧盲区</b>可覆盖整条车道。<b>转弯时不要站在货车右侧</b>——司机看不到你。",s:"公安部交管局货车安全专题",c:"coral"},
+  {q:"溺水救起后没事就可以回家吗？",a:"<b>不行</b>。「二次溺水」可在数小时后发生——肺内少量积水导致延迟性呼吸窘迫。救起后<b>必须就医观察</b>。",s:"国际 drowning 研究联盟",c:"amber"},
+  {q:"被蜜蜂蛰后蜂刺会怎样？",a:"蜂刺留在皮肤中会<b>继续泵毒</b>约2-3分钟。应<b>刮除</b>（用指甲或卡片）而非用镊子拔——镊子挤压会注入更多毒液。",s:"美国昆虫学会蜇伤处理",c:"teal"},
+  {q:"高血压能自行停药吗？",a:"<b>不能</b>。突然停药可能引发比之前<b>更高的血压反弹</b>，甚至高血压危象。调药须遵医嘱。",s:"中华心血管病学会高血压指南",c:"coral"},
+  {q:"冬季晨练越早越好吗？",a:"<b>不宜太早</b>。清晨寒冷刺激是<b>心脑血管事件</b>诱因之一，冬季晨练宜待日出后、气温回升时进行。",s:"中华医学会健康科普",c:"amber"},
+  {q:"食物中毒后该催吐吗？",a:"<b>不一定</b>。腐蚀性物质催吐会造成<b>食道二次灼伤</b>。应先辨别毒物性质，不确定时<b>带样本就医</b>。",s:"国家中毒控制中心",c:"amber"},
+  {q:"踩踏时跌倒怎么办？",a:"<b>蜷缩侧卧</b>，双手抱头护住头颈，留出胸腔呼吸空间。这一姿势可<b>大幅提高存活率</b>。",s:"应急管理部公共安全研究",c:"coral"},
+  {q:"台风天窗户胶带贴「米」字有用吗？",a:"<b>作用有限</b>。贴胶带只能减缓玻璃碎片飞溅，无法防碎。真正有效的是<b>关紧门窗</b>、远离迎风面窗。",s:"中央气象台台风防护",c:"teal"},
+  {q:"厨房起火能用水浇灭吗？",a:"<b>油锅起火不能用水</b>——水遇热油瞬间汽化炸开，火势扩大。应<b>盖锅盖</b>或用灭火毯覆盖窒息。",s:"国家消防救援局厨房消防",c:"coral"},
+  {q:"酒精中毒致死量是多少？",a:"血液酒精浓度达<b>0.4%</b>即可能致死。相当于70公斤成人一次饮纯酒精约<b>250ml</b>。空腹大量饮酒尤其危险。",s:"WHO酒精与健康报告",c:"coral"},
+  {q:"儿童从多高坠落可能致命？",a:"从<b>2楼（约4米）</b>以上坠落即可能致命。阳台、窗户必须加装防护设施，不要抱侥幸心理。",s:"国家疾控中心儿童伤害监测",c:"coral"},
+  {q:"安眠药过量会致命吗？",a:"<b>会</b>。任何过量服用都应立即就医。安眠药与酒精同服可<b>协同抑制呼吸</b>，极其危险。",s:"国家中毒控制中心",c:"amber"},
+  {q:"「灭」火时面对风向该怎么做？",a:"应<b>背风</b>灭火、顺风逃生。逆风迎火可被烟火困住——风向一变，退路即断。",s:"国家森林草原防灭火指挥部",c:"amber"},
+  {q:"CPR胸外按压中断多久会失效？",a:"中断超过<b>10秒</b>，冠状动脉灌注压力即降至<b>零</b>，前功尽弃。按压应<b>持续不中断</b>直到专业救援到场。",s:"美国心脏协会AHA急救指南",c:"coral"},
+  {q:"电闪后多久能闻雷才算安全？",a:"电闪后<b>30秒内闻雷</b>=危险很近。最后一道闪电后<b>等待30分钟</b>方可认为雷暴过去。",s:"中国气象科学研究院防雷指南",c:"amber"},
+  {q:"药物过期了还能吃吗？",a:"<b>不建议</b>。过期药物效力降低、成分可能变质。特别是<b>液体药物</b>过期后有细菌滋生风险。",s:"国家药监局用药安全",c:"teal"}
+];
+var grid=document.getElementById('lzGrid');
+trivia.forEach(function(t,idx){
+  var card=document.createElement('div');
+  card.className='lz-card '+t.c;
+  card.innerHTML='<div class="lz-card-inner" style="min-height:120px">'+
+    '<div class="lz-face lz-front">'+
+      '<div class="lz-q">'+t.q+'</div>'+
+      '<div class="lz-flip-hint">点击翻面</div>'+
+    '</div>'+
+    '<div class="lz-face lz-back">'+
+      '<div class="lz-a">'+t.a+'</div>'+
+      '<div class="lz-src">'+t.s+'</div>'+
+    '</div>'+
+  '</div>';
+  card.onclick=function(){this.classList.toggle('flipped')};
+  card.dataset.idx=idx;
+  grid.appendChild(card);
+});
+function randomOne(){
+  var cards=document.querySelectorAll('.lz-card');
+  cards.forEach(function(c){c.classList.remove('flipped')});
+  var idx=Math.floor(Math.random()*trivia.length);
+  cards[idx].classList.add('flipped');
+  cards[idx].scrollIntoView({behavior:'smooth',block:'center'});
+}
+function flipAll(){
+  var cards=document.querySelectorAll('.lz-card');
+  var allFlipped=true;
+  cards.forEach(function(c){if(!c.classList.contains('flipped'))allFlipped=false});
+  cards.forEach(function(c){if(allFlipped)c.classList.remove('flipped');else c.classList.add('flipped')});
+}
+function shareRandom(){
+  var idx=Math.floor(Math.random()*trivia.length);
+  var t=trivia[idx];
+  var canvas=document.createElement('canvas');
+  canvas.width=600;canvas.height=880;
+  var ctx=canvas.getContext('2d');
+
+  ctx.fillStyle='#f5f1e6';ctx.fillRect(0,0,600,880);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,600,8);
+  ctx.fillStyle='rgba(43,42,38,.07)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,100);
+  ctx.quadraticCurveTo(80,50,160,80);ctx.quadraticCurveTo(240,110,320,70);
+  ctx.quadraticCurveTo(400,40,480,75);ctx.quadraticCurveTo(540,90,600,65);
+  ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(43,42,38,.11)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,125);
+  ctx.quadraticCurveTo(120,95,240,115);ctx.quadraticCurveTo(360,130,480,105);
+  ctx.quadraticCurveTo(540,95,600,110);ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+
+  ctx.save();ctx.translate(530,25);ctx.rotate(-0.06);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,40,40);
+  ctx.fillStyle='#f5f1e6';ctx.font='700 22px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('安',20,22);
+  ctx.restore();
+
+  ctx.fillStyle='#2b2a26';ctx.font='700 26px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.fillText('风险冷知识',300,225);
+  ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('RISK TRIVIA · 风险地图',300,248);
+
+  ctx.strokeStyle='rgba(43,42,38,.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(120,270);ctx.lineTo(480,270);ctx.stroke();
+
+  ctx.font='700 16px "Noto Serif SC",serif';ctx.fillStyle='#b53d2e';
+  ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'问：'+t.q,300,310,480,26);
+  ctx.font='400 14px "Noto Sans SC",sans-serif';ctx.fillStyle='#2b2a26';
+  shareHelper.wrapText(ctx,t.a.replace(/<[^>]+>/g,''),300,400,480,24);
+  ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.fillStyle='#9a9590';
+  ctx.fillText('来源：'+t.s,300,560);
+
+  ctx.strokeStyle='rgba(43,42,38,.1)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(80,580);ctx.lineTo(520,580);ctx.stroke();
+
+  shareHelper.drawWebQRPlaceholder(ctx,95,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码访问\n风险地图网站',155,745,120,16);
+  shareHelper.drawGZHQR(ctx,385,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码关注\n西红精算公众号',445,745,120,16);
+
+  shareHelper.drawFooter(ctx,600,820,t.s);
+
+  var dataUrl=canvas.toDataURL('image/png');
+  document.getElementById('shareImg').src=dataUrl;
+  document.getElementById('downloadLink').href=dataUrl;
+  document.getElementById('shareOverlay').classList.add('show');
+}
+function closeShare(){document.getElementById('shareOverlay').classList.remove('show')}
+document.getElementById('shareOverlay').addEventListener('click',function(e){if(e.target===this)closeShare()});
+</script>
+</body>
+</html>

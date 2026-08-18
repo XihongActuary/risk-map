@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>人生沙盘 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<script src="assets/share-helper.js"></script>
+<style>
+  .sp-stage{min-height:calc(100vh - 60px);padding:50px 28px 80px;display:flex;flex-direction:column;align-items:center}
+  .sp-title{text-align:center;font-family:var(--serif);font-size:clamp(28px,5vw,42px);letter-spacing:.16em;color:var(--ink);margin-bottom:10px}
+  .sp-sub{text-align:center;font-size:14px;letter-spacing:.2em;color:var(--ink-2);margin-bottom:40px;max-width:600px}
+
+  .sp-chart-wrap{width:100%;max-width:680px;margin-bottom:30px}
+  .sp-chart-lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-3);margin-bottom:8px;text-align:center}
+  .sp-chart{width:100%;height:140px;background:rgba(255,255,255,.4);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+
+  .sp-stats{display:flex;gap:30px;margin-bottom:30px;flex-wrap:wrap;justify-content:center}
+  .sp-stat{text-align:center}
+  .sp-stat-num{font-family:var(--serif);font-size:28px;font-weight:700}
+  .sp-stat-lbl{font-size:11px;letter-spacing:.16em;color:var(--ink-3);margin-top:2px}
+
+  .sp-card{width:100%;max-width:640px;padding:28px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.55);display:none}
+  .sp-card.show{display:block;animation:fadeIn .4s}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .sp-step-lbl{font-size:11px;letter-spacing:.2em;color:var(--amber);margin-bottom:10px}
+  .sp-scene{font-size:16px;color:var(--ink);line-height:1.9;margin-bottom:24px;font-family:var(--serif)}
+  .sp-scene b{color:var(--cinnabar)}
+  .sp-choices{display:flex;flex-direction:column;gap:12px}
+  .sp-choice{padding:16px 20px;border:1px solid var(--line-2);border-radius:12px;background:var(--paper);cursor:pointer;transition:all .2s;font-size:15px;color:var(--ink);line-height:1.7;display:flex;align-items:flex-start;gap:12px}
+  .sp-choice:hover{border-color:var(--ink);box-shadow:0 4px 12px rgba(43,42,38,.08);transform:translateX(4px)}
+  .sp-choice .sp-arrow{color:var(--ink-3);flex-shrink:0;margin-top:2px}
+  .sp-choice .sp-delta{font-size:12px;color:var(--ink-3);margin-top:4px}
+
+  .sp-result{display:none;text-align:center;max-width:560px}
+  .sp-result.show{display:block;animation:fadeIn .4s}
+  .sp-result-seal{width:64px;height:64px;border-radius:10px;margin:0 auto 20px;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:24px;color:var(--paper);transform:rotate(-4deg)}
+  .sp-result-title{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:.1em;color:var(--ink);margin-bottom:16px}
+  .sp-result-desc{font-size:15px;color:var(--ink-2);line-height:1.9;margin-bottom:24px}
+  .sp-result-desc b{color:var(--ink)}
+  .sp-review{text-align:left;max-height:280px;overflow-y:auto;margin-bottom:24px}
+  .sp-review-lbl{font-size:11px;letter-spacing:.2em;color:var(--amber);margin-bottom:12px;text-align:center}
+  .sp-review-item{padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-2);line-height:1.7}
+  .sp-review-item b{color:var(--ink)}
+  .sp-review-item .impact{float:right;font-size:11px;padding:2px 8px;border-radius:10px}
+
+  /* 分享弹窗 */
+  .share-overlay{position:fixed;inset:0;z-index:100;background:rgba(43,42,38,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:28px}
+  .share-overlay.show{display:flex;animation:fadeIn .3s}
+  .share-card{max-width:420px;width:100%;background:#f5f1e6;border-radius:16px;padding:18px;border:1px solid rgba(43,42,38,.12);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .share-card img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .share-hint{text-align:center;font-size:13px;color:var(--ink-3);margin-top:14px;letter-spacing:.08em;line-height:1.7}
+  .share-actions{display:flex;gap:12px;margin-top:18px}
+  .share-btn{flex:1;text-align:center;font-family:var(--serif);font-size:14px;letter-spacing:.12em;padding:12px 0;border-radius:30px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .25s;text-decoration:none}
+  .share-btn.primary{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html" class="active">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="sp-stage">
+  <h1 class="sp-title">人生沙盘</h1>
+  <div class="sp-sub">每个选择改写风险命运线 · 走到终点揭晓结局<br>你做的每个决定 · 都在蝴蝶效应里</div>
+
+  <div class="sp-chart-wrap">
+    <div class="sp-chart-lbl">风险命运线</div>
+    <svg class="sp-chart" viewBox="0 0 680 140" id="chart">
+      <line x1="0" y1="70" x2="680" y2="70" stroke="rgba(43,42,38,.15)" stroke-width="0.5" stroke-dasharray="4,4"/>
+      <path id="path" d="M 0 70" fill="none" stroke="var(--cinnabar)" stroke-width="2"/>
+      <circle id="dot" cx="0" cy="70" r="4" fill="var(--cinnabar)"/>
+    </svg>
+  </div>
+
+  <div class="sp-stats">
+    <div class="sp-stat"><div class="sp-stat-num" id="stepNum" style="color:var(--amber)">0</div><div class="sp-stat-lbl">第几步</div></div>
+    <div class="sp-stat"><div class="sp-stat-num" id="riskNum" style="color:var(--cinnabar)">0</div><div class="sp-stat-lbl">风险值</div></div>
+    <div class="sp-stat"><div class="sp-stat-num" id="safeNum" style="color:var(--teal)">0</div><div class="sp-stat-lbl">防护值</div></div>
+  </div>
+
+  <div class="sp-card" id="card"></div>
+  <div class="sp-result" id="result"></div>
+</div>
+
+<!-- 分享弹窗 -->
+<div class="share-overlay" id="shareOverlay">
+  <div class="share-card">
+    <img id="shareImg" alt="分享图片">
+    <div class="share-hint">长按图片保存 · 或下载后分享到朋友圈</div>
+    <div class="share-actions">
+      <a id="downloadLink" class="share-btn" download="人生沙盘.png" style="text-decoration:none">下载图片</a>
+      <button class="share-btn primary" onclick="closeShare()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const steps=[
+  {scene:"<b>早晨出门</b>，骑电动车上班。头盔挂在车把上。",a:{t:"戴好头盔再出发",d:"-3风险",dr:-3,ds:2},b:{t:"算了就两站路，不戴了",d:"+5风险",dr:5,ds:-1}},
+  {scene:"<b>路上经过一条河</b>，夏天水清。朋友说下去游一圈？",a:{t:"不去，野泳九成溺亡",d:"-4风险",dr:-4,ds:2},b:{t:"走！水看着不深",d:"+8风险",dr:8,ds:-2}},
+  {scene:"<b>中午回家</b>，插头松了电线有些老化，买的新电吹风等着用。",a:{t:"先换插头再用电",d:"-3风险",dr:-3,ds:3},b:{t:"凑合用，回头再说",d:"+6风险",dr:6,ds:-2}},
+  {scene:"<b>下午带孩子去商场</b>，人山人海，节日促销。",a:{t:"牵紧手，靠墙边走",d:"-2风险",dr:-2,ds:2},b:{t:"让孩子自己跑，反正商场安全",d:"+7风险",dr:7,ds:-3}},
+  {scene:"<b>晚饭后</b>，手机没电了，充电器在床头。",a:{t:"客厅充电，不进卧室",d:"-3风险",dr:-3,ds:2},b:{t:"床头充方便，充一晚上",d:"+5风险",dr:5,ds:-2}},
+  {scene:"<b>冬天了</b>，浴室冷，燃气热水器装了好多年。",a:{t:"开排气扇，通风洗澡",d:"-4风险",dr:-4,ds:3},b:{t:"关窗关紧洗暖和",d:"+9风险",dr:9,ds:-3}},
+  {scene:"<b>收到一条短信</b>：'您的快递在运输中丢失，点击链接领取理赔'",a:{t:"不点，去官方APP查",d:"-3风险",dr:-3,ds:2},b:{t:"点开看看，万一真丢了",d:"+6风险",dr:6,ds:-2}},
+  {scene:"<b>周末爬山</b>，午后天空发暗，远处隐约闻雷。快到山顶了。",a:{t:"下撤！雷暴来了不登顶",d:"-5风险",dr:-5,ds:3},b:{t:"再走十分钟就到顶了，看完再下",d:"+8风险",dr:8,ds:-3}},
+  {scene:"<b>深夜回家</b>，走在没路灯的巷子里，身后有脚步声。",a:{t:"走到亮处/便利店再回家",d:"-3风险",dr:-3,ds:2},b:{t:"直接走回家，大不了跑两步",d:"+5风险",dr:5,ds:-2}},
+  {scene:"<b>年检体检</b>报告出来了，有个指标偏高，建议复查。",a:{t:"预约复查，不拖",d:"-4风险",dr:-4,ds:3},b:{t:"感觉没事，明年再说",d:"+7风险",dr:7,ds:-3}}
+];
+let stepIdx=0,riskScore=0,safeScore=0,history=[];
+const totalSteps=steps.length;
+const chartW=680,chartH=140,midY=70;
+function renderStep(){
+  if(stepIdx>=totalSteps){showFinal();return}
+  const s=steps[stepIdx];
+  document.getElementById('stepNum').textContent=stepIdx+1;
+  const card=document.getElementById('card');
+  card.classList.add('show');
+  card.innerHTML=`
+    <div class="sp-step-lbl">人生选择 ${stepIdx+1}/${totalSteps}</div>
+    <div class="sp-scene">${s.scene}</div>
+    <div class="sp-choices">
+      <div class="sp-choice" onclick="choose('a')"><span class="sp-arrow">A</span><div>${s.a.t}<div class="sp-delta">${s.a.d}</div></div></div>
+      <div class="sp-choice" onclick="choose('b')"><span class="sp-arrow">B</span><div>${s.b.t}<div class="sp-delta">${s.b.d}</div></div></div>
+    </div>
+  `;
+}
+function choose(side){
+  const s=steps[stepIdx];
+  const c=side==='a'?s.a:s.b;
+  riskScore+=c.dr;safeScore+=c.ds;
+  history.push({step:stepIdx+1,scene:s.scene,choice:c.t,delta:c.d,risk:riskScore});
+  stepIdx++;
+  updateStats();updateChart();renderStep();
+}
+function updateStats(){
+  document.getElementById('riskNum').textContent=riskScore;
+  document.getElementById('safeNum').textContent=safeScore;
+}
+function updateChart(){
+  const maxX=chartW;
+  const x=(stepIdx/totalSteps)*maxX;
+  let y=midY-(safeScore-riskScore)*2.5;
+  y=Math.max(10,Math.min(130,y));
+  const path=document.getElementById('path');
+  const d=path.getAttribute('d');
+  path.setAttribute('d',d+` L ${x.toFixed(1)} ${y.toFixed(1)}`);
+  const dot=document.getElementById('dot');
+  dot.setAttribute('cx',x);dot.setAttribute('cy',y);
+  if(y<midY){dot.setAttribute('fill','var(--teal)')}
+  else{dot.setAttribute('fill','var(--cinnabar)')}
+}
+function showFinal(){
+  document.getElementById('card').classList.remove('show');
+  const net=riskScore-safeScore;
+  let seal,title,desc,color;
+  if(net<=-15){seal='安';title='安享晚年';color='var(--teal)';desc=`你的风险命运线稳稳落在了安全区。<b>每个选择都做了对的决定</b>——不是运气，是风险意识。行到水穷处，坐看云起时，说的就是你。`}
+  else if(net<=0){seal='平';title='平安是福';color='var(--teal)';desc=`你的风险命运线在安全线附近。<b>大部分选择做对了</b>，也有几次侥幸。平安不是必然——你的谨慎配得上这份运气。`}
+  else if(net<=15){seal='险';title='险中求存';color='var(--amber)';desc=`你的风险命运线偏高了。<b>做了太多'凑合'的决定</b>——不是没出事，是还没轮到。运气不是策略，别再赌了。`}
+  else{seal='危';title='命悬一线';color='var(--cinnabar)';desc=`你的风险命运线冲到了危险区。<b>几乎每个选择都选了'算了'</b>——电动车室内充电、野泳、不通风洗澡……你的生活就像走钢丝不系安全绳。<b>现在就去风险应对页补课</b>。`}
+  try{localStorage.setItem('rm_shapan_ending',title);localStorage.setItem('rm_shapan_risk',riskScore);localStorage.setItem('rm_shapan_safe',safeScore)}catch(e){}
+  const reviewHtml=history.map(h=>{
+    const c=h.delta.startsWith('-')?'rgba(47,107,90,.12)':'rgba(181,61,46,.08)';
+    const tc=h.delta.startsWith('-')?'var(--teal)':'var(--cinnabar)';
+    return `<div class="sp-review-item"><b>第${h.step}步</b> ${h.choice}<span class="impact" style="background:${c};color:${tc}">${h.delta}</span></div>`;
+  }).join('');
+  document.getElementById('result').innerHTML=`
+    <div class="sp-result show">
+      <div class="sp-result-seal" style="background:${color}">${seal}</div>
+      <div class="sp-result-title">${title}</div>
+      <div class="sp-result-desc">${desc}</div>
+      <div class="sp-review-lbl">蝴蝶效应回顾</div>
+      <div class="sp-review">${reviewHtml}</div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="em-btn" onclick="restart()" style="font-size:14px;letter-spacing:.14em;padding:11px 28px;border-radius:30px;cursor:pointer;border:1px solid var(--line-2);background:var(--paper);color:var(--ink-2)">重玩一次</button>
+        <button class="em-btn" onclick="shareShapan('${title}',${riskScore},${safeScore})" style="font-size:14px;letter-spacing:.14em;padding:11px 28px;border-radius:30px;cursor:pointer;border:1px solid var(--line-2);background:var(--paper);color:var(--ink-2)">分享命运</button>
+        <a href="yingdui.html"><button class="em-btn primary" style="font-size:14px;letter-spacing:.14em;padding:11px 28px;border-radius:30px;cursor:pointer;border:1px solid var(--cinnabar);background:var(--cinnabar);color:var(--paper)">去风险应对</button></a>
+      </div>
+    </div>
+  `;
+}
+function restart(){
+  stepIdx=0;riskScore=0;safeScore=0;history=[];
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('result').innerHTML='';
+  document.getElementById('path').setAttribute('d','M 0 70');
+  document.getElementById('dot').setAttribute('cx',0);
+  document.getElementById('dot').setAttribute('cy',70);
+  document.getElementById('dot').setAttribute('fill','var(--cinnabar)');
+  updateStats();renderStep();
+}
+function shareShapan(title,risk,safe){
+  var canvas=document.createElement('canvas');
+  canvas.width=600;canvas.height=880;
+  var ctx=canvas.getContext('2d');
+
+  ctx.fillStyle='#f5f1e6';ctx.fillRect(0,0,600,880);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,600,8);
+  ctx.fillStyle='rgba(43,42,38,.07)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,100);
+  ctx.quadraticCurveTo(80,50,160,80);ctx.quadraticCurveTo(240,110,320,70);
+  ctx.quadraticCurveTo(400,40,480,75);ctx.quadraticCurveTo(540,90,600,65);
+  ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(43,42,38,.11)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,125);
+  ctx.quadraticCurveTo(120,95,240,115);ctx.quadraticCurveTo(360,130,480,105);
+  ctx.quadraticCurveTo(540,95,600,110);ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+
+  ctx.save();ctx.translate(530,25);ctx.rotate(-0.06);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,40,40);
+  ctx.fillStyle='#f5f1e6';ctx.font='700 22px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('安',20,22);
+  ctx.restore();
+
+  ctx.fillStyle='#2b2a26';ctx.font='700 26px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.fillText('人生沙盘',300,225);
+  ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('LIFE SIMULATION · 风险地图',300,248);
+
+  ctx.strokeStyle='rgba(43,42,38,.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(120,270);ctx.lineTo(480,270);ctx.stroke();
+
+  ctx.fillStyle='#b53d2e';ctx.font='700 36px "Noto Serif SC",serif';
+  ctx.fillText(title,300,325);
+  ctx.font='400 16px "Noto Sans SC",sans-serif';ctx.fillStyle='#2b2a26';
+  ctx.fillText('风险值 '+risk+'  ·  防护值 '+safe,300,365);
+  var net=risk-safe;
+  var desc;
+  if(net<=-15)desc='每个选择都做了对的决定——不是运气，是风险意识。';
+  else if(net<=0)desc='大部分选择做对了，也有几次侥幸。平安不是必然。';
+  else if(net<=15)desc='做了太多凑合的决定——不是没出事，是还没轮到。';
+  else desc='几乎每个选择都选了算了——生活就像走钢丝不系安全绳。';
+  ctx.font='400 14px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  shareHelper.wrapText(ctx,desc,300,415,460,24);
+  ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#9a9590';
+  shareHelper.wrapText(ctx,'每个选择都在改写命运线——蝴蝶效应回顾告诉你哪一步拐了弯。',300,490,460,22);
+
+  ctx.strokeStyle='rgba(43,42,38,.1)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(80,580);ctx.lineTo(520,580);ctx.stroke();
+
+  shareHelper.drawWebQRPlaceholder(ctx,95,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码访问\n风险地图网站',155,745,120,16);
+  shareHelper.drawGZHQR(ctx,385,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码关注\n西红精算公众号',445,745,120,16);
+
+  shareHelper.drawFooter(ctx,600,820,'风险地图');
+
+  var dataUrl=canvas.toDataURL('image/png');
+  document.getElementById('shareImg').src=dataUrl;
+  document.getElementById('downloadLink').href=dataUrl;
+  document.getElementById('shareOverlay').classList.add('show');
+}
+function closeShare(){document.getElementById('shareOverlay').classList.remove('show')}
+document.getElementById('shareOverlay').addEventListener('click',function(e){if(e.target===this)closeShare()});
+renderStep();
+</script>
+</body>
+</html>

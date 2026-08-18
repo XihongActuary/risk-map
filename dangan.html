@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>个人风险档案 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<script src="assets/share-helper.js"></script>
+<script src="assets/incidence-data.js"></script>
+<style>
+  .dg-stage{min-height:calc(100vh - 60px);padding:50px 28px 80px}
+  .dg-head{text-align:center;margin-bottom:36px}
+  .dg-head h1{font-family:var(--serif);font-size:clamp(28px,5vw,44px);letter-spacing:.14em;color:var(--ink)}
+  .dg-head .sub{margin-top:12px;font-size:14px;color:var(--ink-2);letter-spacing:.2em}
+  .dg-head .desc{margin-top:10px;font-size:13px;color:var(--ink-3);max-width:540px;margin-left:auto;margin-right:auto;line-height:1.8}
+
+  .dg-empty{text-align:center;padding:40px 20px;max-width:560px;margin:0 auto;background:rgba(255,255,255,.5);border:1px dashed var(--line-2);border-radius:16px}
+  .dg-empty h2{font-family:var(--serif);font-size:20px;color:var(--ink);margin-bottom:14px;letter-spacing:.1em}
+  .dg-empty p{font-size:14px;color:var(--ink-2);line-height:1.8;margin-bottom:24px}
+  .dg-empty-links{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:440px;margin:0 auto}
+  @media(max-width:520px){.dg-empty-links{grid-template-columns:repeat(2,1fr)}}
+  .dg-empty-link{padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;text-align:center;font-size:12px;color:var(--ink-2);background:var(--paper);transition:all .2s}
+  .dg-empty-link:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
+
+  .dg-profile{max-width:800px;margin:0 auto}
+  .dg-radar{max-width:800px;margin:0 auto 30px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:720px){.dg-radar{grid-template-columns:1fr}}
+
+  .dg-card{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:16px;padding:24px 22px}
+  .dg-card h3{font-family:var(--serif);font-size:16px;letter-spacing:.1em;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .dg-card h3 .dg-icon{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;font-size:14px;color:var(--paper)}
+  .dg-card.coral .dg-icon{background:var(--cinnabar)}
+  .dg-card.amber .dg-icon{background:var(--amber)}
+  .dg-card.teal .dg-icon{background:var(--teal)}
+  .dg-card.purple .dg-icon{background:#7f77dd}
+  .dg-card.ink .dg-icon{background:var(--ink)}
+
+  .dg-metric{margin-bottom:14px}
+  .dg-metric:last-child{margin-bottom:0}
+  .dg-metric-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+  .dg-metric-name{font-size:13px;color:var(--ink-2)}
+  .dg-metric-val{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--ink)}
+  .dg-metric-val b{color:var(--cinnabar)}
+  .dg-metric-val.teal b{color:var(--teal)}
+  .dg-metric-bar{height:8px;border-radius:4px;background:var(--paper-2);overflow:hidden}
+  .dg-metric-fill{height:100%;border-radius:4px;transition:width .6s ease}
+  .dg-metric-note{font-size:11px;color:var(--ink-3);margin-top:3px}
+
+  .dg-overall{text-align:center;padding:30px;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(245,241,230,.5));border:1px solid var(--line);border-radius:18px;margin-bottom:24px}
+  .dg-overall-lbl{font-size:13px;letter-spacing:.2em;color:var(--ink-3)}
+  .dg-overall-grade{font-family:var(--serif);font-size:42px;font-weight:700;letter-spacing:.1em;margin:8px 0}
+  .dg-overall-score{font-size:14px;color:var(--ink-2)}
+  .dg-overall-score b{color:var(--cinnabar)}
+  .dg-overall-tip{font-size:12px;color:var(--ink-3);margin-top:10px;letter-spacing:.06em}
+
+  .dg-suggest{background:rgba(47,107,90,.05);border:1px solid rgba(47,107,90,.18);border-radius:16px;padding:24px;margin-bottom:24px}
+  .dg-suggest h3{font-family:var(--serif);font-size:16px;letter-spacing:.1em;color:var(--teal);margin-bottom:14px}
+  .dg-sug-group{margin-bottom:16px}
+  .dg-sug-group:last-child{margin-bottom:0}
+  .dg-sug-gtitle{font-size:12px;letter-spacing:.14em;color:var(--ink-3);margin-bottom:8px;padding-left:2px}
+  .dg-suggest-item{font-size:14px;color:var(--ink);line-height:1.8;padding:8px 0;border-bottom:1px solid var(--line)}
+  .dg-suggest-item:last-child{border-bottom:none}
+  .dg-suggest-item b{color:var(--cinnabar)}
+  .dg-suggest-item.ok{position:relative;padding-left:20px;color:var(--ink)}
+  .dg-suggest-item.ok::before{content:"✓";position:absolute;left:0;top:8px;color:var(--teal);font-weight:700}
+
+  .dg-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .dg-btn{font-family:var(--serif);font-size:14px;letter-spacing:.16em;padding:12px 28px;border-radius:40px;cursor:pointer;border:none;transition:all .25s}
+  .dg-btn.primary{background:var(--cinnabar);color:var(--paper)}
+  .dg-btn.primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(181,61,46,.3)}
+  .dg-btn.alt{background:var(--paper);color:var(--ink);border:1px solid var(--line-2)}
+
+  /* 分享弹窗 */
+  .share-overlay{position:fixed;inset:0;z-index:100;background:rgba(43,42,38,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:28px}
+  .share-overlay.show{display:flex;animation:fadeIn .3s}
+  .share-card{max-width:420px;width:100%;background:#f5f1e6;border-radius:16px;padding:18px;border:1px solid rgba(43,42,38,.12);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .share-card img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .share-hint{text-align:center;font-size:13px;color:var(--ink-3);margin-top:14px;letter-spacing:.08em;line-height:1.7}
+  .share-actions{display:flex;gap:12px;margin-top:18px}
+  .share-btn{flex:1;text-align:center;font-family:var(--serif);font-size:14px;letter-spacing:.12em;padding:12px 0;border-radius:30px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .25s;text-decoration:none}
+  .share-btn.primary{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html" class="active">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="dg-stage">
+  <div class="dg-head">
+    <h1>个人风险档案</h1>
+    <div class="sub">你的风险画像 · 全站成绩一目了然</div>
+    <div class="desc">玩过的每个模块成绩都记在这里——暴露分、急救成绩、段位、保险缺口、家庭审计……<br>做完的越多，画像越完整。哪一个还空着？去补上吧。</div>
+  </div>
+
+  <div id="content"></div>
+</div>
+
+<!-- 分享弹窗 -->
+<div class="share-overlay" id="shareOverlay">
+  <div class="share-card">
+    <img id="shareImg" alt="分享图片">
+    <div class="share-hint">长按图片保存 · 或下载后分享到朋友圈</div>
+    <div class="share-actions">
+      <a id="downloadLink" class="share-btn" download="风险档案.png" style="text-decoration:none">下载图片</a>
+      <button class="share-btn primary" onclick="closeShare()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-mountains">
+    <svg viewBox="0 0 1120 160" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0 160 L0 100 Q140 40 280 80 Q420 20 560 70 Q700 30 840 75 Q980 25 1120 80 L1120 160Z" fill="rgba(43,42,38,.06)"/><path d="M0 160 L0 120 Q200 70 400 100 Q600 50 800 95 Q1000 60 1120 100 L1120 160Z" fill="rgba(43,42,38,.04)"/></svg>
+  </div>
+  <div class="foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处 · 坐看云起时</div>
+    <div class="foot-meta">生活安好 · 出行安好 · 岁月静好</div>
+  </div>
+</footer>
+
+<script>
+function buildProfile(){
+  var data={};
+  data.bingoScore=parseFloat(localStorage.getItem('rm_bingo_score')||'');
+  data.bingoCount=parseInt(localStorage.getItem('rm_bingo_count')||'');
+  data.emergencyScore=parseFloat(localStorage.getItem('rm_emergency_score')||'');
+  data.mishiCleared=parseInt(localStorage.getItem('rm_mishi_cleared')||'');
+  data.shapanEnding=localStorage.getItem('rm_shapan_ending')||'';
+  data.baoxianGap=parseFloat(localStorage.getItem('rm_baoxian_gap')||'');
+  data.baoxianBudget=parseFloat(localStorage.getItem('rm_baoxian_budget')||'');
+  data.baoxianHlv=parseFloat(localStorage.getItem('rm_baoxian_hlv')||'');
+  data.baoxianLifeRec=parseFloat(localStorage.getItem('rm_baoxian_liferec')||'');
+  data.yanglaoPvR=parseFloat(localStorage.getItem('rm_yanglao_pvR')||'');
+  data.yanglaoYear=parseFloat(localStorage.getItem('rm_yanglao_year')||'');
+  data.yanglaoSingle=parseFloat(localStorage.getItem('rm_yanglao_single')||'');
+  data.yanglaoEx=parseFloat(localStorage.getItem('rm_yanglao_ex')||'');
+  data.yanglaoN=parseInt(localStorage.getItem('rm_yanglao_n')||'');
+  data.duanweiRank=parseInt(localStorage.getItem('rm_duanwei_rank')||'');
+  data.duanweiScore=parseInt(localStorage.getItem('rm_duanwei_score')||'');
+  data.shankaScore=parseInt(localStorage.getItem('rm_shanka_score')||'');
+  data.shankaTotal=parseInt(localStorage.getItem('rm_shanka_total')||'');
+  data.shenjiScore=parseInt(localStorage.getItem('rm_shenji_score')||'');
+  data.shenjiTotal=parseInt(localStorage.getItem('rm_shenji_total')||'');
+  data.fashenglvViewed=localStorage.getItem('rm_fashenglv_viewed')||'';
+  data.baoxianAge=parseFloat(localStorage.getItem('rm_baoxian_age')||'');
+  data.baoxianGender=localStorage.getItem('rm_baoxian_gender')||'';
+
+  var hasData=false;
+  Object.keys(data).forEach(function(k){
+    if(data[k]!==''&&!isNaN(data[k])&&data[k]!==null&&data[k]!==undefined)hasData=true;
+  });
+  if(data.shapanEnding)hasData=true;
+
+  if(!hasData){
+    showEmpty();
+    return;
+  }
+  showProfile(data);
+}
+
+function showEmpty(){
+  var links=[
+    {name:"风险抽签",url:"qian.html"},
+    {name:"风险宾果",url:"bingo.html"},
+    {name:"概率天平",url:"tianping.html"},
+    {name:"诗与险",url:"shiyuxian.html"},
+    {name:"倒计时急救",url:"emergency.html"},
+    {name:"风险密室",url:"mishi.html"},
+    {name:"人生沙盘",url:"shapan.html"},
+    {name:"水墨卷轴",url:"juanzhou.html"},
+    {name:"风险声音",url:"shengjing.html"},
+    {name:"今日风险指数",url:"riskindex.html"},
+    {name:"节气风险历",url:"jieqi.html"},
+    {name:"冷知识馆",url:"lengzhishi.html"},
+    {name:"保险计算器",url:"baoxian.html"},
+    {name:"养老年金",url:"yanglao.html"},
+    {name:"看见风险",url:"kanjian.html"},
+    {name:"急救闪卡",url:"shanka.html"},
+    {name:"家庭审计",url:"shenji.html"},
+    {name:"段位赛",url:"duanwei.html"}
+  ];
+  document.getElementById('content').innerHTML=
+    '<div class="dg-empty">'+
+      '<h2>你的风险档案还是一张白纸</h2>'+
+      '<p>去玩几个模块吧——抽签、宾果、急救、密室、沙盘、闪卡、段位赛……<br>做完任何一个，你的风险画像就会开始有了轮廓。<br>做得越多，画像越完整。</p>'+
+      '<div class="dg-empty-links">'+
+        links.map(function(l){return '<a class="dg-empty-link" href="'+l.url+'">'+l.name+'</a>';}).join('')+
+      '</div>'+
+    '</div>';
+}
+
+function showProfile(data){
+  var metrics=[];
+  var suggestions=[];
+  var scoreCount=0;
+  var totalScore=0;
+
+  // 暴露分
+  if(!isNaN(data.bingoScore)){
+    var riskLevel=data.bingoScore>=15?"高":(data.bingoScore>=8?"中":"低");
+    var pct=Math.min(100,data.bingoScore/25*100);
+    metrics.push({icon:"#",color:"coral",name:"风险暴露分",val:'<b>'+data.bingoScore+'</b> 分 · '+riskLevel+'暴露',bar:pct,barColor:"var(--cinnabar)",note:"来自风险宾果——勾选的风险行为越多，暴露分越高。",url:"bingo.html"});
+    if(data.bingoScore>=15)suggestions.push({text:"你的<b>风险暴露分偏高</b>——回顾宾果清单，哪些行为可以改掉？",url:"bingo.html"});
+    scoreCount++;totalScore+=Math.max(0,100-pct);
+  }
+
+  // 急救成绩
+  if(!isNaN(data.emergencyScore)){
+    var epct=data.emergencyScore;
+    metrics.push({icon:"!",color:"coral",name:"急救知识",val:'<b>'+epct+'%</b> 正确率',bar:epct,barColor:"var(--cinnabar)",note:"来自倒计时急救——紧张感即记忆。",url:"emergency.html"});
+    if(epct<70)suggestions.push({text:"你的<b>急救正确率偏低</b>——用急救闪卡做间隔复习，让救命知识刻入大脑。",url:"shanka.html"});
+    scoreCount++;totalScore+=epct;
+  }
+
+  // 密室通关
+  if(!isNaN(data.mishiCleared)){
+    var mpct=data.mishiCleared/4*100;
+    metrics.push({icon:"[]",color:"coral",name:"密室逃生",val:'<b>'+data.mishiCleared+'</b> / 4 场景',bar:mpct,barColor:"var(--cinnabar)",note:"来自风险密室——能在火场、洪水、踩踏、电梯中做出正确选择吗？",url:"mishi.html"});
+    if(data.mishiCleared<4)suggestions.push({text:'密室还有 <b>'+(4-data.mishiCleared)+'</b> 场景未通关——去挑战。',url:"mishi.html"});
+    scoreCount++;totalScore+=mpct;
+  }
+
+  // 沙盘结局
+  if(data.shapanEnding){
+    metrics.push({icon:"/",color:"teal",name:"人生沙盘",val:data.shapanEnding,bar:100,barColor:"var(--teal)",note:"来自人生沙盘——你的每个选择改写了命运线。",url:"shapan.html"});
+    scoreCount++;totalScore+=60;
+  }
+
+  // 保险缺口
+  if(!isNaN(data.baoxianGap)){
+    var gapPct=Math.min(100,Math.max(10,100-data.baoxianGap/1000*100));
+    metrics.push({icon:"¥",color:"amber",name:"保障缺口",val:'<b>'+data.baoxianGap.toFixed(0)+'</b> 万元',bar:gapPct,barColor:"var(--amber)",note:"来自保险计算器——缺口越大，风险暴露越多。",url:"baoxian.html"});
+    if(data.baoxianGap>200)suggestions.push({text:'你的<b>保障缺口较大</b>（'+data.baoxianGap.toFixed(0)+'万）——该认真考虑保险配置了。',url:"baoxian.html"});
+    scoreCount++;totalScore+=gapPct;
+  }
+
+  // 保额建议
+  if(!isNaN(data.baoxianLifeRec)){
+    var lrPct=Math.min(100,Math.max(10,data.baoxianLifeRec/2000*100));
+    metrics.push({icon:"保",color:"amber",name:"保额建议",val:'<b>'+data.baoxianLifeRec.toFixed(0)+'</b> 万元',bar:lrPct,barColor:"var(--amber)",note:"来自保险计算器——寿险/意外身故保额建议，取三法之最大。",url:"baoxian.html"});
+    scoreCount++;totalScore+=lrPct;
+  }
+
+  // 年缴预算
+  if(!isNaN(data.baoxianBudget)){
+    var bdPct=Math.min(100,Math.max(10,data.baoxianBudget/5*100));
+    metrics.push({icon:"年",color:"teal",name:"年缴预算",val:'约 <b>'+data.baoxianBudget.toFixed(1)+'</b> 万/年',bar:bdPct,barColor:"var(--teal)",note:"来自保险计算器——建议年缴保费上限参考。",url:"baoxian.html"});
+    scoreCount++;totalScore+=bdPct;
+  }
+
+  // 风险发生率认知（是否看过「风险发生率」）
+  if(data.fashenglvViewed){
+    metrics.push({icon:"📊",color:"teal",name:"风险认知",val:'<b>已查阅</b> 发生率',bar:100,barColor:"var(--teal)",note:"已看过风险发生率模块——看得见真实刻度的人，更懂如何配置保险。",url:"fashenglv.html"});
+    scoreCount++;totalScore+=100;
+  } else {
+    metrics.push({icon:"📊",color:"amber",name:"风险认知",val:'<b>未查阅</b> 发生率',bar:0,barColor:"var(--amber)",note:"还没看过风险发生率——去看看真实的行业数据，会刷新你对保险的认知。",url:"fashenglv.html"});
+    scoreCount++;totalScore+=0;
+    suggestions.push({text:"你的<b>风险档案里还缺「风险发生率」认知</b>——去风险发生率模块，看真实的意外与疾病数据。",url:"fashenglv.html"});
+  }
+
+  // 你的意外风险刻度（来自保险计算器填写的年龄+性别）
+  if(!isNaN(data.baoxianAge) && typeof INCIDENCE!=='undefined'){
+    var g=data.baoxianGender==='F'?'F':'M';
+    var acc=INCIDENCE.getAccidentDeath(data.baoxianAge,g);
+    var accBar=Math.min(100,Math.max(4,acc/300*100));
+    var gTxt=g==='F'?'女':'男';
+    var lead=INCIDENCE.getLeading(data.baoxianAge);
+    metrics.push({icon:"⚠",color:"coral",name:"意外风险刻度",val:'<b>'+acc+'</b> /10万 ('+gTxt+'·'+data.baoxianAge.toFixed(0)+'岁)',bar:accBar,barColor:"var(--cinnabar)",note:"来自《2021版意外表》——你这个年龄与性别的意外身故发生率；该龄段头号意外死因为「"+lead.cause+"」。",url:"fashenglv.html"});
+    scoreCount++;totalScore+=accBar;
+  }
+
+  // 你的重疾风险刻度（CI4，来自保险计算器填写的年龄+性别）
+  if(!isNaN(data.baoxianAge) && typeof INCIDENCE!=='undefined'){
+    var g2=data.baoxianGender==='F'?'F':'M';
+    var ci4v=INCIDENCE.getCI4(data.baoxianAge,g2);
+    var ci4Bar=Math.min(100,Math.max(4,Math.round(Math.log10(ci4v+1)*42)));
+    var g2Txt=g2==='F'?'女':'男';
+    metrics.push({icon:"疾",color:"coral",name:"重疾风险刻度",val:'<b>'+ci4v+'</b> ‰ ('+g2Txt+'·'+data.baoxianAge.toFixed(0)+'岁)',bar:ci4Bar,barColor:"var(--cinnabar)",note:"来自 CI4《28病重疾经验发生率表(2020)》——你这个年龄与性别的 28 种重度疾病年发生率（‰，每千人年）。",url:"fashenglv.html"});
+    scoreCount++;totalScore+=ci4Bar;
+  }
+
+  // 你的身故风险刻度（CL4，来自保险计算器填写的年龄+性别）
+  if(!isNaN(data.baoxianAge) && typeof INCIDENCE!=='undefined'){
+    var g3=data.baoxianGender==='F'?'F':'M';
+    var cl4v=INCIDENCE.getCL4(data.baoxianAge,g3);
+    var cl4Bar=Math.min(100,Math.max(4,Math.round(Math.log10(cl4v+1)*38)));
+    var g3Txt=g3==='F'?'女':'男';
+    metrics.push({icon:"逝",color:"ink",name:"身故风险刻度",val:'<b>'+cl4v+'</b> ‰ ('+g3Txt+'·'+data.baoxianAge.toFixed(0)+'岁)',bar:cl4Bar,barColor:"var(--ink)",note:"来自 CL4《经验生命表(2025)》——你这个年龄与性别的身故率 qx（‰，每千人年）。",url:"fashenglv.html"});
+    scoreCount++;totalScore+=cl4Bar;
+  }
+
+  // 养老规划
+  if(!isNaN(data.yanglaoPvR)){
+    var ypct=Math.min(100,Math.max(10,data.yanglaoPvR/2000*100));
+    var yVal='<b>'+data.yanglaoPvR.toFixed(0)+'</b> 万元';
+    if(!isNaN(data.yanglaoYear)&&data.yanglaoYear>0)yVal+=' · 年缴 '+data.yanglaoYear.toFixed(0)+'万';
+    metrics.push({icon:'⏳',color:'purple',name:'养老规划',val:yVal,bar:ypct,barColor:'#7f77dd',note:'来自养老年金测算——退休时点需备养老金现值。',url:'yanglao.html'});
+    scoreCount++;totalScore+=ypct;
+  }
+
+  // 段位赛
+  if(!isNaN(data.duanweiRank)){
+    var ranks=["风险小白","初识者","觉察者","警觉者","守护者","风险达人"];
+    var rankPct=data.duanweiRank/5*100;
+    metrics.push({icon:"★",color:"amber",name:"风险段位",val:'<b>'+ranks[data.duanweiRank]+'</b>',bar:rankPct,barColor:"var(--amber)",note:"来自段位赛——你的风险知识水平。",url:"duanwei.html"});
+    if(data.duanweiRank<4)suggestions.push({text:'你的段位还是 <b>'+ranks[data.duanweiRank]+'</b>——去段位赛闯关，提升你的风险知识。',url:"duanwei.html"});
+    scoreCount++;totalScore+=rankPct;
+  }
+
+  // 闪卡
+  if(!isNaN(data.shankaScore)){
+    var skpct=data.shankaTotal?data.shankaScore/data.shankaTotal*100:0;
+    metrics.push({icon:"☰",color:"teal",name:"急救闪卡",val:'<b>'+data.shankaScore+'</b> / '+(data.shankaTotal||15)+' 记得',bar:skpct,barColor:"var(--teal)",note:"来自急救闪卡——间隔复习进度。",url:"shanka.html"});
+    scoreCount++;totalScore+=skpct;
+  }
+
+  // 家庭审计
+  if(!isNaN(data.shenjiScore)){
+    var sjpct=data.shenjiTotal?data.shenjiScore/data.shenjiTotal*100:0;
+    var sjGrade=sjpct>=80?"优秀":(sjpct>=60?"良好":(sjpct>=40?"需改善":"危险"));
+    metrics.push({icon:"家",color:"ink",name:"家庭审计",val:'<b>'+data.shenjiScore+'</b> / '+(data.shenjiTotal||25)+' · '+sjGrade,bar:sjpct,barColor:"var(--ink)",note:"来自家庭风险审计——你家到底安全吗？",url:"shenji.html"});
+    if(sjpct<60)suggestions.push({text:"你的<b>家庭审计评分偏低</b>——回去补上最该补的三件事。",url:"shenji.html"});
+    scoreCount++;totalScore+=sjpct;
+  }
+
+  // ===== 综合得分：风险画像完整度（完成度）=====
+  // 思路：各模块「做过即满分参与」，客观风险数值（暴露分/缺口/发生率刻度）仅作展示，不扣分得。
+  // 这样「做完了所有模块」= 100 分，既公平又积极。
+  var moduleFlags=[
+    !isNaN(data.bingoScore),                                              // 风险宾果
+    !isNaN(data.emergencyScore),                                         // 倒计时急救
+    !isNaN(data.mishiCleared),                                           // 风险密室
+    !!data.shapanEnding,                                                 // 人生沙盘
+    (!isNaN(data.baoxianGap)||!isNaN(data.baoxianAge)),                  // 保险计算器
+    !!data.fashenglvViewed,                                             // 风险发生率认知
+    !isNaN(data.yanglaoPvR),                                            // 养老年金
+    !isNaN(data.duanweiRank),                                            // 段位赛
+    !isNaN(data.shankaScore),                                            // 急救闪卡
+    !isNaN(data.shenjiScore),                                            // 家庭审计
+    (!isNaN(data.baoxianAge)&&typeof INCIDENCE!=='undefined')            // 个人发生率刻度
+  ];
+  var totalModules=moduleFlags.length;
+  var engagedCount=moduleFlags.filter(function(b){return !!b;}).length;
+  scoreCount=engagedCount; // 用于下方「已完成 X 个模块」展示
+  var overallPct=totalModules>0?Math.round(engagedCount/totalModules*100):0;
+  var grade,gradeColor,gradeTip;
+  if(overallPct>=100){grade="风险守护者";gradeColor="var(--teal)";gradeTip="画像圆满 · 你已走遍风险地图";}
+  else if(overallPct>=80){grade="风险觉察者";gradeColor="var(--teal)";gradeTip="觉察已深 · 再补几步便圆满";}
+  else if(overallPct>=60){grade="风险初识者";gradeColor="var(--amber)";gradeTip="初具轮廓 · 继续探索更完整";}
+  else{grade="风险小白";gradeColor="var(--cinnabar)";gradeTip="刚刚起步 · 每个模块都值得一去";}
+
+  var html='<div class="dg-profile">';
+
+  // 综合评级
+  html+=
+    '<div class="dg-overall">'+
+      '<div class="dg-overall-lbl">风险画像完整度 · 综合得分</div>'+
+      '<div class="dg-overall-grade" style="color:'+gradeColor+'">'+grade+'</div>'+
+      '<div class="dg-overall-score">综合得分 <b>'+overallPct+'</b> / 100 · 已完成 <b>'+scoreCount+'</b> / '+totalModules+' 个模块</div>'+
+      '<div class="dg-overall-tip">'+gradeTip+'</div>'+
+    '</div>';
+
+  // 指标卡片（两列）
+  html+='<div class="dg-radar">';
+  var half=Math.ceil(metrics.length/2);
+  for(var col=0;col<2;col++){
+    html+='<div>';
+    for(var i=col*half;i<Math.min((col+1)*half,metrics.length);i++){
+      var m=metrics[i];
+      html+=
+        '<div class="dg-card '+m.color+'" style="margin-bottom:16px">'+
+          '<h3><span class="dg-icon">'+m.icon+'</span>'+m.name+'</h3>'+
+          '<div class="dg-metric">'+
+            '<div class="dg-metric-head"><span class="dg-metric-name">'+m.name+'</span><a href="'+m.url+'" style="text-decoration:none"><span class="dg-metric-val">'+m.val+'</span></a></div>'+
+            '<div class="dg-metric-bar"><div class="dg-metric-fill" style="width:'+m.bar+'%;background:'+m.barColor+'"></div></div>'+
+            '<div class="dg-metric-note">'+m.note+'</div>'+
+          '</div>'+
+        '</div>';
+    }
+    html+='</div>';
+  }
+  html+='</div>';
+
+  // ===== 提升建议：积极、全面、分步 =====
+  var affirm=[]; var next=[];
+  var rk=["风险小白","初识者","觉察者","警觉者","守护者","风险达人"];
+  // 风险宾果
+  if(!isNaN(data.bingoScore)){
+    affirm.push('风险宾果已完成，你的风险觉察力已经上线');
+    if(data.bingoScore>=15)next.push({t:'你勾选的风险行为偏多——挑一两条最容易改的先改，安全意识已领先大多数人',u:'bingo.html'});
+  } else next.push({t:'来一局风险宾果，看看哪些日常习惯正在悄悄增加你的风险',u:'bingo.html'});
+  // 倒计时急救
+  if(!isNaN(data.emergencyScore)){
+    if(data.emergencyScore>=80)affirm.push('急救正确率 '+data.emergencyScore+'%，关键时刻你能稳住——很棒');
+    else next.push({t:'急救正确率 '+data.emergencyScore+'%，还有提升空间——用急救闪卡做间隔复习，把救命知识练成本能',u:'shanka.html'});
+  } else next.push({t:'去倒计时急救挑战，在紧张里把救命知识练成肌肉记忆',u:'emergency.html'});
+  // 风险密室
+  if(!isNaN(data.mishiCleared)){
+    if(data.mishiCleared>=4)affirm.push('密室 4 场景全通关，火场洪水踩踏电梯你都做对了选择');
+    else next.push({t:'密室还有 '+(4-data.mishiCleared)+' 个场景没闯——每个选择都是一次预演，值得补齐',u:'mishi.html'});
+  } else next.push({t:'挑战风险密室，在四个真实险情里提前演练正确决策',u:'mishi.html'});
+  // 人生沙盘
+  if(data.shapanEnding)affirm.push('人生沙盘已走通，你亲手改写过自己的命运线');
+  else next.push({t:'去人生沙盘做几个选择，看看今天的决策如何塑造未来的你',u:'shapan.html'});
+  // 保险计算器
+  if(!isNaN(data.baoxianGap)||!isNaN(data.baoxianAge))affirm.push('保险计算器已跑通，你看见了真实的保障缺口与个人发生率刻度');
+  else next.push({t:'用保险需求计算器算一算，把"大概够了"变成"心里有数"',u:'baoxian.html'});
+  // 风险发生率认知
+  if(data.fashenglvViewed)affirm.push('已查阅风险发生率，看得见真实数据的人更懂如何守护自己');
+  else next.push({t:'去风险发生率模块，看真实的意外与疾病数据，会刷新你对风险的认知',u:'fashenglv.html'});
+  // 个人发生率刻度
+  if(!isNaN(data.baoxianAge)&&typeof INCIDENCE!=='undefined')affirm.push('已生成个人意外/重疾/身故发生率刻度，你的风险画像有了专属坐标');
+  // 养老年金
+  if(!isNaN(data.yanglaoPvR))affirm.push('养老年金已测算，退休那天的底气你已经开始准备');
+  else next.push({t:'做一份养老年金测算，给未来的自己存一份确定的安稳',u:'yanglao.html'});
+  // 段位赛
+  if(!isNaN(data.duanweiRank)){
+    if(data.duanweiRank>=4)affirm.push('风险段位已达「'+rk[data.duanweiRank]+'」，知识储备令人安心');
+    else next.push({t:'风险段位还是「'+rk[data.duanweiRank]+'」——段位赛还有几关，闯完就更稳',u:'duanwei.html'});
+  } else next.push({t:'去段位赛闯关，把零散的风险知识串成体系',u:'duanwei.html'});
+  // 急救闪卡
+  if(!isNaN(data.shankaScore)){
+    var skr=data.shankaTotal?data.shankaScore/data.shankaTotal:0;
+    if(skr>=0.8)affirm.push('急救闪卡复习到位，知识真的记住了');
+    else next.push({t:'急救闪卡还有欠账——间隔复习几下，关键时刻不卡壳',u:'shanka.html'});
+  } else next.push({t:'用急救闪卡做间隔复习，把急救知识从"看过"变成"记得"',u:'shanka.html'});
+  // 家庭审计
+  if(!isNaN(data.shenjiScore)){
+    var sjr=data.shenjiTotal?data.shenjiScore/data.shenjiTotal:0;
+    if(sjr>=0.8)affirm.push('家庭审计评分优秀，你的家是安全的港湾');
+    else next.push({t:'家庭审计还有提升空间——回去补上最该补的三件事，家会更安心',u:'shenji.html'});
+  } else next.push({t:'做一次家庭风险审计，给家做一次全面的安全体检',u:'shenji.html'});
+
+  var sugHtml='<div class="dg-suggest"><h3>✓ 你的风险成长地图</h3>';
+  if(affirm.length){
+    sugHtml+='<div class="dg-sug-group"><div class="dg-sug-gtitle">已经点亮的能力</div>'+
+      affirm.map(function(t){return '<div class="dg-suggest-item ok">'+t+'</div>';}).join('')+'</div>';
+  }
+  if(next.length){
+    sugHtml+='<div class="dg-sug-group"><div class="dg-sug-gtitle">可以继续的方向</div>'+
+      next.map(function(s){return '<div class="dg-suggest-item">'+s.t+' <a href="'+s.u+'" style="font-size:12px;color:var(--teal);float:right">去体验 →</a></div>';}).join('')+'</div>';
+  }
+  if(!affirm.length&&!next.length){
+    sugHtml+='<div class="dg-suggest-item ok">全部模块已点亮，你就是自己的风险守护者。</div>';
+  }
+  sugHtml+='</div>';
+  html+=sugHtml;
+
+  // 操作按钮
+  html+=
+    '<div class="dg-actions">'+
+      '<button class="dg-btn alt" onclick="location.reload()">刷新档案</button>'+
+      '<button class="dg-btn primary" onclick="shareProfile()">分享我的风险档案</button>'+
+    '</div>';
+
+  html+='</div>';
+  document.getElementById('content').innerHTML=html;
+}
+
+function shareProfile(){
+  var gradeEl=document.querySelector('.dg-overall-grade');
+  var grade=gradeEl?gradeEl.textContent:'';
+  var scoreEls=document.querySelectorAll('.dg-overall-score b');
+  var score=scoreEls.length>0?scoreEls[0].textContent:'';
+  var modules=scoreEls.length>1?scoreEls[1].textContent:'';
+
+  var canvas=document.createElement('canvas');
+  canvas.width=600;canvas.height=880;
+  var ctx=canvas.getContext('2d');
+
+  ctx.fillStyle='#f5f1e6';ctx.fillRect(0,0,600,880);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,600,8);
+  ctx.fillStyle='rgba(43,42,38,.07)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,100);
+  ctx.quadraticCurveTo(80,50,160,80);ctx.quadraticCurveTo(240,110,320,70);
+  ctx.quadraticCurveTo(400,40,480,75);ctx.quadraticCurveTo(540,90,600,65);
+  ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(43,42,38,.11)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,125);
+  ctx.quadraticCurveTo(120,95,240,115);ctx.quadraticCurveTo(360,130,480,105);
+  ctx.quadraticCurveTo(540,95,600,110);ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+
+  ctx.save();ctx.translate(530,25);ctx.rotate(-0.06);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,40,40);
+  ctx.fillStyle='#f5f1e6';ctx.font='700 22px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('安',20,22);
+  ctx.restore();
+
+  ctx.fillStyle='#2b2a26';ctx.font='700 26px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.fillText('风险档案',300,225);
+  ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('RISK PROFILE · 风险地图',300,248);
+
+  ctx.strokeStyle='rgba(43,42,38,.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(120,270);ctx.lineTo(480,270);ctx.stroke();
+
+  ctx.fillStyle='#2b2a26';ctx.font='400 14px "Noto Sans SC",sans-serif';
+  ctx.fillText('风险画像完整度',300,310);
+  ctx.fillStyle='#2f6b5a';ctx.font='700 40px "Noto Serif SC",serif';
+  ctx.fillText(grade,300,360);
+  ctx.font='400 16px "Noto Sans SC",sans-serif';ctx.fillStyle='#2b2a26';
+  ctx.fillText('综合得分 '+score+' / 100',300,405);
+  if(modules)ctx.fillText('已完成 '+modules+' 个模块',300,435);
+  ctx.font='400 14px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  shareHelper.wrapText(ctx,'来玩遍全站模块，生成你自己的风险画像！',300,485,460,22);
+
+  ctx.strokeStyle='rgba(43,42,38,.1)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(80,580);ctx.lineTo(520,580);ctx.stroke();
+
+  shareHelper.drawWebQRPlaceholder(ctx,95,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码访问\n风险地图网站',155,745,120,16);
+  shareHelper.drawGZHQR(ctx,385,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码关注\n西红精算公众号',445,745,120,16);
+
+  shareHelper.drawFooter(ctx,600,820,'风险地图');
+
+  var dataUrl=canvas.toDataURL('image/png');
+  document.getElementById('shareImg').src=dataUrl;
+  document.getElementById('downloadLink').href=dataUrl;
+  document.getElementById('shareOverlay').classList.add('show');
+}
+function closeShare(){document.getElementById('shareOverlay').classList.remove('show')}
+document.getElementById('shareOverlay').addEventListener('click',function(e){if(e.target===this)closeShare()});
+
+buildProfile();
+</script>
+</body>
+</html>

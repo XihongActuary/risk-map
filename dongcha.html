@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>风险洞察 · 风险地图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .sub-hero{position:relative;padding:120px 0 50px;text-align:center;overflow:hidden}
+  .sub-hero .sk{position:absolute;left:0;right:0;bottom:0;height:90px;opacity:.45;z-index:0}
+  .sub-hero .inner{position:relative;z-index:2}
+  .breadcrumb{font-size:12px;letter-spacing:.16em;color:var(--ink-3);margin-bottom:18px}
+  .breadcrumb a:hover{color:var(--cinnabar)}
+
+  /* === 深化模块通用 === */
+  .deep-section{padding:64px 0;border-top:1px solid var(--line)}
+  .deep-section:first-of-type{border-top:none}
+  .deep-section.alt{background:rgba(237,231,214,.35)}
+  .deep-head{text-align:center;margin-bottom:36px}
+  .deep-head .sec-kicker{margin-bottom:8px}
+  .deep-head h3{font-family:var(--serif);font-size:clamp(22px,3.5vw,30px);letter-spacing:.08em;color:var(--ink)}
+  .deep-head p{font-size:14px;color:var(--ink-2);line-height:1.8;max-width:620px;margin:12px auto 0}
+  .deep-head p b{color:var(--cinnabar)}
+
+  /* === 风险矩阵 === */
+  .matrix-wrap{position:relative;background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:16px;padding:28px;overflow:hidden}
+  .matrix-svg{width:100%;display:block}
+  .matrix-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;justify-content:center}
+  .matrix-legend .ml-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)}
+  .matrix-legend .ml-dot{width:12px;height:12px;border-radius:50%}
+
+  /* === 传导链 === */
+  .cascade-wrap{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  @media(max-width:768px){.cascade-wrap{grid-template-columns:1fr}}
+  .cascade-card{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:14px;padding:24px;position:relative;overflow:hidden}
+  .cascade-card .cc-title{font-family:var(--serif);font-size:16px;letter-spacing:.08em;color:var(--ink);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .cascade-card .cc-trigger{display:inline-block;font-size:11px;letter-spacing:.1em;padding:3px 10px;border-radius:20px;background:var(--cinnabar);color:var(--paper)}
+  .cascade-card .cc-desc{font-size:12px;color:var(--ink-3);margin-bottom:16px;line-height:1.6}
+  .cascade-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cascade-node{font-size:12px;padding:6px 12px;border-radius:8px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink-2);transition:all .25s;cursor:default}
+  .cascade-node:hover{border-color:var(--ink);color:var(--ink);transform:translateY(-2px)}
+  .cascade-node.origin{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar);font-weight:700}
+  .cascade-node.l1{border-left:3px solid var(--amber)}
+  .cascade-node.l2{border-left:3px solid var(--teal)}
+  .cascade-arrow{color:var(--ink-3);font-size:14px;flex-shrink:0}
+  .cascade-branch{display:flex;flex-direction:column;gap:4px;padding-left:20px;border-left:2px dashed var(--line-2);margin-left:8px}
+
+  /* === 认知偏差 === */
+  .cognition-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  @media(max-width:768px){.cognition-grid{grid-template-columns:1fr}}
+  .cog-card{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:14px;padding:24px;transition:all .3s}
+  .cog-card:hover{border-color:var(--ink-2);box-shadow:0 8px 30px rgba(0,0,0,.06)}
+  .cog-question{font-family:var(--serif);font-size:15px;color:var(--ink);margin-bottom:16px;letter-spacing:.04em}
+  .cog-vs{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+  .cog-side{text-align:center;padding:14px 8px;border-radius:10px}
+  .cog-side.perceived{background:rgba(43,42,38,.05)}
+  .cog-side.actual{background:rgba(181,61,46,.07)}
+  .cog-side .cs-label{font-size:11px;letter-spacing:.12em;color:var(--ink-3);margin-bottom:6px}
+  .cog-side .cs-name{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px}
+  .cog-side .cs-num{font-family:var(--serif);font-size:22px;font-weight:700}
+  .cog-side.perceived .cs-num{color:var(--ink-2)}
+  .cog-side.actual .cs-num{color:var(--cinnabar)}
+  .cog-side .cs-unit{font-size:11px;color:var(--ink-3)}
+  .cog-divider{font-family:var(--serif);font-size:16px;color:var(--ink-3);font-style:italic}
+  .cog-insight{margin-top:14px;font-size:13px;color:var(--ink-2);line-height:1.7;padding:10px 14px;background:rgba(47,107,90,.06);border-radius:8px;border-left:3px solid var(--teal)}
+  .cog-insight b{color:var(--teal)}
+
+  /* === 趋势时间线 === */
+  .trend-wrap{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:16px;padding:28px}
+  .trend-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  @media(max-width:768px){.trend-grid{grid-template-columns:1fr}}
+  .trend-item{padding:20px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+  .trend-item .ti-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .trend-item .ti-name{font-family:var(--serif);font-size:15px;color:var(--ink);letter-spacing:.04em}
+  .trend-item .ti-badge{font-size:11px;padding:3px 10px;border-radius:20px;letter-spacing:.08em}
+  .ti-badge.up{background:rgba(181,61,46,.1);color:var(--cinnabar)}
+  .ti-badge.down{background:rgba(47,107,90,.1);color:var(--teal)}
+  .ti-badge.flat{background:rgba(184,138,31,.1);color:var(--amber)}
+  .trend-item .ti-bars{display:flex;align-items:flex-end;gap:6px;height:60px;margin-bottom:10px}
+  .trend-item .ti-bar{flex:1;border-radius:4px 4px 0 0;transition:height .6s ease;position:relative;min-height:4px}
+  .trend-item .ti-years{display:flex;gap:6px}
+  .trend-item .ti-year{flex:1;text-align:center;font-size:10px;color:var(--ink-3)}
+  .trend-item .ti-note{font-size:12px;color:var(--ink-2);line-height:1.6;margin-top:8px}
+  .trend-item .ti-note b{color:var(--ink)}
+
+  /* 返回引导 */
+  .back-guide{margin-top:48px;text-align:center;padding:32px;background:rgba(255,255,255,.4);border:1px solid var(--line);border-radius:16px}
+  .back-guide p{font-size:14px;color:var(--ink-2);line-height:1.8;margin-bottom:16px}
+  .back-guide .bg-links{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+  .back-guide .bg-link{display:inline-flex;align-items:center;gap:8px;font-family:var(--serif);font-size:14px;letter-spacing:.08em;color:var(--paper);background:var(--ink);padding:10px 24px;border-radius:40px;text-decoration:none;transition:all .25s}
+  .back-guide .bg-link:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.15)}
+  .back-guide .bg-link.alt{background:var(--cinnabar)}
+  .back-guide .bg-link.alt:hover{box-shadow:0 6px 20px rgba(181,61,46,.25)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html" class="active">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<header class="sub-hero">
+  <svg class="sk" viewBox="0 0 1440 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0,90 L0,60 L220,30 L460,55 L700,25 L940,50 L1180,30 L1440,55 L1440,90 Z" fill="rgba(43,42,38,.08)"/>
+    <path d="M0,90 L0,75 L300,55 L620,70 L980,55 L1280,72 L1440,60 L1440,90 Z" fill="rgba(43,42,38,.12)"/>
+  </svg>
+  <div class="wrap inner">
+    <div class="breadcrumb"><a href="index.html">首页</a> &nbsp;/&nbsp; 风险洞察</div>
+    <div class="sec-kicker">RISK INSIGHT</div>
+    <h2 class="sec-title">风险洞察 · 识微见远</h2>
+    <p class="sec-desc" style="max-width:680px;margin:14px auto 0">地图告诉你<b style="color:var(--cinnabar)">哪里有风险</b>，洞察告诉你<b style="color:var(--cinnabar)">风险有多可怕</b>、<b style="color:var(--cinnabar)">如何传导</b>、<b style="color:var(--cinnabar)">你的认知偏差</b>、<b style="color:var(--cinnabar)">未来的趋势</b>。四个维度，层层深入，看见地图之外的风险真相。</p>
+  </div>
+</header>
+
+<!-- ===== 风险矩阵 ===== -->
+<section class="deep-section">
+  <div class="wrap">
+    <div class="deep-head">
+      <div class="sec-kicker">RISK MATRIX</div>
+      <h3>风险矩阵 · 概率与严重度的十字路口</h3>
+      <p>地图告诉你<b>哪里有风险</b>，矩阵告诉你<b>风险有多可怕</b>。横轴=发生概率，纵轴=严重程度。右上方——高频又致命——是你最该警惕的区域。</p>
+    </div>
+    <div class="matrix-wrap">
+      <svg class="matrix-svg" viewBox="0 0 760 500" preserveAspectRatio="xMidYMid meet">
+        <!-- 背景分区色 -->
+        <rect x="80" y="40" width="340" height="230" fill="rgba(47,107,90,.06)"/>
+        <rect x="420" y="40" width="260" height="230" fill="rgba(184,138,31,.07)"/>
+        <rect x="80" y="270" width="340" height="170" fill="rgba(184,138,31,.05)"/>
+        <rect x="420" y="270" width="260" height="170" fill="rgba(181,61,46,.08)"/>
+
+        <!-- 网格线 -->
+        <line x1="80" y1="40" x2="80" y2="440" stroke="rgba(43,42,38,.15)" stroke-width="1"/>
+        <line x1="80" y1="440" x2="680" y2="440" stroke="rgba(43,42,38,.15)" stroke-width="1"/>
+        <line x1="250" y1="40" x2="250" y2="440" stroke="rgba(43,42,38,.06)" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="420" y1="40" x2="420" y2="440" stroke="rgba(43,42,38,.06)" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="550" y1="40" x2="550" y2="440" stroke="rgba(43,42,38,.06)" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="80" y1="270" x2="680" y2="270" stroke="rgba(43,42,38,.06)" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="80" y1="155" x2="680" y2="155" stroke="rgba(43,42,38,.06)" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="80" y1="355" x2="680" y2="355" stroke="rgba(43,42,38,.06)" stroke-width="1" stroke-dasharray="4 4"/>
+
+        <!-- 区域标注 -->
+        <text x="165" y="60" font-family="serif" font-size="11" fill="rgba(47,107,90,.5)" letter-spacing="1">低概率 · 低严重</text>
+        <text x="550" y="60" font-family="serif" font-size="11" fill="rgba(181,61,46,.45)" letter-spacing="1">高概率 · 低严重</text>
+        <text x="165" y="435" font-family="serif" font-size="11" fill="rgba(181,61,46,.4)" letter-spacing="1">低概率 · 高严重</text>
+        <text x="500" y="435" font-family="serif" font-size="11" fill="rgba(181,61,46,.6)" letter-spacing="1" font-weight="700">高概率 · 高严重 ⚠</text>
+
+        <!-- 轴标签 -->
+        <text x="380" y="475" font-family="serif" font-size="14" fill="var(--ink-2)" text-anchor="middle" letter-spacing="2">发生概率 →</text>
+        <text x="50" y="240" font-family="serif" font-size="14" fill="var(--ink-2)" text-anchor="middle" letter-spacing="2" transform="rotate(-90 50 240)">严重程度 →</text>
+
+        <!-- 风险气泡（JS填充） -->
+        <g id="matrixBubbles"></g>
+      </svg>
+      <div class="matrix-legend" id="matrixLegend"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 风险传导链 ===== -->
+<section class="deep-section alt">
+  <div class="wrap">
+    <div class="deep-head">
+      <div class="sec-kicker">CASCADE EFFECT</div>
+      <h3>风险传导 · 一只蝴蝶的翅膀</h3>
+      <p>风险很少孤立发生。一个事件往往像<b>多米诺骨牌</b>，引发连锁反应。理解传导链，才能在<b>第一块骨牌倒下时</b>截断灾难。</p>
+    </div>
+    <div class="cascade-wrap">
+      <div class="cascade-card">
+        <div class="cc-title"><span class="cc-trigger">暴雨</span> 洪涝传导链</div>
+        <div class="cc-desc">夏季最典型的连锁灾难——一场暴雨如何演变为多维危机</div>
+        <div class="cascade-flow">
+          <span class="cascade-node origin">暴雨</span>
+          <span class="cascade-arrow">→</span>
+          <span class="cascade-node l1">洪涝</span>
+          <span class="cascade-arrow">→</span>
+          <div class="cascade-branch">
+            <span class="cascade-node l2">溺水（水域暴增）</span>
+            <span class="cascade-node l2">触电（漏水短路）</span>
+            <span class="cascade-node l2">交通中断（路面积水）</span>
+            <span class="cascade-node l2">山体滑坡（土壤饱和）</span>
+          </div>
+        </div>
+      </div>
+      <div class="cascade-card">
+        <div class="cc-title"><span class="cc-trigger">地震</span> 次生灾害链</div>
+        <div class="cc-desc">主震往往不是最大杀手，次生灾害才是</div>
+        <div class="cascade-flow">
+          <span class="cascade-node origin">地震</span>
+          <span class="cascade-arrow">→</span>
+          <span class="cascade-node l1">建筑倒塌</span>
+          <span class="cascade-arrow">→</span>
+          <div class="cascade-branch">
+            <span class="cascade-node l2">火灾（燃气泄漏）</span>
+            <span class="cascade-node l2">踩踏（恐慌疏散）</span>
+            <span class="cascade-node l2">交通瘫痪（桥梁损毁）</span>
+            <span class="cascade-node l2">疫病（供水污染）</span>
+          </div>
+        </div>
+      </div>
+      <div class="cascade-card">
+        <div class="cc-title"><span class="cc-trigger">寒潮</span> 冬季隐形链</div>
+        <div class="cc-desc">气温骤降如何让多个风险同时苏醒</div>
+        <div class="cascade-flow">
+          <span class="cascade-node origin">寒潮</span>
+          <span class="cascade-arrow">→</span>
+          <span class="cascade-node l1">取暖增加</span>
+          <span class="cascade-arrow">→</span>
+          <div class="cascade-branch">
+            <span class="cascade-node l2">一氧化碳中毒（通风不良）</span>
+            <span class="cascade-node l2">火灾（用电超负荷）</span>
+            <span class="cascade-node l2">交通滑倒（暗冰路面）</span>
+            <span class="cascade-node l2">心脑血管急症（骤冷诱发）</span>
+          </div>
+        </div>
+      </div>
+      <div class="cascade-card">
+        <div class="cc-title"><span class="cc-trigger">高温</span> 热浪扩散链</div>
+        <div class="cc-desc">持续高温不仅中暑，还会引发一系列连锁</div>
+        <div class="cascade-flow">
+          <span class="cascade-node origin">高温</span>
+          <span class="cascade-arrow">→</span>
+          <span class="cascade-node l1">热射病</span>
+          <span class="cascade-arrow">→</span>
+          <div class="cascade-branch">
+            <span class="cascade-node l2">用电过载（空调激增）</span>
+            <span class="cascade-node l2">火灾（线路老化短路）</span>
+            <span class="cascade-node l2">溺水（野泳降温）</span>
+            <span class="cascade-node l2">食物中毒（变质加速）</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 认知偏差实验室 ===== -->
+<section class="deep-section">
+  <div class="wrap">
+    <div class="deep-head">
+      <div class="sec-kicker">COGNITION GAP</div>
+      <h3>认知偏差 · 你以为的安全 vs 实际的风险</h3>
+      <p>人脑天生<b>怕大场面、怕新奇、怕失控</b>，却对真正高频的日常风险麻木。化险集团称之为<b>"常态化陷阱"</b>——对高风险环境的错误适应。以下五组对比，看看你中了几个。</p>
+    </div>
+    <div class="cognition-grid" id="cognitionGrid"></div>
+  </div>
+</section>
+
+<!-- ===== 风险趋势时间线 ===== -->
+<section class="deep-section alt">
+  <div class="wrap">
+    <div class="deep-head">
+      <div class="sec-kicker">TREND TIMELINE</div>
+      <h3>风险趋势 · 数据在说话</h3>
+      <p>风险不是静止的。有些在<b>退潮</b>（交通事故、狂犬病），有些在<b>上涨</b>（电信诈骗），有些在<b>波动</b>（火灾）。看懂趋势，才能预见明天该防什么。</p>
+    </div>
+    <div class="trend-wrap">
+      <div class="trend-grid" id="trendGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 返回引导 -->
+<section style="padding:0 0 96px">
+  <div class="wrap">
+    <div class="back-guide">
+      <p>洞察风险之后，回到<b style="color:var(--ink)">风险地图</b>看热力分布，或前往<b style="color:var(--ink)">风险应对</b>学习如何行动。</p>
+      <div class="bg-links">
+        <a class="bg-link" href="map.html">← 返回风险地图</a>
+        <a class="bg-link alt" href="yingdui.html">风险应对 →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <svg class="foot-mountains" viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0,160 L0,110 L200,70 L420,100 L660,60 L880,95 L1120,55 L1340,100 L1440,75 L1440,160 Z" fill="rgba(43,42,38,.07)"/>
+    <path d="M0,160 L0,135 L260,110 L560,128 L880,108 L1180,130 L1440,115 L1440,160 Z" fill="rgba(43,42,38,.11)"/>
+  </svg>
+  <div class="wrap foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处，坐看云起时</div>
+    <div class="foot-meta">风险地图 · 岁月静好 · 原型预览</div>
+  </div>
+</footer>
+
+<script>
+// ===== 风险矩阵 =====
+(function(){
+  var ns='http://www.w3.org/2000/svg';
+  var risks=[
+    {name:'溺水',prob:.65,sev:.92,color:'#3b7dd8',r:18,desc:'1-14岁儿童伤害致死首位，年约5.7万人'},
+    {name:'交通事故',prob:.80,sev:.85,color:'#b53d2e',r:20,desc:'年约6万人死亡，每9分钟一人'},
+    {name:'火灾',prob:.50,sev:.88,color:'#e8893a',r:16,desc:'年90.8万起，亡2001人，烟气为主因'},
+    {name:'跌倒坠落',prob:.75,sev:.55,color:'#9b6b9e',r:15,desc:'老人伤害致死主因，也居儿童前列'},
+    {name:'电信诈骗',prob:.85,sev:.40,color:'#c47a3d',r:16,desc:'最易中招的是情绪波动期的人'},
+    {name:'猫狗咬伤',prob:.60,sev:.90,color:'#8b5e3c',r:14,desc:'年约4000万人被咬，狂犬病致死率近100%'},
+    {name:'中暑热射病',prob:.45,sev:.82,color:'#d4574a',r:13,desc:'核心体温超40℃，病死率20%-70%'},
+    {name:'一氧化碳中毒',prob:.35,sev:.85,color:'#6b6b6b',r:12,desc:'冬季高发，无色无味暗中夺命'},
+    {name:'雷击',prob:.12,sev:.80,color:'#bb8a1f',r:11,desc:'年均约460人死亡，夏季午后高发'},
+    {name:'踩踏',prob:.10,sev:.95,color:'#a04050',r:11,desc:'密集场所可致窒息性死亡'},
+    {name:'触电',prob:.20,sev:.78,color:'#5c7a9e',r:11,desc:'多因老化线路、劣质电器、无漏电保护'},
+    {name:'地震',prob:.08,sev:.95,color:'#8a7d6e',r:13,desc:'川滇地震带最活跃，概率低但破坏极大'}
+  ];
+  var g=document.getElementById('matrixBubbles');
+  if(!g)return;
+  risks.forEach(function(r){
+    var x=80+r.prob*600;
+    var y=440-r.sev*400;
+    var grp=document.createElementNS(ns,'g');
+    grp.style.cursor='pointer';
+
+    var halo=document.createElementNS(ns,'circle');
+    halo.setAttribute('cx',x);halo.setAttribute('cy',y);halo.setAttribute('r',r.r+6);
+    halo.setAttribute('fill',r.color);halo.setAttribute('opacity','0.12');
+    grp.appendChild(halo);
+
+    var bubble=document.createElementNS(ns,'circle');
+    bubble.setAttribute('cx',x);bubble.setAttribute('cy',y);bubble.setAttribute('r',r.r);
+    bubble.setAttribute('fill',r.color);bubble.setAttribute('opacity','0.75');
+    bubble.setAttribute('stroke',r.color);bubble.setAttribute('stroke-width','1.5');
+    grp.appendChild(bubble);
+
+    var label=document.createElementNS(ns,'text');
+    label.setAttribute('x',x);label.setAttribute('y',y+4);
+    label.setAttribute('text-anchor','middle');
+    label.setAttribute('font-family','serif');label.setAttribute('font-size','11');
+    label.setAttribute('fill','var(--paper)');label.setAttribute('font-weight','700');
+    label.textContent=r.name;
+    grp.appendChild(label);
+
+    grp.addEventListener('mouseenter',function(){
+      bubble.setAttribute('opacity','0.95');
+      halo.setAttribute('r',r.r+12);
+    });
+    grp.addEventListener('mouseleave',function(){
+      bubble.setAttribute('opacity','0.75');
+      halo.setAttribute('r',r.r+6);
+    });
+    grp.addEventListener('click',function(){
+      var existing=g.querySelector('.matrix-tip');
+      if(existing)existing.remove();
+      var tip=document.createElementNS(ns,'g');
+      tip.setAttribute('class','matrix-tip');
+      var rect=document.createElementNS(ns,'rect');
+      rect.setAttribute('x',80);rect.setAttribute('y',6);rect.setAttribute('width',600);rect.setAttribute('height',30);
+      rect.setAttribute('rx',6);rect.setAttribute('fill','rgba(43,42,38,.06)');
+      tip.appendChild(rect);
+      var txt=document.createElementNS(ns,'text');
+      txt.setAttribute('x',90);txt.setAttribute('y',26);
+      txt.setAttribute('font-family','sans-serif');txt.setAttribute('font-size','13');
+      txt.setAttribute('fill','var(--ink)');
+      txt.innerHTML='<tspan style="font-weight:700" fill="'+r.color+'">'+r.name+'</tspan>  ·  概率'+Math.round(r.prob*100)+'%  ·  严重度'+Math.round(r.sev*100)+'%  ·  '+r.desc;
+      tip.appendChild(txt);
+      g.appendChild(tip);
+    });
+
+    g.appendChild(grp);
+  });
+  var legend=document.getElementById('matrixLegend');
+  if(legend){
+    var types=[{n:'溺水',c:'#3b7dd8'},{n:'交通',c:'#b53d2e'},{n:'火灾',c:'#e8893a'},{n:'跌倒',c:'#9b6b9e'},{n:'诈骗',c:'#c47a3d'},{n:'狂犬病',c:'#8b5e3c'},{n:'中暑',c:'#d4574a'},{n:'CO中毒',c:'#6b6b6b'},{n:'雷击',c:'#bb8a1f'},{n:'踩踏',c:'#a04050'},{n:'触电',c:'#5c7a9e'},{n:'地震',c:'#8a7d6e'}];
+    legend.innerHTML=types.map(function(t){return '<span class="ml-item"><span class="ml-dot" style="background:'+t.c+'"></span>'+t.n+'</span>'}).join('');
+  }
+})();
+
+// ===== 认知偏差实验室 =====
+(function(){
+  var data=[
+    {q:'哪种出行方式更危险？',perceived:{name:'飞机',num:'1',unit:'/800万人次 · 极低'},actual:{name:'汽车',num:'6万',unit:'人/年 · 中国'},insight:'飞机事故概率极低，但每次事故都是<b>大新闻</b>；汽车事故每天发生却被<b>选择性无视</b>。人脑放大了"戏剧性"，缩小了"日常性"。'},
+    {q:'什么动物杀人更多？',perceived:{name:'鲨鱼',num:'~5',unit:'人/年 · 全球'},actual:{name:'蜜蜂',num:'~100',unit:'人/年 · 全球'},insight:'电影塑造了鲨鱼的恐怖形象，但蜜蜂（蜂蛰过敏）的致死人数远超鲨鱼。<b>恐惧往往来自故事，而非数据</b>。'},
+    {q:'哪种水域更安全？',perceived:{name:'游泳池',num:'有救生员',unit:'可控环境'},actual:{name:'野泳',num:'80%',unit:'溺亡发生在天然水域'},insight:'游泳池看似"浅水可控"却让人放松警惕；天然水域暗流、水温骤变、水草缠绕才是<b>真正的杀手</b>。九成溺亡发生在天然水域。'},
+    {q:'地震 vs 跌倒，哪个更致命？',perceived:{name:'地震',num:'~数百',unit:'人/年（中国均值）'},actual:{name:'跌倒',num:'数万',unit:'人/年（老人致死首因）'},insight:'地震震撼、不可预测，让人本能恐惧；但跌倒每年悄无声息地带走更多生命。<b>安静的风险比喧哗的风险更需警惕</b>。'},
+    {q:'恐怖袭击 vs 慢性病？',perceived:{name:'恐袭',num:'极低',unit:'概率 · 中国'},actual:{name:'心脑血管病',num:'400万+',unit:'人/年 · 中国'},insight:'恐怖袭击占据新闻头条，塑造了强烈的安全焦虑；但<b>高血压、糖尿病每年夺走上百万生命</b>却鲜有人紧张——这便是"常态化陷阱"的极致体现。'}
+  ];
+  var grid=document.getElementById('cognitionGrid');
+  if(!grid)return;
+  grid.innerHTML=data.map(function(d){
+    return '<div class="cog-card">'+
+      '<div class="cog-question">'+d.q+'</div>'+
+      '<div class="cog-vs">'+
+        '<div class="cog-side perceived">'+
+          '<div class="cs-label">你以为的</div>'+
+          '<div class="cs-name">'+d.perceived.name+'</div>'+
+          '<div class="cs-num">'+d.perceived.num+'</div>'+
+          '<div class="cs-unit">'+d.perceived.unit+'</div>'+
+        '</div>'+
+        '<div class="cog-divider">vs</div>'+
+        '<div class="cog-side actual">'+
+          '<div class="cs-label">实际的</div>'+
+          '<div class="cs-name">'+d.actual.name+'</div>'+
+          '<div class="cs-num">'+d.actual.num+'</div>'+
+          '<div class="cs-unit">'+d.actual.unit+'</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="cog-insight">'+d.insight+'</div>'+
+    '</div>';
+  }).join('');
+})();
+
+// ===== 风险趋势时间线 =====
+(function(){
+  var trends=[
+    {name:'道路交通事故死亡',badge:'down',badgeText:'逐年下降 ↘',color:'#b53d2e',years:['2018','2019','2020','2021','2022','2023'],vals:[63.1,62.7,61.7,62.2,60.2,60.0],unit:'千人',note:'安全带、头盔、酒驾查处持续推进，十年间<b>下降约15%</b>。但仍是意外死亡首位。'},
+    {name:'电信网络诈骗案件',badge:'up',badgeText:'快速上升 ↗',color:'#c47a3d',years:['2018','2019','2020','2021','2022','2023'],vals:[15,22,36,42,46,51],unit:'万起',note:'技术升级让诈骗手段不断翻新。<b>反诈中心96110</b>已拦截大量，但全民反诈意识仍需提升。'},
+    {name:'火灾起数',badge:'flat',badgeText:'高位波动 ↕',color:'#e8893a',years:['2018','2019','2020','2021','2022','2024'],vals:[237,234,198,748,827,908],unit:'千起',note:'电动自行车充电火灾<b>显著上升</b>，已成为城市住宅新隐患。冬季为全年峰值。'},
+    {name:'溺水死亡人数',badge:'down',badgeText:'缓慢下降 ↘',color:'#3b7dd8',years:['2015','2018','2020','2022','2023','2024'],vals:[70,60,59,58,57,56],unit:'千人',note:'校园防溺水教育见效，农村水域仍是大头。<b>6-8月占全年60%+</b>，夏季是核心防线。'},
+    {name:'狂犬病死亡',badge:'down',badgeText:'持续下降 ↘',color:'#8b5e3c',years:['2015','2018','2020','2022','2023','2024'],vals:[890,410,188,143,127,110],unit:'人',note:'犬只管理和疫苗普及使狂犬病死亡<b>十年下降80%+</b>，但被咬后<b>立即处置</b>仍是保命关键。'},
+    {name:'高温日数(全国均)',badge:'up',badgeText:'逐年增多 ↗',color:'#d4574a',years:['2015','2018','2020','2022','2023','2024'],vals:[8,10,12,13,15,16],unit:'天/年',note:'全球变暖背景下高温日数<b>持续增加</b>，热射病风险区域从华南向华北扩展。<b>降温比送医更急</b>。'}
+  ];
+  var grid=document.getElementById('trendGrid');
+  if(!grid)return;
+  grid.innerHTML=trends.map(function(t){
+    var max=Math.max.apply(null,t.vals);
+    var bars=t.vals.map(function(v,i){
+      var h=Math.round(v/max*55)+5;
+      return '<div class="ti-bar" style="height:'+h+'px;background:'+t.color+';opacity:'+(0.5+0.5*(i+1)/t.vals.length)+'" title="'+v+t.unit+'"></div>';
+    }).join('');
+    var years=t.years.map(function(y){return '<div class="ti-year">'+y+'</div>'}).join('');
+    return '<div class="trend-item">'+
+      '<div class="ti-head">'+
+        '<span class="ti-name">'+t.name+'</span>'+
+        '<span class="ti-badge '+t.badge+'">'+t.badgeText+'</span>'+
+      '</div>'+
+      '<div class="ti-bars">'+bars+'</div>'+
+      '<div class="ti-years">'+years+'</div>'+
+      '<div class="ti-note">'+t.note+'</div>'+
+    '</div>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

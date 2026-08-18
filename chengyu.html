@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>成语典故 · 风险地图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .sub-hero{position:relative;padding:120px 0 50px;text-align:center;overflow:hidden}
+  .sub-hero .sk{position:absolute;left:0;right:0;bottom:0;height:90px;opacity:.45;z-index:0}
+  .sub-hero .inner{position:relative;z-index:2}
+  .breadcrumb{font-size:12px;letter-spacing:.16em;color:var(--ink-3);margin-bottom:18px}
+  .breadcrumb a:hover{color:var(--cinnabar)}
+
+  .arc{display:flex;gap:0;justify-content:center;margin:34px 0 0;flex-wrap:wrap}
+  .arc-step{display:flex;align-items:center;gap:0}
+  .arc-pill{font-family:var(--serif);font-size:14px;letter-spacing:.12em;padding:8px 18px;border-radius:40px;border:1px solid var(--line-2);background:rgba(255,255,255,.4)}
+  .arc-pill.y{color:var(--amber);border-color:rgba(187,138,31,.3)}
+  .arc-pill.g{color:var(--teal);border-color:rgba(47,107,90,.3)}
+  .arc-pill.b{color:var(--ink-2);border-color:var(--line-2)}
+  .arc-pill.r{color:var(--cinnabar);border-color:rgba(181,61,46,.3)}
+  .arc-arrow{font-size:18px;color:var(--ink-3);padding:0 12px}
+
+  .idioms{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:50px}
+  @media(max-width:860px){.idioms{grid-template-columns:1fr}}
+
+  .icard{
+    position:relative;background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:14px;
+    padding:30px 28px;overflow:hidden;transition:transform .35s,box-shadow .35s;
+  }
+  .icard:hover{transform:translateY(-4px);box-shadow:0 16px 44px rgba(43,42,38,.12)}
+  .icard::before{content:"";position:absolute;left:0;top:0;height:4px;width:100%}
+  .icard.y::before{background:var(--amber)}
+  .icard.g::before{background:var(--teal)}
+  .icard.b::before{background:var(--ink-3)}
+  .icard.r::before{background:var(--cinnabar)}
+
+  .ic-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;gap:12px;flex-wrap:wrap}
+  .ic-name{font-family:var(--serif);font-weight:700;font-size:24px;letter-spacing:.14em;color:var(--ink)}
+  .ic-no{font-family:var(--serif);font-size:13px;color:var(--ink-3);letter-spacing:.1em}
+  .ic-src{font-size:12px;color:var(--ink-3);letter-spacing:.08em;margin-bottom:18px}
+  .ic-story{font-size:14px;color:var(--ink-2);line-height:1.9;margin-bottom:18px}
+  .ic-story b{color:var(--ink);font-weight:500}
+  .ic-meaning{
+    font-family:var(--serif);font-size:15px;color:var(--ink);line-height:1.85;
+    padding:14px 16px;border-radius:10px;margin-bottom:14px;
+  }
+  .icard.y .ic-meaning{background:rgba(187,138,31,.07)}
+  .icard.g .ic-meaning{background:rgba(47,107,90,.07)}
+  .icard.b .ic-meaning{background:rgba(43,42,38,.05)}
+  .icard.r .ic-meaning{background:rgba(181,61,46,.06)}
+  .ic-meaning::before{content:"风险寓意 · ";font-size:11px;letter-spacing:.16em;color:var(--ink-3);font-family:var(--sans)}
+  .ic-today{font-size:13px;color:var(--ink-2);line-height:1.8;padding-left:14px;border-left:2px solid var(--line-2)}
+  .ic-today::before{content:"今解 → ";font-size:11px;letter-spacing:.14em;color:var(--cinnabar)}
+  .ic-today b{color:var(--ink);font-weight:500}
+
+  .closing{text-align:center;margin:70px 0 0;padding:48px 28px;border-top:1px solid var(--line)}
+  .closing p{font-family:var(--serif);font-size:17px;line-height:2;color:var(--ink);letter-spacing:.08em;max-width:640px;margin:0 auto}
+  .closing .seal-c{display:inline-block;width:48px;height:48px;border-radius:8px;background:var(--cinnabar);color:var(--paper);font-family:var(--serif);font-size:26px;line-height:48px;transform:rotate(-3deg);margin-bottom:20px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html" class="active">成语典故</a>
+      <a href="wanqu.html">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<header class="sub-hero">
+  <svg class="sk" viewBox="0 0 1440 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0,90 L0,60 L220,30 L460,55 L700,25 L940,50 L1180,30 L1440,55 L1440,90 Z" fill="rgba(43,42,38,.08)"/>
+    <path d="M0,90 L0,75 L300,55 L620,70 L980,55 L1280,72 L1440,60 L1440,90 Z" fill="rgba(43,42,38,.12)"/>
+  </svg>
+  <div class="wrap inner">
+    <div class="breadcrumb"><a href="index.html">首页</a> &nbsp;/&nbsp; 成语典故</div>
+    <div class="sec-kicker">IDIOMS & RISKS</div>
+    <h2 class="sec-title">成语典故 · 十则风险</h2>
+    <p class="sec-desc" style="max-width:640px;margin:14px auto 0">古人不谈"风险管理"，却用一个个故事把道理讲透了。从"别瞎怕"到"别不怕"，十个成语就是十堂风险课。</p>
+    <div class="arc">
+      <span class="arc-step"><span class="arc-pill y">过度恐惧</span></span>
+      <span class="arc-arrow">→</span>
+      <span class="arc-step"><span class="arc-pill g">正面意识</span></span>
+      <span class="arc-arrow">→</span>
+      <span class="arc-step"><span class="arc-pill b">风险哲学</span></span>
+      <span class="arc-arrow">→</span>
+      <span class="arc-step"><span class="arc-pill r">反面警示</span></span>
+    </div>
+  </div>
+</header>
+
+<section style="padding:30px 0 96px">
+  <div class="wrap">
+    <div class="idioms">
+
+      <!-- 1 杯弓蛇影 -->
+      <article class="icard y">
+        <div class="ic-head"><span class="ic-name">杯弓蛇影</span><span class="ic-no">壹</span></div>
+        <div class="ic-src">出处：《晋书·乐广传》</div>
+        <p class="ic-story">乐广宴客，客见杯中弓影误以为蛇，饮后疑惧成疾。乐广查知原委，再请客坐原位、移去壁上弓，客顿悟病愈。</p>
+        <div class="ic-meaning">误判风险，过度恐惧反致病——心理暗示的力量可真真切切地伤人。</div>
+        <div class="ic-today">别被朋友圈的<b>"震惊体"吓出病</b>。核实信息、用权威数据判断概率，比恐慌更能保护你。</div>
+      </article>
+
+      <!-- 2 杞人忧天 -->
+      <article class="icard y">
+        <div class="ic-head"><span class="ic-name">杞人忧天</span><span class="ic-no">贰</span></div>
+        <div class="ic-src">出处：《列子·天瑞》</div>
+        <p class="ic-story">杞国有人忧天地崩坠，寝食难安，终日惶恐。旁人劝解：天乃气积，地乃实块，何忧之有？其人乃释。</p>
+        <div class="ic-meaning">对几乎不存在的风险过度焦虑，消耗了应对真实风险的精力。</div>
+        <div class="ic-today">把精力花在<b>高概率风险</b>（车祸、溺水、火灾）上，而非亿万分之一的小行星撞击。概率排序，是理性避险的第一步。</div>
+      </article>
+
+      <!-- 3 居安思危 -->
+      <article class="icard g">
+        <div class="ic-head"><span class="ic-name">居安思危</span><span class="ic-no">叁</span></div>
+        <div class="ic-src">出处：《左传·襄公十一年》</div>
+        <p class="ic-story">晋悼公赏魏绛，魏绛辞曰："《书》曰：居安思危，思则有备，有备无患。"劝君主在太平之时不忘隐患，方保长治。</p>
+        <div class="ic-meaning">风险意识的核心——风险未必此刻发生，但意识到位则临事不乱。</div>
+        <div class="ic-today">家里装烟感、车上备破窗器、手机存急救号码——<b>这些"用不上"的东西，恰恰是最值钱的</b>。</div>
+      </article>
+
+      <!-- 4 未雨绸缪 -->
+      <article class="icard g">
+        <div class="ic-head"><span class="ic-name">未雨绸缪</span><span class="ic-no">肆</span></div>
+        <div class="ic-src">出处：《诗经·豳风·鸱鸮》</div>
+        <p class="ic-story">诗以鸟口吻劝诫："迨天之未阴雨，彻彼桑土，绸缪牖户。"鸟儿趁天晴修补巢穴，待风雨来时方有庇护。</p>
+        <div class="ic-meaning">预防胜于补救——在风险到来之前做好加固，是最省力的避险。</div>
+        <div class="ic-today">雨季前清排水管、冬季前检燃气、出行前买保险——<b>晴天做的事，决定了雨天不漏水</b>。</div>
+      </article>
+
+      <!-- 5 防患未然 -->
+      <article class="icard g">
+        <div class="ic-head"><span class="ic-name">防患未然</span><span class="ic-no">伍</span></div>
+        <div class="ic-src">出处：《汉书·外戚传》</div>
+        <p class="ic-story">"防祸于未然。"在祸患尚未萌发之时便予清除，使其根本无从发生。</p>
+        <div class="ic-meaning">把风险掐灭在萌芽——一旦成灾，代价呈几何级上升。</div>
+        <div class="ic-today">发现老化电线就换、电动车不进楼充电、阳台装防坠网——<b>花小钱堵大洞</b>，比灾后重建便宜百倍。</div>
+      </article>
+
+      <!-- 6 亡羊补牢 -->
+      <article class="icard b">
+        <div class="ic-head"><span class="ic-name">亡羊补牢</span><span class="ic-no">陆</span></div>
+        <div class="ic-src">出处：《战国策·楚策》</div>
+        <p class="ic-story">亡羊后，邻人劝补羊圈。曰："羊已亡，何补？"答："亡羊而补牢，未为迟也。"果补之，余羊无失。</p>
+        <div class="ic-meaning">出事后止损仍不算晚——事后的补救，是对未来风险的有效防御。</div>
+        <div class="ic-today">被骗后<b>立即96110报警止付</b>、火灾后<b>彻查电路源头</b>——亡羊补牢不是认输，是不让第二只羊再丢。</div>
+      </article>
+
+      <!-- 7 塞翁失马 -->
+      <article class="icard b">
+        <div class="ic-head"><span class="ic-name">塞翁失马</span><span class="ic-no">柒</span></div>
+        <div class="ic-src">出处：《淮南子·人间训》</div>
+        <p class="ic-story">塞翁失马，人吊之，翁曰"此何遽不为福乎？"后马携胡骏归；子骑马摔断腿，人吊之，翁又曰"何遽不为福乎？"后胡人入塞征丁，子以跛免。</p>
+        <div class="ic-meaning">祸福相依，风险可转化——今日的"险"，可能是明日的"安"。</div>
+        <div class="ic-today">一次小事故可能<b>让你警觉从而避开大祸</b>。别只盯着损失，也要看见它带来的修正与免疫。</div>
+      </article>
+
+      <!-- 8 水火无情 -->
+      <article class="icard b">
+        <div class="ic-head"><span class="ic-name">水火无情</span><span class="ic-no">捌</span></div>
+        <div class="ic-src">出处：民间谚语</div>
+        <p class="ic-story">水火之灾，一旦失控，不论贫富贤愚，皆吞没无遗。古人以此诫世人：对自然之力，当存敬畏。</p>
+        <div class="ic-meaning">自然力面前人人平等——风险不挑人，敬畏不分身份。</div>
+        <div class="ic-today">洪水、火灾、雷暴面前，<b>"我命由我不由天"是最大的错觉</b>。听预警、早撤离，是对自然力唯一的正确态度。</div>
+      </article>
+
+      <!-- 9 防微杜渐 -->
+      <article class="icard g">
+        <div class="ic-head"><span class="ic-name">防微杜渐</span><span class="ic-no">玖</span></div>
+        <div class="ic-src">出处：《后汉书·丁鸿传》</div>
+        <p class="ic-story">丁鸿上疏："若夫敝政微缺，则防微而杜渐；及其著明，则操之已晚。"劝帝在弊端微小之时即杜绝，待其壮大则不可收拾。</p>
+        <div class="ic-meaning">小隐患不除，必成大祸——风险的量变积累终成质变。</div>
+        <div class="ic-today">插座发烫、轮胎鼓包、身体小结节——<b>这些"小信号"是身体和器物在喊救命</b>，忽视它们，就是在等大祸。</div>
+      </article>
+
+      <!-- 10 临渴掘井 -->
+      <article class="icard r">
+        <div class="ic-head"><span class="ic-name">临渴掘井</span><span class="ic-no">拾</span></div>
+        <div class="ic-src">出处：《素问·四气调神大论》</div>
+        <p class="ic-story">"渴而穿井，斗而铸兵，不亦晚乎？"口渴了才挖井、仗打起来才铸兵器——事到临头才准备，为时已晚。</p>
+        <div class="ic-meaning">反面警示——临时抱佛脚的风险应对，往往什么都来不及。</div>
+        <div class="ic-today">出事才买保险、病了才体检、火灾才装烟感——<b>保险和急救知识是"晴天"该办的事</b>，等雨来就晚了。</div>
+      </article>
+
+    </div>
+
+    <!-- 结语 -->
+    <div class="closing">
+      <div class="seal-c">安</div>
+      <p>十个成语，十堂古人的风险课。<br>
+      怕过了头是"杯弓蛇影"，怕得太晚是"临渴掘井"；<br>
+      不怕是"水火无情"的代价，会怕是"居安思危"的智慧。<br>
+      <b>会怕，又不被怕压垮——这便是风险地图想教会你的事。</b></p>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <svg class="foot-mountains" viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0,160 L0,110 L200,70 L420,100 L660,60 L880,95 L1120,55 L1340,100 L1440,75 L1440,160 Z" fill="rgba(43,42,38,.07)"/>
+    <path d="M0,160 L0,135 L260,110 L560,128 L880,108 L1180,130 L1440,115 L1440,160 Z" fill="rgba(43,42,38,.11)"/>
+  </svg>
+  <div class="wrap foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处，坐看云起时</div>
+    <div class="foot-meta">风险地图 · 岁月静好 · 原型预览</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  if(!('IntersectionObserver'in window))return;
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})
+  },{threshold:.1});
+  document.querySelectorAll('.icard').forEach(function(el){el.classList.add('reveal');io.observe(el)});
+})();
+</script>
+</body>
+</html>

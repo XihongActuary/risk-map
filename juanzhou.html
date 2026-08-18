@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>水墨卷轴 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .jz-stage{min-height:calc(100vh - 60px);padding:30px 0 0;display:flex;flex-direction:column;align-items:center}
+  .jz-header{text-align:center;padding:30px 28px 20px}
+  .jz-title{font-family:var(--serif);font-size:clamp(28px,5vw,42px);letter-spacing:.16em;color:var(--ink);margin-bottom:10px}
+  .jz-sub{font-size:14px;letter-spacing:.2em;color:var(--ink-2);max-width:600px;margin:0 auto}
+
+  .jz-scroll-wrap{width:100%;overflow-x:auto;overflow-y:hidden;scroll-behavior:smooth;padding:20px 0 40px;cursor:grab}
+  .jz-scroll-wrap:active{cursor:grabbing}
+  .jz-scroll{display:flex;gap:0;position:relative;min-width:max-content;padding:0 60px}
+
+  .jz-scene{flex-shrink:0;width:420px;height:540px;position:relative;overflow:hidden;border-right:1px solid var(--line)}
+  .jz-scene:last-child{border-right:none}
+  .jz-scene-art{position:absolute;inset:0;z-index:0}
+  .jz-scene-content{position:relative;z-index:2;padding:30px;display:flex;flex-direction:column;justify-content:space-between;height:100%}
+  .jz-scene-time{font-family:var(--serif);font-size:14px;letter-spacing:.2em;color:var(--ink-3)}
+  .jz-scene-title{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:.1em;color:var(--ink);margin-top:8px}
+  .jz-scene-desc{font-size:14px;color:var(--ink-2);line-height:1.8;margin-top:12px;max-width:300px}
+  .jz-scene-desc b{color:var(--ink)}
+
+  .jz-tag{position:absolute;z-index:3;background:rgba(181,61,46,.9);color:var(--paper);padding:6px 14px;border-radius:20px;font-size:12px;letter-spacing:.1em;cursor:pointer;transition:all .2s;box-shadow:0 4px 12px rgba(181,61,46,.3);animation:tagPulse 3s ease-in-out infinite}
+  .jz-tag:nth-child(2n){animation-delay:1.5s}
+  @keyframes tagPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  .jz-tag:hover{background:var(--cinnabar);transform:scale(1.1)}
+
+  .jz-detail{position:fixed;inset:0;z-index:100;background:rgba(43,42,38,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:28px}
+  .jz-detail.show{display:flex;animation:fadeIn .3s}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .jz-detail-card{width:400px;max-width:100%;background:var(--paper);border-radius:16px;padding:0;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.3);animation:cardIn .4s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes cardIn{from{transform:scale(.7) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+  .jd-top{background:var(--cinnabar);padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+  .jd-seal{width:32px;height:32px;border-radius:4px;background:var(--paper);color:var(--cinnabar);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:16px;transform:rotate(-3deg)}
+  .jd-body{padding:28px 26px}
+  .jd-title{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--ink);margin-bottom:6px}
+  .jd-cat{font-size:12px;letter-spacing:.16em;color:var(--ink-3);margin-bottom:20px}
+  .jd-text{font-size:15px;color:var(--ink);line-height:1.9;margin-bottom:16px}
+  .jd-text b{color:var(--cinnabar)}
+  .jd-tip{padding:16px;border-radius:10px;background:rgba(181,61,46,.06);border:1px solid rgba(181,61,46,.15);font-size:14px;color:var(--ink);line-height:1.8;margin-bottom:20px}
+  .jd-tip b{color:var(--cinnabar)}
+  .jd-src{font-size:11px;color:var(--ink-3);margin-bottom:24px}
+  .jd-close{width:100%;font-size:14px;letter-spacing:.14em;padding:11px;border-radius:30px;cursor:pointer;border:1px solid var(--line-2);background:var(--paper);color:var(--ink-2);transition:all .2s;font-family:var(--sans)}
+  .jd-close:hover{border-color:var(--ink);color:var(--ink)}
+
+  .jz-hint{text-align:center;padding:20px;font-size:12px;letter-spacing:.16em;color:var(--ink-3)}
+  .jz-hint b{color:var(--ink-2)}
+
+  .jz-scrollbar{width:100%;max-width:680px;height:4px;background:var(--paper-3);border-radius:2px;margin:0 auto 20px;position:relative}
+  .jz-scrollbar-fill{height:100%;background:var(--cinnabar);border-radius:2px;width:0;transition:width .2s}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html" class="active">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="jz-stage">
+  <div class="jz-header">
+    <h1 class="jz-title">水墨卷轴</h1>
+    <div class="jz-sub">展卷一日晨昏 · 静好画面里暗流涌动<br>点击浮签 · 推开风险的门</div>
+  </div>
+
+  <div class="jz-scrollbar"><div class="jz-scrollbar-fill" id="scrollbarFill"></div></div>
+
+  <div class="jz-scroll-wrap" id="scrollWrap">
+    <div class="jz-scroll" id="scroll"></div>
+  </div>
+
+  <div class="jz-hint">← 拖动卷轴 / 点击朱砂浮签展开 →</div>
+</div>
+
+<div class="jz-detail" id="detail">
+  <div class="jz-detail-card" id="detailCard"></div>
+</div>
+
+<script>
+const scenes=[
+  {time:"辰时 · 早茶",title:"煮茶晨起",desc:"灶台水壶冒着热气，窗外鸟鸣。一天从一碗热茶开始。",
+   art:'<rect x="0" y="0" width="420" height="540" fill="#f5f1e6"/><rect x="0" y="400" width="420" height="140" fill="#ede7d6"/><rect x="140" y="280" width="140" height="120" rx="8" fill="#d4a96a" opacity="0.5"/><rect x="170" y="300" width="80" height="80" rx="6" fill="#c4955a"/><ellipse cx="210" cy="300" rx="40" ry="8" fill="#8a6d3b"/><path d="M210 295 Q200 270 210 250 Q220 270 210 295" stroke="#b53d2e" stroke-width="1.5" fill="none" opacity="0.4"/><circle cx="80" cy="200" r="3" fill="#2b2a26" opacity="0.2"/><circle cx="340" cy="180" r="2" fill="#2b2a26" opacity="0.15"/><text x="210" y="480" text-anchor="middle" font-family="serif" font-size="16" fill="#a09d94" letter-spacing="0.3em">辰时</text>',
+   tags:[
+     {x:210,y:300,label:"燃气泄漏",detail:{
+       title:"燃气泄漏",cat:"生活日常 · 无形杀手",
+       text:"煮茶晨起，灶台燃气是温柔的日常——但如果<b>软管老化、阀门松动</b>，无色无味的燃气会在你毫不知情时充满厨房。",
+       tip:"装<b>燃气报警器</b>（几十元）；用肥皂水检查接口是否漏气；闻到异味<b>先关阀开窗</b>，忌开关电器（火花引爆）。",
+       src:"应急管理部燃气安全"
+     }}
+   ]},
+  {time:"巳时 · 出行",title:"骑车入市",desc:"蹬上电动车穿过早市，车轮碾过石板路，市声渐起。",
+   art:'<rect x="0" y="0" width="420" height="540" fill="#f5f1e6"/><rect x="0" y="380" width="420" height="160" fill="#ede7d6"/><path d="M0 380 Q210 360 420 380" stroke="#a09d94" stroke-width="1" fill="none" opacity="0.3"/><circle cx="120" cy="370" r="25" fill="none" stroke="#6b6862" stroke-width="1.5"/><circle cx="300" cy="370" r="25" fill="none" stroke="#6b6862" stroke-width="1.5"/><rect x="130" y="330" width="160" height="20" rx="4" fill="#8a6d3b" opacity="0.4"/><rect x="190" y="300" width="40" height="35" rx="4" fill="#c4955a" opacity="0.5"/><text x="210" y="460" text-anchor="middle" font-family="serif" font-size="16" fill="#a09d94" letter-spacing="0.3em">巳时</text>',
+   tags:[
+     {x:190,y:310,label:"盲区",detail:{
+       title:"车辆盲区",cat:"交通出行 · 看不见的死角",
+       text:"骑车穿行早市，<b>大型车辆盲区</b>是致命死角——货车右侧'内轮差'区域，骑车人完全看不到、也完全跑不出来。",
+       tip:"<b>远离大车</b>——不并排、不尾随、不从右侧超。看到大车转弯，<b>停到它后面3米外</b>。头盔是最便宜的保命装备。",
+       src:"公安部交管局"
+     }},
+     {x:120,y:370,label:"头盔",detail:{
+       title:"不戴头盔",cat:"交通出行 · 最便宜的防线",
+       text:"骑行不戴头盔——头部着地是致命伤主因。<b>头盔降脑损伤74%、死亡42%</b>。一顶几十块的头盔，比任何保险都便宜。",
+       tip:"<b>每次骑行必戴</b>，包括短途——事故不分距离。头盔佩戴：前沿距眉两指宽，带子系紧贴合下巴。",
+       src:"WHO 2023道路安全"
+     }}
+   ]},
+  {time:"午时 · 午炊",title:"灶上烟火",desc:"油锅热了，葱姜爆香，厨房里腾起家常的味道。",
+   art:'<rect x="0" y="0" width="420" height="540" fill="#f5f1e6"/><rect x="0" y="380" width="420" height="160" fill="#ede7d6"/><rect x="140" y="300" width="140" height="100" rx="8" fill="#8a6d3b" opacity="0.3"/><ellipse cx="210" cy="300" rx="50" ry="12" fill="#2b2a26" opacity="0.2"/><ellipse cx="210" cy="300" rx="45" ry="10" fill="#d9684f" opacity="0.3"/><text x="210" y="460" text-anchor="middle" font-family="serif" font-size="16" fill="#a09d94" letter-spacing="0.3em">午时</text>',
+   tags:[
+     {x:210,y:300,label:"油锅起火",detail:{
+       title:"油锅起火",cat:"自然灾害 · 火灾",
+       text:"油锅温度过高会自燃——火苗从锅里窜起。<b>泼水=最危险错误</b>：水遇热油瞬间气化爆炸，火球铺满整个厨房。",
+       tip:"<b>盖锅盖断氧</b>，关火源，等冷却后再揭盖。或用<b>灭火毯/湿大毛巾覆盖</b>。忌泼水、忌端锅跑——端起油锅=火苗扑面。",
+       src:"消防部门安全提示"
+     }},
+     {x:80,y:200,label:"老化电线",detail:{
+       title:"老化电线",cat:"生活日常 · 隐形引火源",
+       text:"厨房油污+老化电线+超负荷插座——三件套凑齐，火灾只是时间问题。<b>住宅火灾多从厨房和电路开始</b>。",
+       tip:"<b>定期检查电线</b>（发黄/发脆/发烫=该换）；插座不超负荷；厨房常备<b>灭火毯</b>（比灭火器好用）。电动车电池<b>不进楼不入户</b>。",
+       src:"消防局住宅火灾统计"
+     }}
+   ]},
+  {time:"未时 · 山行",title:"午后登山",desc:"山路蜿蜒，树影斑驳。爬到半山，风过松林，远处天色发暗。",
+   art:'<rect x="0" y="0" width="420" height="540" fill="#f5f1e6"/><path d="M0 380 L80 200 L160 280 L260 180 L340 260 L420 220 L420 540 L0 540Z" fill="#ede7d6" opacity="0.5"/><path d="M0 380 L80 200 L160 280 L260 180 L340 260 L420 220" stroke="#a09d94" stroke-width="1" fill="none"/><path d="M60 200 Q55 180 60 160 Q65 180 60 200" fill="#6b6862" opacity="0.2"/><path d="M240 180 Q235 155 240 135 Q245 155 240 180" fill="#6b6862" opacity="0.2"/><text x="210" y="480" text-anchor="middle" font-family="serif" font-size="16" fill="#a09d94" letter-spacing="0.3em">未时</text>',
+   tags:[
+     {x:240,y:180,label:"雷暴",detail:{
+       title:"午后雷暴",cat:"户外运动 · 天有不测",
+       text:"夏天午后最易雷暴。<b>电闪后30秒内闻雷=危险近</b>——你已在雷击范围内。山顶、孤树、水边是雷击高发点。",
+       tip:"<b>下山比登顶更重要</b>。远离孤树、山顶、水边，低姿蹲于低洼处。不撑金属伞、不靠大树。雷暴当天取消户外计划。",
+       src:"气象局防雷指南"
+     }},
+     {x:160,y:280,label:"中暑",detail:{
+       title:"中暑·热射病",cat:"户外运动 · 不挑壮汉",
+       text:"高温午后登山——口渴、头晕、多汗是先兆。无视它就是<b>热射病</b>：核心体温超40℃、昏迷、病死率20-70%。",
+       tip:"<b>先兆即停</b>——到阴凉处、补水补盐。重症<b>冰水浸泡大动脉处</b>，边降温边呼120。<b>降温比送医更急</b>。",
+       src:"卫健委热射病诊疗共识"
+     }}
+   ]},
+  {time:"酉时 · 暮归",title:"晚炊灯暖",desc:"回到家，天色渐暗。开灯、做饭、等家人回来——一天最后的温暖。",
+   art:'<rect x="0" y="0" width="420" height="540" fill="#f5f1e6"/><rect x="0" y="340" width="420" height="200" fill="#ede7d6"/><rect x="80" y="200" width="260" height="160" rx="4" fill="#d4a96a" opacity="0.3"/><rect x="260" y="260" width="40" height="40" rx="2" fill="#bb8a1f" opacity="0.2"/><rect x="100" y="260" width="60" height="40" rx="2" fill="#bb8a1f" opacity="0.15"/><text x="210" y="460" text-anchor="middle" font-family="serif" font-size="16" fill="#a09d94" letter-spacing="0.3em">酉时</text>',
+   tags:[
+     {x:270,y:280,label:"充电过夜",detail:{
+       title:"手机充电过夜",cat:"生活日常 · 床头隐患",
+       text:"手机放床头充一晚——<b>锂电池热失控</b>可自燃。一旦床头着火，夜间浓烟先到，人正在熟睡。",
+       tip:"<b>客厅充电不进卧室</b>；不覆盖（被子/枕头捂住=散热不良）；不用劣质充电器。装<b>独立烟感</b>——夜间火灾的第一道防线。",
+       src:"消防局电气火灾统计"
+     }},
+     {x:100,y:280,label:"一氧化碳",detail:{
+       title:"冬季一氧化碳中毒",cat:"生活日常 · 隐形杀手",
+       text:"门窗紧闭、燃气热水器装在浴室内——<b>无色无味的一氧化碳</b>会让你在不知不觉中昏迷。冬季高发，察觉时往往已无力自救。",
+       tip:"燃气热水器<b>不装浴室内</b>（或用强排式）；取暖保持通风；装<b>一氧化碳报警器</b>。头晕恶心立即开窗通风、撤离。",
+       src:"卫健委中毒干预"
+     }}
+   ]},
+  {time:"亥时 · 安寝",title:"夜读安寝",desc:"一卷书，一盏灯，一天落幕。合上书，关灯，入眠。",
+   art:'<rect x="0" y="0" width="420" height="540" fill="#e6dec9"/><rect x="0" y="360" width="420" height="180" fill="#d3d1c7"/><rect x="80" y="260" width="260" height="100" rx="4" fill="#c4955a" opacity="0.2"/><rect x="120" y="280" width="40" height="60" rx="2" fill="#bb8a1f" opacity="0.15"/><circle cx="320" cy="120" r="20" fill="#f5f1e6" opacity="0.8"/><text x="210" y="460" text-anchor="middle" font-family="serif" font-size="16" fill="#a09d94" letter-spacing="0.3em">亥时</text>',
+   tags:[
+     {x:120,y:280,label:"卧床吸烟",detail:{
+       title:"卧床吸烟",cat:"自然灾害 · 火灾",
+       text:"被烟呛醒时可能已经晚了。卧床吸烟是<b>夜间亡人火灾</b>的主要引火源——烟头引燃被褥，阴燃到轰燃只有3-4分钟。",
+       tip:"<b>不在床上吸烟</b>。烟头确保完全熄灭再离开。装独立烟感——夜间火灾的第一道防线。<b>烟气中毒</b>是亡人主因，远先于烧灼。",
+       src:"消防局亡人火灾分析"
+     }}
+   ]}
+];
+function renderScroll(){
+  const scroll=document.getElementById('scroll');
+  scroll.innerHTML='';
+  scenes.forEach((sc)=>{
+    const el=document.createElement('div');
+    el.className='jz-scene';
+    let tagsHtml='';
+    sc.tags.forEach((tag,ti)=>{
+      tagsHtml+=`<div class="jz-tag" style="left:${tag.x}px;top:${tag.y}px" onclick="showDetail(${scenes.indexOf(sc)},${ti})">${tag.label}</div>`;
+    });
+    el.innerHTML=`
+      <svg class="jz-scene-art" viewBox="0 0 420 540">${sc.art}</svg>
+      <div class="jz-scene-content">
+        <div><div class="jz-scene-time">${sc.time}</div><div class="jz-scene-title">${sc.title}</div><div class="jz-scene-desc">${sc.desc}</div></div>
+      </div>
+      ${tagsHtml}
+    `;
+    scroll.appendChild(el);
+  });
+}
+function showDetail(si,ti){
+  const d=scenes[si].tags[ti].detail;
+  document.getElementById('detailCard').innerHTML=`
+    <div class="jd-top"><div class="jd-seal">险</div></div>
+    <div class="jd-body">
+      <div class="jd-title">${d.title}</div>
+      <div class="jd-cat">${d.cat}</div>
+      <div class="jd-text">${d.text}</div>
+      <div class="jd-tip">${d.tip}</div>
+      <div class="jd-src">${d.src}</div>
+      <button class="jd-close" onclick="closeDetail()">收起</button>
+    </div>
+  `;
+  document.getElementById('detail').classList.add('show');
+}
+function closeDetail(){document.getElementById('detail').classList.remove('show')}
+document.getElementById('detail').addEventListener('click',function(e){if(e.target===this)closeDetail()});
+document.getElementById('scrollWrap').addEventListener('scroll',function(){
+  const el=this;const max=el.scrollWidth-el.clientWidth;
+  const pct=max>0?el.scrollLeft/max*100:0;
+  document.getElementById('scrollbarFill').style.width=pct+'%';
+});
+let isDown=false,startX,scrollL;
+document.getElementById('scrollWrap').addEventListener('mousedown',e=>{isDown=true;startX=e.pageX;scrollL=e.currentTarget.scrollLeft});
+document.getElementById('scrollWrap').addEventListener('mouseup',()=>isDown=false);
+document.getElementById('scrollWrap').addEventListener('mouseleave',()=>isDown=false);
+document.getElementById('scrollWrap').addEventListener('mousemove',e=>{if(!isDown)return;e.preventDefault();e.currentTarget.scrollLeft=scrollL-(e.pageX-startX)*1.5});
+renderScroll();
+</script>
+</body>
+</html>

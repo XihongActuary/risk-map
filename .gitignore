@@ -1,0 +1,9 @@
+# 系统 / 临时文件
+Thumbs.db
+.DS_Store
+*.tmp
+~$*
+desktop.ini
+
+# 本地依赖（本项目为纯静态站，不需要）
+node_modules/

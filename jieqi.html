@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>二十四节气风险历 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .jq-hero{min-height:55vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 28px 40px}
+  .jq-hero h1{font-family:var(--serif);font-size:clamp(30px,5vw,48px);letter-spacing:.14em;color:var(--ink)}
+  .jq-hero .sub{margin-top:14px;font-size:15px;color:var(--ink-2);letter-spacing:.2em}
+  .jq-hero .desc{margin-top:12px;font-size:14px;color:var(--ink-3);max-width:520px;line-height:1.9}
+  .jq-hero .now-jq{margin-top:24px;display:inline-flex;align-items:center;gap:10px;padding:10px 24px;border-radius:40px;background:var(--cinnabar);color:var(--paper);font-family:var(--serif);font-size:16px;letter-spacing:.2em;box-shadow:0 6px 20px rgba(181,61,46,.25)}
+
+  .jq-scroll-wrap{position:relative;padding:40px 0 60px;overflow:hidden}
+  .jq-scroll-hint{text-align:center;font-size:12px;letter-spacing:.2em;color:var(--ink-3);margin-bottom:20px}
+  .jq-scroll{display:flex;gap:18px;overflow-x:auto;padding:10px 28px 30px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--ink-3) transparent}
+  .jq-scroll::-webkit-scrollbar{height:6px}
+  .jq-scroll::-webkit-scrollbar-thumb{background:var(--ink-3);border-radius:3px}
+  .jq-scroll::-webkit-scrollbar-track{background:transparent}
+
+  .jq-card{flex:0 0 200px;scroll-snap-align:start;perspective:800px;cursor:pointer}
+  .jq-card-inner{position:relative;width:100%;height:280px;transition:transform .6s;transform-style:preserve-3d}
+  .jq-card.flipped .jq-card-inner{transform:rotateY(180deg)}
+  .jq-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+  .jq-front{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(245,241,230,.5));padding:24px 20px;text-align:center}
+  .jq-front .jq-name{font-family:var(--serif);font-size:28px;font-weight:700;letter-spacing:.1em;color:var(--ink);margin-bottom:6px}
+  .jq-front .jq-date{font-size:11px;letter-spacing:.16em;color:var(--ink-3);margin-bottom:20px}
+  .jq-front .jq-poem{font-family:var(--serif);font-size:14px;color:var(--ink-2);line-height:2;letter-spacing:.08em;flex-grow:1;display:flex;align-items:center;justify-content:center}
+  .jq-front .jq-hint{font-size:11px;color:var(--ink-3);letter-spacing:.14em;margin-top:12px}
+
+  .jq-back{background:linear-gradient(180deg,var(--paper-2),var(--paper));transform:rotateY(180deg);padding:20px 18px}
+  .jq-back .jq-risk-lbl{font-size:10px;letter-spacing:.2em;color:var(--amber);margin-bottom:8px}
+  .jq-back .jq-risk{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--cinnabar);letter-spacing:.06em;margin-bottom:14px;line-height:1.5}
+  .jq-back .jq-tip-lbl{font-size:10px;letter-spacing:.2em;color:var(--teal);margin-bottom:6px}
+  .jq-back .jq-tip{font-size:12px;color:var(--ink-2);line-height:1.7}
+
+  .jq-card.coral .jq-front{border-top:3px solid var(--cinnabar)}
+  .jq-card.amber .jq-front{border-top:3px solid var(--amber)}
+  .jq-card.teal .jq-front{border-top:3px solid var(--teal)}
+
+  .jq-card.current .jq-front{box-shadow:0 0 0 2px var(--cinnabar),0 8px 30px rgba(181,61,46,.15)}
+  .jq-card.current .jq-name{color:var(--cinnabar)}
+
+  .jq-nav{display:flex;gap:10px;justify-content:center;padding:0 28px 60px;flex-wrap:wrap}
+  .jq-nav button{font-size:12px;padding:6px 14px;border-radius:20px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink-2);cursor:pointer;transition:all .2s;font-family:var(--sans)}
+  .jq-nav button:hover,.jq-nav button.active{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+
+  .jq-seasons{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;max-width:900px;margin:0 auto;padding:0 28px 80px}
+  @media(max-width:860px){.jq-seasons{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.jq-seasons{grid-template-columns:1fr}}
+  .jq-season-card{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:14px;padding:24px 20px;text-align:center}
+  .jq-season-card h3{font-family:var(--serif);font-size:20px;letter-spacing:.1em;margin-bottom:8px}
+  .jq-season-card .jq-season-desc{font-size:13px;color:var(--ink-2);line-height:1.7}
+  .jq-season-card .jq-season-risks{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .jq-season-card .jq-season-risks span{font-size:11px;padding:3px 10px;border-radius:20px;background:var(--paper-2);color:var(--ink-2)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html" class="active">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="jq-hero">
+  <h1>二十四节气风险历</h1>
+  <div class="sub">天人合一 · 风险亦有四时之序</div>
+  <div class="desc">古人观天察地定节气，今人依节气知风险——从立春的蛇虫苏醒到大寒的火灾高峰，每个节气背后都藏着当期高发风险。点击卡片翻面，查看防范要点。</div>
+  <div class="now-jq" id="nowJq">当前节气 · 加载中</div>
+</div>
+
+<div class="jq-scroll-wrap">
+  <div class="jq-scroll-hint">← 左右滑动 · 点击翻面 →</div>
+  <div class="jq-scroll" id="jqScroll"></div>
+  <div class="jq-nav" id="jqNav"></div>
+</div>
+
+<section style="padding:60px 0;background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">FOUR SEASONS</div>
+      <h2 class="sec-title">四季风险概览</h2>
+      <p class="sec-desc">一年之中，风险有潮汐——春防过敏蛇虫，夏防溺水中暑，秋防火灾出行，冬防中毒失温。</p>
+    </div>
+    <div class="jq-seasons">
+      <div class="jq-season-card reveal">
+        <h3 style="color:var(--teal)">春</h3>
+        <div class="jq-season-desc">万物复苏，蛇虫出洞，花粉飞扬。扫墓焚香留火患，春游人多防踩踏。</div>
+        <div class="jq-season-risks"><span>蛇虫咬伤</span><span>花粉过敏</span><span>扫墓火灾</span><span>溺水渐增</span></div>
+      </div>
+      <div class="jq-season-card reveal">
+        <h3 style="color:var(--cinnabar)">夏</h3>
+        <div class="jq-season-desc">高温高湿，溺水高发，热射病夺命。雷暴频发，食物易腐，午后少去野外水域。</div>
+        <div class="jq-season-risks"><span>溺水</span><span>热射病</span><span>雷击</span><span>食物中毒</span></div>
+      </div>
+      <div class="jq-season-card reveal">
+        <h3 style="color:var(--amber)">秋</h3>
+        <div class="jq-season-desc">秋高气爽，风干物燥。秋冬交替一氧化碳中毒抬头，大雾迷途出行慎之。</div>
+        <div class="jq-season-risks"><span>一氧化碳</span><span>晨雾交通</span><span>过敏复发</span><span>跌倒</span></div>
+      </div>
+      <div class="jq-season-card reveal">
+        <h3 style="color:var(--ink)">冬</h3>
+        <div class="jq-season-desc">门窗紧闭，取暖密集。一氧化碳中毒、火灾、道路结冰、失温冻伤——冬季风险最密集。</div>
+        <div class="jq-season-risks"><span>一氧化碳</span><span>火灾</span><span>道路结冰</span><span>失温</span><span>心脑血管</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-mountains">
+    <svg viewBox="0 0 1120 160" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0 160 L0 100 Q140 40 280 80 Q420 20 560 70 Q700 30 840 75 Q980 25 1120 80 L1120 160Z" fill="rgba(43,42,38,.06)"/><path d="M0 160 L0 120 Q200 70 400 100 Q600 50 800 95 Q1000 60 1120 100 L1120 160Z" fill="rgba(43,42,38,.04)"/></svg>
+  </div>
+  <div class="foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处 · 坐看云起时</div>
+    <div class="foot-meta">生活安好 · 出行安好 · 岁月静好</div>
+  </div>
+</footer>
+
+<script>
+const jieqi=[
+  {n:"立春",d:"2月3-5日",poem:"春风又绿江南岸",risk:"蛇虫苏醒·过敏始发",tip:"惊蛰前后蛇虫出洞，户外少钻草丛；花粉过敏者开始备药。",c:"teal"},
+  {n:"雨水",d:"2月18-20日",poem:"好雨知时节，当春乃发生",risk:"道路湿滑·跌倒",tip:"雨天路面滑，老人外出扶墙慢行；驾车降速、拉大车距。",c:"teal"},
+  {n:"惊蛰",d:"3月5-7日",poem:"微雨众卉新，一雷惊蛰始",risk:"蛇虫出没·狂犬病",tip:"蛇虫活跃，被咬后记清蛇样、不吸吮不切口；猫狗咬伤立即冲洗接种疫苗。",c:"amber"},
+  {n:"春分",d:"3月20-22日",poem:"春风得意马蹄疾",risk:"花粉过敏·出行高峰",tip:"花粉浓度高峰，过敏者戴口罩；春游人多注意踩踏风险。",c:"amber"},
+  {n:"清明",d:"4月4-6日",poem:"清明时节雨纷纷",risk:"扫墓火灾·出行事故",tip:"扫墓焚香留人守至火灭；清明出行高峰，错峰避拥堵。",c:"coral"},
+  {n:"谷雨",d:"4月19-21日",poem:"雨生百谷，万物更新",risk:"溺水渐增·食物中毒",tip:"水温升高，孩子近水增多；气温升食物易变质，冷链要断。",c:"amber"},
+  {n:"立夏",d:"5月5-7日",poem:"槐柳阴初密，帘栊暑尚微",risk:"溺水季开始",tip:"溺水进入高发期，儿童戏水须成人陪同，不野泳不野浴。",c:"coral"},
+  {n:"小满",d:"5月20-22日",poem:"夜莺啼绿柳，皓月醒长空",risk:"食物中毒·中暑初现",tip:"气温渐高，隔夜菜慎食；户外开始注意防暑补水。",c:"amber"},
+  {n:"芒种",d:"6月5-7日",poem:"时雨及芒种，四野皆插秧",risk:"中暑·溺水高峰",tip:"农忙时节疲劳事故高发；江河戏水进入最危险期。",c:"coral"},
+  {n:"夏至",d:"6月21-22日",poem:"昼晷已云极，宵漏自此长",risk:"中暑·雷暴",tip:"白昼最长、紫外线最强，午后少户外；雷暴频发，远避山顶水边。",c:"coral"},
+  {n:"小暑",d:"7月7-9日",poem:"倏忽温风至，因循小暑来",risk:"中暑加剧·儿童溺水",tip:"高温持续，上午10点至下午4点少户外；暑假儿童溺水高发。",c:"coral"},
+  {n:"大暑",d:"7月22-24日",poem:"万瓦鳞鳞若火龙",risk:"热射病·溺水",tip:"热射病致死率高，户外作业者尤其危险；降温比送医更急。",c:"coral"},
+  {n:"立秋",d:"8月7-9日",poem:"云天收夏色，木叶动秋声",risk:"野泳尾期·秋火",tip:"暑气未尽野泳仍险；秋风起，注意用火用电。",c:"amber"},
+  {n:"处暑",d:"8月22-24日",poem:"离离暑日常，袅袅秋风起",risk:"溺水收尾·过敏复发",tip:"处暑后水温降，野泳抽筋增多；秋花粉开始传播。",c:"amber"},
+  {n:"白露",d:"9月7-9日",poem:"露从今夜白，月是故乡明",risk:"昼夜温差·呼吸道",tip:"白露后昼夜温差大，心脑血管疾病高发；晨练不宜太早。",c:"teal"},
+  {n:"秋分",d:"9月22-24日",poem:"秋分者，阴阳相半也",risk:"过敏复发·出行高峰",tip:"秋花粉浓度不输春季；国庆出行提前规划。",c:"amber"},
+  {n:"寒露",d:"10月8-10日",poem:"枯荷残雨滴，暮雁一声寒",risk:"晨雾交通·流感",tip:"秋冬雾天行车开雾灯减速；流感季开始接种流感疫苗。",c:"amber"},
+  {n:"霜降",d:"10月23-24日",poem:"枯荷残雨滴，暮雁一声寒",risk:"一氧化碳季·道路结冰",tip:"燃气热水器检查通风；北方路面结霜打滑，慢行车。",c:"coral"},
+  {n:"立冬",d:"11月7-8日",poem:"冻笔新诗懒写，寒炉美酒时温",risk:"取暖安全·火灾",tip:"电暖器远离窗帘；燃气取暖保持通风；老旧线路排查。",c:"coral"},
+  {n:"小雪",d:"11月22-23日",poem:"晚来天欲雪，能饮一杯无",risk:"道路结冰·一氧化碳",tip:"路面暗冰不可见，行车缓刹缓转；取暖通风防中毒。",c:"coral"},
+  {n:"大雪",d:"12月6-8日",poem:"忽如一夜春风来，千树万树梨花开",risk:"跌倒坠落·交通事故",tip:"雪天路滑，老人减少外出；行车加装防滑链。",c:"coral"},
+  {n:"冬至",d:"12月21-23日",poem:"冬至阳生春又来",risk:"一氧化碳高峰·火灾",tip:"冬至最寒，门窗紧闭最易中毒；装一氧化碳报警器；年关火灾高峰。",c:"coral"},
+  {n:"小寒",d:"1月5-7日",poem:"寒夜客来茶当酒",risk:"冻伤失温·流感高峰",tip:"户外防寒防冻伤，手脚耳鼻最易冻伤；流感高峰季。",c:"coral"},
+  {n:"大寒",d:"1月20-21日",poem:"大寒已过三之二，更待东风几日回",risk:"火灾高峰·心脑血管",tip:"年关用电量最大，排查线路电器；极寒天气心脑血管事件高发。",c:"coral"}
+];
+function getCurrentJq(){
+  var m=new Date().getMonth()+1,d=new Date().getDate();
+  var md=m*100+d;
+  if(md>=205&&md<220)return 0;
+  if(md>=220&&md<305)return 1;
+  if(md>=305&&md<320)return 2;
+  if(md>=320&&md<404)return 3;
+  if(md>=404&&md<419)return 4;
+  if(md>=419&&md<505)return 5;
+  if(md>=505&&md<520)return 6;
+  if(md>=520&&md<605)return 7;
+  if(md>=605&&md<621)return 8;
+  if(md>=621&&md<707)return 9;
+  if(md>=707&&md<722)return 10;
+  if(md>=722&&md<807)return 11;
+  if(md>=807&&md<822)return 12;
+  if(md>=822&&md<907)return 13;
+  if(md>=907&&md<922)return 14;
+  if(md>=922&&md<1008)return 15;
+  if(md>=1008&&md<1023)return 16;
+  if(md>=1023&&md<1107)return 17;
+  if(md>=1107&&md<1122)return 18;
+  if(md>=1122&&md<1206)return 19;
+  if(md>=1206&&md<1221)return 20;
+  if(md>=1221||md<105)return 21;
+  if(md>=105&&md<120)return 22;
+  return 23;
+}
+var currentIdx=getCurrentJq();
+var scroll=document.getElementById('jqScroll');
+jieqi.forEach(function(j,idx){
+  var card=document.createElement('div');
+  card.className='jq-card '+j.c+(idx===currentIdx?' current':'');
+  card.innerHTML='<div class="jq-card-inner">'+
+    '<div class="jq-face jq-front">'+
+      '<div class="jq-name">'+j.n+'</div>'+
+      '<div class="jq-date">'+j.d+'</div>'+
+      '<div class="jq-poem">'+j.poem+'</div>'+
+      '<div class="jq-hint">点击翻面</div>'+
+    '</div>'+
+    '<div class="jq-face jq-back">'+
+      '<div class="jq-risk-lbl">当期高发</div>'+
+      '<div class="jq-risk">'+j.risk+'</div>'+
+      '<div class="jq-tip-lbl">防范要点</div>'+
+      '<div class="jq-tip">'+j.tip+'</div>'+
+    '</div>'+
+  '</div>';
+  card.onclick=function(){this.classList.toggle('flipped')};
+  scroll.appendChild(card);
+});
+var nowJq=document.getElementById('nowJq');
+var cj=jieqi[currentIdx];
+nowJq.textContent='当前节气 · '+cj.n+' · '+cj.risk;
+var nav=document.getElementById('jqNav');
+jieqi.forEach(function(j,idx){
+  var btn=document.createElement('button');
+  btn.textContent=j.n;
+  if(idx===currentIdx)btn.classList.add('active');
+  btn.onclick=function(){
+    document.querySelectorAll('.jq-nav button').forEach(function(b){b.classList.remove('active')});
+    this.classList.add('active');
+    scroll.scrollTo({left:idx*218,behavior:'smooth'});
+  };
+  nav.appendChild(btn);
+});
+setTimeout(function(){scroll.scrollTo({left:currentIdx*218,behavior:'smooth'})},300);
+(function(){
+  if(!('IntersectionObserver'in window))return;
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+})();
+</script>
+</body>
+</html>

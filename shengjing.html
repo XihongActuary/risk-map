@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>风险声音 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .sj-stage{min-height:calc(100vh - 60px);padding:60px 28px;position:relative;overflow:hidden}
+  .sj-head{text-align:center;margin-bottom:50px}
+  .sj-title{font-family:var(--serif);font-size:clamp(28px,5vw,42px);letter-spacing:.16em;color:var(--ink)}
+  .sj-sub{margin-top:12px;font-size:14px;letter-spacing:.2em;color:var(--ink-2)}
+  .sj-warn{margin-top:20px;display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.14em;color:var(--amber);background:rgba(187,138,31,.08);padding:8px 20px;border-radius:30px;border:1px solid rgba(187,138,31,.25)}
+  .sj-warn svg{width:16px;height:16px}
+
+  .sj-scene{position:relative;max-width:780px;margin:0 auto}
+  .sj-canvas{position:relative;width:100%;height:380px;background:linear-gradient(180deg,#1a1916,#2b2a26);border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .sj-canvas::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 50% 30%,rgba(181,61,46,.12),transparent 70%);transition:background 1s}
+
+  .sj-visual{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  .sj-wave{width:200px;height:200px;opacity:0;transition:opacity .6s}
+  .sj-wave.active{opacity:1}
+
+  .sj-still{font-family:var(--serif);font-size:18px;letter-spacing:.3em;color:rgba(245,241,230,.3);text-align:center;transition:opacity .6s}
+  .sj-still.hide{opacity:0}
+
+  .sj-narration{position:absolute;bottom:0;left:0;right:0;padding:24px 28px;background:linear-gradient(0deg,rgba(0,0,0,.6),transparent);text-align:center;min-height:60px;display:flex;align-items:center;justify-content:center}
+  .sj-narration p{font-family:var(--serif);font-size:16px;letter-spacing:.12em;color:rgba(245,241,230,.85);line-height:1.8;opacity:0;transition:opacity .5s}
+  .sj-narration p.show{opacity:1}
+
+  .sj-controls{max-width:780px;margin:30px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media(max-width:640px){.sj-controls{grid-template-columns:repeat(2,1fr)}}
+  .sj-btn{
+    position:relative;background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:14px;padding:22px 14px;cursor:pointer;
+    transition:all .25s;display:flex;flex-direction:column;align-items:center;gap:10px;overflow:hidden
+  }
+  .sj-btn::before{content:"";position:absolute;inset:0;background:var(--clr);opacity:0;transition:opacity .3s}
+  .sj-btn:hover{border-color:var(--clr);transform:translateY(-3px);box-shadow:0 10px 30px rgba(43,42,38,.08)}
+  .sj-btn:hover::before{opacity:.06}
+  .sj-btn.playing{border-color:var(--clr);box-shadow:0 0 0 2px var(--clr),0 10px 30px rgba(43,42,38,.12)}
+  .sj-btn.playing::before{opacity:.1}
+  .sj-btn .ico{width:36px;height:36px;color:var(--clr);position:relative;z-index:1}
+  .sj-btn .nm{font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--ink);position:relative;z-index:1}
+  .sj-btn .en{font-size:10px;letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase;position:relative;z-index:1}
+
+  .sj-stop{max-width:780px;margin:24px auto 0;text-align:center}
+  .sj-stop button{font-size:13px;letter-spacing:.16em;color:var(--ink-2);background:var(--paper-2);border:1px solid var(--line-2);padding:10px 28px;border-radius:30px;cursor:pointer;transition:all .2s}
+  .sj-stop button:hover{color:var(--cinnabar);border-color:rgba(181,61,46,.3)}
+
+  .sj-info{max-width:680px;margin:50px auto 0;text-align:center;padding:0 20px}
+  .sj-info h3{font-family:var(--serif);font-size:18px;letter-spacing:.12em;color:var(--ink);margin-bottom:12px}
+  .sj-info p{font-size:14px;color:var(--ink-2);line-height:1.9}
+
+  /* 波形动画 */
+  .wave-bar{fill:none;stroke:var(--clr);stroke-width:2;stroke-linecap:round;opacity:.7}
+  .wave-pulse{fill:var(--clr);opacity:.15}
+  @keyframes waveScale{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+  .wave-anim{transform-origin:center;animation:waveScale .6s ease-in-out infinite}
+  .wave-anim:nth-child(2){animation-delay:.1s}
+  .wave-anim:nth-child(3){animation-delay:.2s}
+  .wave-anim:nth-child(4){animation-delay:.15s}
+  .wave-anim:nth-child(5){animation-delay:.05s}
+  .wave-anim:nth-child(6){animation-delay:.25s}
+  .wave-anim:nth-child(7){animation-delay:.1s}
+
+  /* 水墨粒子 */
+  .sj-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .particle{position:absolute;border-radius:50%;opacity:0}
+  @keyframes floatUp{0%{opacity:0;transform:translateY(0) scale(0)}10%{opacity:.6}100%{opacity:0;transform:translateY(-200px) scale(1.5)}}
+  .particle.go{animation:floatUp 2s ease-out forwards}
+
+  footer{margin-top:60px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html" class="active">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="sj-stage">
+  <div class="sj-head">
+    <h1 class="sj-title">风险声音 · 声景</h1>
+    <p class="sj-sub">闭上眼，用耳朵感受风险的逼近</p>
+    <div class="sj-warn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0118 0v6"/><path d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z"/></svg>
+      建议佩戴耳机 · 沉浸体验
+    </div>
+  </div>
+
+  <div class="sj-scene">
+    <div class="sj-canvas" id="canvas">
+      <div class="sj-particles" id="particles"></div>
+      <div class="sj-visual" id="visual">
+        <div class="sj-still" id="still">点击下方按钮，进入声景</div>
+        <svg class="sj-wave" id="wave" viewBox="0 0 200 200" style="display:none">
+          <circle class="wave-pulse" cx="100" cy="100" r="80" id="pulseRing"/>
+          <g id="waveBars" transform="translate(100,100)">
+            <rect class="wave-anim wave-bar" x="-30" y="-30" width="4" height="60" rx="2" fill="currentColor" stroke="none"/>
+            <rect class="wave-anim wave-bar" x="-18" y="-40" width="4" height="80" rx="2" fill="currentColor" stroke="none"/>
+            <rect class="wave-anim wave-bar" x="-6" y="-50" width="4" height="100" rx="2" fill="currentColor" stroke="none"/>
+            <rect class="wave-anim wave-bar" x="6" y="-45" width="4" height="90" rx="2" fill="currentColor" stroke="none"/>
+            <rect class="wave-anim wave-bar" x="18" y="-35" width="4" height="70" rx="2" fill="currentColor" stroke="none"/>
+            <rect class="wave-anim wave-bar" x="30" y="-25" width="4" height="50" rx="2" fill="currentColor" stroke="none"/>
+          </g>
+        </svg>
+      </div>
+      <div class="sj-narration"><p id="narration"></p></div>
+    </div>
+
+    <div class="sj-controls">
+      <button class="sj-btn" data-scene="thunder" style="--clr:#b53d2e">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
+        <span class="nm">雷暴</span><span class="en">Thunder</span>
+      </button>
+      <button class="sj-btn" data-scene="fire" style="--clr:#d9684f">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 6 6 10 6 14a6 6 0 0012 0c0-4-2-8-6-12z"/><path d="M12 18a2 2 0 100-4 2 2 0 000 4z"/></svg>
+        <span class="nm">火场</span><span class="en">Fire</span>
+      </button>
+      <button class="sj-btn" data-scene="water" style="--clr:#2f6b5a">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>
+        <span class="nm">溺水</span><span class="en">Drowning</span>
+      </button>
+      <button class="sj-btn" data-scene="stampede" style="--clr:#bb8a1f">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/></svg>
+        <span class="nm">踩踏</span><span class="en">Stampede</span>
+      </button>
+    </div>
+
+    <div class="sj-stop"><button id="stopBtn">停止播放</button></div>
+  </div>
+
+  <div class="sj-info">
+    <h3>为什么用声音？</h3>
+    <p>视觉可以闭眼回避，但声音会穿透耳膜直抵神经。雷声的压迫、火场的噼啪、水流的吞没、人群的尖叫——每一种风险都有自己的声音签名。闭上眼感受它，记住它，下次在真实场景中听到时，你的身体会比大脑更快做出反应。<br><br>所有声景由 Web Audio API 实时合成，无需加载音频文件。下方旁白为文字呈现，配声阅读。</p>
+  </div>
+</div>
+
+<footer>
+  <svg class="foot-mountains" viewBox="0 0 1200 160" preserveAspectRatio="none"><path d="M0 160 L0 100 L200 40 L400 90 L600 30 L800 80 L1000 45 L1200 90 L1200 160 Z" fill="rgba(43,42,38,.06)"/><path d="M0 160 L0 120 L150 70 L350 110 L550 60 L750 100 L950 75 L1200 110 L1200 160 Z" fill="rgba(43,42,38,.04)"/></svg>
+  <div class="wrap foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处 · 坐看云起时</div>
+    <div class="foot-meta">风险地图 · 无处不在的风险</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ctx = null;
+  var activeNodes = [];
+  var currentScene = null;
+  var narrationEl = document.getElementById('narration');
+  var stillEl = document.getElementById('still');
+  var waveEl = document.getElementById('wave');
+  var pulseRing = document.getElementById('pulseRing');
+  var particlesEl = document.getElementById('particles');
+  var stopBtn = document.getElementById('stopBtn');
+  var btns = document.querySelectorAll('.sj-btn');
+
+  var scenes = {
+    thunder: {
+      color: '#b53d2e',
+      narration: '闷雷在远方翻滚，像巨兽翻身。你听见了，却以为还远——\n雷电每秒行进三十万公里，声音只有三百四十米每秒。\n当你听见雷声，闪电已在你头顶。',
+      lines: [
+        '闷雷在远方翻滚……',
+        '你听见了，却以为还远。',
+        '光速三十万公里每秒，声速三百四十米每秒。',
+        '当你听见雷声，闪电已在头顶。',
+        '雷击年均致死约460人。下山，比登顶更重要。'
+      ]
+    },
+    fire: {
+      color: '#d9684f',
+      narration: '噼啪。噼啪。你以为那只是木头在烧。\n浓烟无声蔓延，一氧化碳与氰化氢先于火焰到达。\n等闻到烟味时，烟气已在你肺里。',
+      lines: [
+        '噼啪。噼啪。木头在烧。',
+        '你以为那是火的声音，最致命的却无声。',
+        '浓烟无声蔓延，一氧化碳先于火焰到达。',
+        '等闻到烟味时，烟气已在肺里。',
+        '火灾亡人，八成死于烟气中毒。'
+      ]
+    },
+    water: {
+      color: '#2f6b5a',
+      narration: '哗——水面看起来温柔。但你不知道，溺水是无声的。\n没有呼救，没有挣扎声，只有水灌满口鼻后的沉默。\n溺水者的头在水下，你听不到任何声音。',
+      lines: [
+        '哗——水面温柔地响。',
+        '但你不知道，溺水是无声的。',
+        '没有呼救，没有挣扎，没有水花。',
+        '只有水灌满口鼻后的沉默。',
+        '4到6分钟，脑损伤不可逆。'
+      ]
+    },
+    stampede: {
+      color: '#bb8a1f',
+      narration: '脚步声越来越密，像鼓点加速。人群从行走变成涌动。\n有人跌倒了。尖叫声被淹没在更密的脚步声里。\n你无法逆流，只能蜷缩，护住头颈，等待潮水退去。',
+      lines: [
+        '脚步声越来越密，像鼓点加速。',
+        '人群从行走变成了涌动。',
+        '有人跌倒了——尖叫声被淹没。',
+        '你无法逆流。蜷缩，护头颈，等潮水退。',
+        '密集场所，顺人流不逆行，双手护胸。'
+      ]
+    }
+  };
+
+  function initCtx(){
+    if(!ctx){ ctx = new AC(); }
+    if(ctx.state === 'suspended'){ ctx.resume(); }
+  }
+
+  function stopAll(){
+    activeNodes.forEach(function(n){
+      try{
+        if(n.stop) n.stop();
+        else if(n.disconnect) n.disconnect();
+      }catch(e){}
+    });
+    activeNodes = [];
+    if(ctx){
+      // 关闭并重建以确保干净
+      try{ ctx.close(); }catch(e){}
+      ctx = null;
+    }
+    btns.forEach(function(b){ b.classList.remove('playing'); });
+    waveEl.style.display = 'none';
+    stillEl.classList.remove('hide');
+    narrationEl.classList.remove('show');
+    setTimeout(function(){ narrationEl.textContent = ''; }, 500);
+    currentScene = null;
+  }
+
+  function playNarration(lines){
+    var i = 0;
+    function next(){
+      if(i >= lines.length || currentScene === null) return;
+      narrationEl.textContent = lines[i];
+      narrationEl.classList.add('show');
+      i++;
+      setTimeout(function(){
+        narrationEl.classList.remove('show');
+        setTimeout(function(){ next(); }, 600);
+      }, 4200);
+    }
+    next();
+  }
+
+  function spawnParticles(color){
+    for(var i=0;i<8;i++){
+      (function(idx){
+        setTimeout(function(){
+          if(currentScene === null) return;
+          var p = document.createElement('div');
+          p.className = 'particle';
+          var size = 4 + Math.random()*8;
+          p.style.width = size+'px';
+          p.style.height = size+'px';
+          p.style.background = color;
+          p.style.left = (20+Math.random()*60)+'%';
+          p.style.bottom = '60px';
+          particlesEl.appendChild(p);
+          requestAnimationFrame(function(){ p.classList.add('go'); });
+          setTimeout(function(){ if(p.parentNode) p.parentNode.removeChild(p); }, 2100);
+        }, idx*250);
+      })(i);
+    }
+    if(currentScene !== null){
+      setTimeout(function(){ spawnParticles(color); }, 2000);
+    }
+  }
+
+  // === 雷暴声景 ===
+  function playThunder(){
+    initCtx();
+    var now = ctx.currentTime;
+
+    function thunderRumble(){
+      if(currentScene !== 'thunder') return;
+      // 低频轰隆
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      var filter = ctx.createBiquadFilter();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(50, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(30, ctx.currentTime + 2);
+      filter.type = 'lowpass';
+      filter.frequency.value = 120;
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + 0.3);
+      gain.gain.linearRampToValueAtTime(0.08, ctx.currentTime + 1.5);
+      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 3);
+      osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 3);
+      activeNodes.push(osc, gain, filter);
+
+      // 偶尔加一个高频霹雳
+      if(Math.random() > 0.5){
+        setTimeout(function(){
+          if(currentScene !== 'thunder') return;
+          var crack = ctx.createOscillator();
+          var crackGain = ctx.createGain();
+          crack.type = 'square';
+          crack.frequency.setValueAtTime(800, ctx.currentTime);
+          crack.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.15);
+          crackGain.gain.setValueAtTime(0.12, ctx.currentTime);
+          crackGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+          crack.connect(crackGain); crackGain.connect(ctx.destination);
+          crack.start(); crack.stop(ctx.currentTime + 0.3);
+          activeNodes.push(crack, crackGain);
+        }, 200 + Math.random()*500);
+      }
+
+      // 持续雨声白噪
+      var noise = createNoise(0.04, 2000);
+      activeNodes.push(noise);
+
+      setTimeout(thunderRumble, 3000 + Math.random()*2000);
+    }
+
+    thunderRumble();
+  }
+
+  // === 火场声景 ===
+  function playFire(){
+    initCtx();
+
+    function crackle(){
+      if(currentScene !== 'fire') return;
+      // 噼啪声 - 短促高频脉冲
+      for(var i=0;i<3;i++){
+        (function(delay){
+          setTimeout(function(){
+            if(currentScene !== 'fire') return;
+            var buf = ctx.createBuffer(1, ctx.sampleRate*0.05, ctx.sampleRate);
+            var data = buf.getChannelData(0);
+            for(var j=0;j<data.length;j++){ data[j] = (Math.random()-0.5)*2*Math.exp(-j/(data.length*0.3)); }
+            var src = ctx.createBufferSource();
+            src.buffer = buf;
+            var filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 2000 + Math.random()*3000;
+            filter.Q.value = 3;
+            var gain = ctx.createGain();
+            gain.gain.value = 0.08 + Math.random()*0.06;
+            src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+            src.start();
+            activeNodes.push(src, filter, gain);
+          }, delay);
+        })(i*150 + Math.random()*200);
+      }
+
+      // 火焰燃烧的持续低噪
+      if(!activeNodes._fireNoise){
+        var noise = createNoise(0.06, 800);
+        noise._isFire = true;
+        activeNodes.push(noise);
+        activeNodes._fireNoise = noise;
+      }
+
+      setTimeout(crackle, 800 + Math.random()*1200);
+    }
+
+    crackle();
+  }
+
+  // === 溺水声景 ===
+  function playWater(){
+    initCtx();
+
+    function waterGurgle(){
+      if(currentScene !== 'water') return;
+
+      // 水流气泡 - 频率调制
+      var osc = ctx.createOscillator();
+      var lfo = ctx.createOscillator();
+      var lfoGain = ctx.createGain();
+      var gain = ctx.createGain();
+      var filter = ctx.createBiquadFilter();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(200 + Math.random()*150, ctx.currentTime);
+      lfo.type = 'sine';
+      lfo.frequency.value = 3 + Math.random()*4;
+      lfoGain.gain.value = 80;
+      lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+
+      filter.type = 'lowpass';
+      filter.frequency.value = 600;
+
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.08, ctx.currentTime + 0.5);
+      gain.gain.linearRampToValueAtTime(0.04, ctx.currentTime + 2);
+      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 3.5);
+
+      osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      osc.start(); lfo.start();
+      osc.stop(ctx.currentTime + 3.5); lfo.stop(ctx.currentTime + 3.5);
+      activeNodes.push(osc, lfo, lfoGain, gain, filter);
+
+      // 偶尔的"咕嘟"声
+      if(Math.random() > 0.4){
+        setTimeout(function(){
+          if(currentScene !== 'water') return;
+          var gurgle = ctx.createOscillator();
+          var gGain = ctx.createGain();
+          gurgle.type = 'triangle';
+          gurgle.frequency.setValueAtTime(120, ctx.currentTime);
+          gurgle.frequency.exponentialRampToValueAtTime(60, ctx.currentTime + 0.2);
+          gGain.gain.setValueAtTime(0.1, ctx.currentTime);
+          gGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+          gurgle.connect(gGain); gGain.connect(ctx.destination);
+          gurgle.start(); gurgle.stop(ctx.currentTime + 0.3);
+          activeNodes.push(gurgle, gGain);
+        }, 500 + Math.random()*1000);
+      }
+
+      // 水面波纹白噪
+      var noise = createNoise(0.03, 400);
+      activeNodes.push(noise);
+
+      setTimeout(waterGurgle, 3000 + Math.random()*1500);
+    }
+
+    waterGurgle();
+  }
+
+  // === 踩踏声景 ===
+  function playStampede(){
+    initCtx();
+    var stepCount = 0;
+
+    function footstep(){
+      if(currentScene !== 'stampede') return;
+      stepCount++;
+
+      // 脚步声 - 短促低频脉冲
+      var buf = ctx.createBuffer(1, ctx.sampleRate*0.08, ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for(var j=0;j<data.length;j++){
+        var env = Math.exp(-j/(data.length*0.25));
+        data[j] = (Math.random()-0.5)*2*env;
+      }
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      var filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 300 + Math.random()*200;
+      var gain = ctx.createGain();
+      var vol = 0.06 + Math.random()*0.04;
+      // 人越多越密越响
+      var intensity = Math.min(stepCount/20, 1);
+      gain.gain.value = vol * (1 + intensity*0.5);
+
+      src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      src.start();
+      activeNodes.push(src, filter, gain);
+
+      // 偶尔尖叫
+      if(stepCount > 10 && Math.random() > 0.85){
+        setTimeout(function(){
+          if(currentScene !== 'stampede') return;
+          var scream = ctx.createOscillator();
+          var sGain = ctx.createGain();
+          var sFilter = ctx.createBiquadFilter();
+          scream.type = 'sawtooth';
+          scream.frequency.setValueAtTime(600+Math.random()*400, ctx.currentTime);
+          scream.frequency.linearRampToValueAtTime(900+Math.random()*300, ctx.currentTime+0.3);
+          scream.frequency.linearRampToValueAtTime(400, ctx.currentTime+0.6);
+          sFilter.type = 'bandpass';
+          sFilter.frequency.value = 1500;
+          sGain.gain.setValueAtTime(0.04, ctx.currentTime);
+          sGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.7);
+          scream.connect(sFilter); sFilter.connect(sGain); sGain.connect(ctx.destination);
+          scream.start(); scream.stop(ctx.currentTime+0.7);
+          activeNodes.push(scream, sGain, sFilter);
+        }, 100);
+      }
+
+      // 间隔越来越短
+      var interval = Math.max(120, 500 - stepCount*15);
+      setTimeout(footstep, interval + Math.random()*80);
+    }
+
+    footstep();
+  }
+
+  function createNoise(volume, cutoff){
+    var bufSize = ctx.sampleRate * 2;
+    var buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for(var i=0;i<bufSize;i++){ data[i] = Math.random()*2-1; }
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    var filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = cutoff;
+    var gain = ctx.createGain();
+    gain.gain.value = volume;
+    src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    src.start();
+    return { src:src, filter:filter, gain:gain, disconnect:function(){ try{src.stop();}catch(e){} try{src.disconnect();filter.disconnect();gain.disconnect();}catch(e){} } };
+  }
+
+  btns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var scene = btn.dataset.scene;
+      if(currentScene === scene){ stopAll(); return; }
+      stopAll();
+
+      // 清理标记
+      activeNodes._fireNoise = null;
+
+      currentScene = scene;
+      btns.forEach(function(b){ b.classList.remove('playing'); });
+      btn.classList.add('playing');
+
+      // 视觉
+      var clr = scenes[scene].color;
+      waveEl.style.display = 'block';
+      waveEl.style.color = clr;
+      waveEl.classList.add('active');
+      stillEl.classList.add('hide');
+
+      // 脉冲环
+      pulseRing.setAttribute('fill', clr);
+
+      // 旁白
+      playNarration(scenes[scene].lines);
+
+      // 粒子
+      spawnParticles(clr);
+
+      // 播放声景
+      switch(scene){
+        case 'thunder': playThunder(); break;
+        case 'fire': playFire(); break;
+        case 'water': playWater(); break;
+        case 'stampede': playStampede(); break;
+      }
+    });
+  });
+
+  stopBtn.addEventListener('click', stopAll);
+
+  // 页面离开时停止
+  window.addEventListener('beforeunload', stopAll);
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) stopAll(); });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>风险宾果 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<script src="assets/share-helper.js"></script>
+<style>
+  .bingo-stage{min-height:calc(100vh - 60px);padding:50px 28px 80px;display:flex;flex-direction:column;align-items:center}
+  .bingo-title{font-family:var(--serif);font-size:clamp(28px,5vw,42px);letter-spacing:.16em;color:var(--ink);margin-bottom:10px}
+  .bingo-sub{font-size:14px;letter-spacing:.2em;color:var(--ink-2);margin-bottom:14px;text-align:center;max-width:600px}
+  .bingo-stats{display:flex;gap:30px;margin-bottom:36px;flex-wrap:wrap;justify-content:center}
+  .stat-box{text-align:center}
+  .stat-num{font-family:var(--serif);font-size:32px;font-weight:700;color:var(--cinnabar)}
+  .stat-lbl{font-size:12px;letter-spacing:.16em;color:var(--ink-3);margin-top:2px}
+
+  .bingo-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:640px;width:100%}
+  .bingo-cell{
+    aspect-ratio:1;background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 6px;
+    cursor:pointer;transition:all .25s;text-align:center;position:relative;user-select:none;
+  }
+  .bingo-cell:hover{border-color:var(--ink-2);background:rgba(255,255,255,.85)}
+  .bingo-cell.checked{background:var(--cinnabar);border-color:var(--cinnabar);color:var(--paper)}
+  .bingo-cell.checked .bc-icon{color:var(--paper)}
+  .bingo-cell.bingo-flash{animation:bingoFlash 1s ease 2}
+  @keyframes bingoFlash{0%,100%{box-shadow:0 0 0 0 rgba(181,61,46,0)}50%{box-shadow:0 0 0 6px rgba(181,61,46,.3)}}
+  .bc-icon{font-size:20px;margin-bottom:4px;color:var(--ink-3);line-height:1}
+  .bc-text{font-size:11px;line-height:1.4;color:inherit;font-weight:500}
+  @media(max-width:520px){.bc-text{font-size:9px}}
+
+  .bingo-actions{margin-top:36px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .b-btn{font-size:14px;letter-spacing:.14em;padding:11px 28px;border-radius:30px;cursor:pointer;border:1px solid var(--line-2);background:var(--paper);color:var(--ink-2);transition:all .2s;font-family:var(--sans)}
+  .b-btn:hover{border-color:var(--ink);color:var(--ink)}
+  .b-btn.primary{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+
+  .bingo-popup{position:fixed;inset:0;z-index:100;background:rgba(43,42,38,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:28px}
+  .bingo-popup.show{display:flex;animation:fadeIn .3s}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .popup-card{width:380px;max-width:100%;background:var(--paper);border-radius:16px;padding:36px 30px;box-shadow:0 24px 80px rgba(0,0,0,.3);animation:cardIn .4s cubic-bezier(.34,1.56,.64,1);text-align:center}
+  @keyframes cardIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+  .popup-seal{width:56px;height:56px;border-radius:8px;background:var(--cinnabar);color:var(--paper);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:28px;transform:rotate(-4deg);margin:0 auto 20px}
+  .popup-title{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:.12em;color:var(--ink);margin-bottom:10px}
+  .popup-score{font-size:48px;font-weight:700;color:var(--cinnabar);margin:6px 0}
+  .popup-desc{font-size:14px;color:var(--ink-2);line-height:1.8;margin-bottom:24px}
+  .popup-desc b{color:var(--ink)}
+  .popup-list{text-align:left;margin-bottom:24px;max-height:200px;overflow-y:auto}
+  .popup-list-item{font-size:13px;color:var(--ink-2);padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .popup-list-item .lvl{font-size:11px;padding:2px 8px;border-radius:10px}
+  .popup-actions{display:flex;gap:12px;justify-content:center}
+
+  /* 分享弹窗 */
+  .share-overlay{position:fixed;inset:0;z-index:100;background:rgba(43,42,38,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:28px}
+  .share-overlay.show{display:flex;animation:fadeIn .3s}
+  .share-card{max-width:420px;width:100%;background:#f5f1e6;border-radius:16px;padding:18px;border:1px solid rgba(43,42,38,.12);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .share-card img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .share-hint{text-align:center;font-size:13px;color:var(--ink-3);margin-top:14px;letter-spacing:.08em;line-height:1.7}
+  .share-actions{display:flex;gap:12px;margin-top:18px}
+  .share-btn{flex:1;text-align:center;font-family:var(--serif);font-size:14px;letter-spacing:.12em;padding:12px 0;border-radius:30px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .25s;text-decoration:none}
+  .share-btn.primary{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html" class="active">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="bingo-stage">
+  <h1 class="bingo-title">风险宾果</h1>
+  <div class="bingo-sub">勾选你做过的风险行为 · 看看你的暴露分有多高<br>不是没出事 · 是还没轮到</div>
+
+  <div class="bingo-stats">
+    <div class="stat-box"><div class="stat-num" id="checkedCount">0</div><div class="stat-lbl">已勾选</div></div>
+    <div class="stat-box"><div class="stat-num" id="bingoCount">0</div><div class="stat-lbl">连线数</div></div>
+    <div class="stat-box"><div class="stat-num" id="exposureScore">0</div><div class="stat-lbl">暴露分</div></div>
+  </div>
+
+  <div class="bingo-grid" id="grid"></div>
+
+  <div class="bingo-actions">
+    <button class="b-btn" onclick="resetBingo()">重置</button>
+    <button class="b-btn primary" onclick="showResult()">查看结果</button>
+  </div>
+</div>
+
+<div class="bingo-popup" id="popup">
+  <div class="popup-card" id="popupCard"></div>
+</div>
+
+<!-- 分享弹窗 -->
+<div class="share-overlay" id="shareOverlay">
+  <div class="share-card">
+    <img id="shareImg" alt="分享图片">
+    <div class="share-hint">长按图片保存 · 或下载后分享到朋友圈</div>
+    <div class="share-actions">
+      <a id="downloadLink" class="share-btn" download="风险BINGO.png" style="text-decoration:none">下载图片</a>
+      <button class="share-btn primary" onclick="closeShare()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const items=[
+  {t:"野泳过",r:5},{t:"骑车没戴头盔",r:5},{t:"手机充电过夜",r:3},{t:"闯过红灯",r:4},{t:"坐后排不系安全带",r:4},
+  {t:"被狗咬没打针",r:5},{t:"雷雨天树下躲雨",r:5},{t:"酒后开过车",r:5},{t:"湿手碰开关",r:3},{t:"电动车室内充电",r:5},
+  {t:"吃过过期食物",r:2},{t:"冬天门窗紧闭取暖",r:5},{t:"走过结冰湖面",r:4},{t:"高楼阳台探身",r:5},{t:"用过破损插头",r:3},
+  {t:"爬山遇雷暴没下撤",r:5},{t:"油锅起火泼过水",r:5},{t:"楼梯不抓扶手",r:3},{t:"深夜独走僻巷",r:4},{t:"轻信过陌生来电",r:3},
+  {t:"转发过未核实信息",r:2},{t:"冬天冰面行走",r:4},{t:"热水洗澡不通风",r:4},{t:"高处作业不系安全绳",r:5},{t:"吃果冻整口吞",r:4}
+];
+let checked=new Array(25).fill(false);
+function renderGrid(){
+  const grid=document.getElementById('grid');
+  grid.innerHTML='';
+  items.forEach((item,i)=>{
+    const cell=document.createElement('div');
+    cell.className='bingo-cell'+(checked[i]?' checked':'');
+    cell.dataset.idx=i;
+    cell.innerHTML=`<div class="bc-icon">${getIcon(item.r)}</div><div class="bc-text">${item.t}</div>`;
+    cell.onclick=()=>toggleCell(i);
+    grid.appendChild(cell);
+  });
+}
+function getIcon(r){
+  if(r>=5)return '!!';
+  if(r>=4)return '!';
+  if(r>=3)return '~';
+  return '.';
+}
+function toggleCell(i){
+  checked[i]=!checked[i];
+  renderGrid();
+  updateStats();
+  checkBingo();
+}
+function updateStats(){
+  const cnt=checked.filter(v=>v).length;
+  document.getElementById('checkedCount').textContent=cnt;
+  const score=checked.reduce((s,v,i)=>s+(v?items[i].r:0),0);
+  document.getElementById('exposureScore').textContent=score;
+  try{localStorage.setItem('rm_bingo_score',score);localStorage.setItem('rm_bingo_count',cnt)}catch(e){}
+}
+function getLines(){
+  const lines=[];
+  for(let r=0;r<5;r++){const l=[];for(let c=0;c<5;c++)l.push(r*5+c);lines.push(l)}
+  for(let c=0;c<5;c++){const l=[];for(let r=0;r<5;r++)l.push(r*5+c);lines.push(l)}
+  lines.push([0,6,12,18,24]);lines.push([4,8,12,16,20]);
+  return lines;
+}
+let lastBingos=[];
+function checkBingo(){
+  const lines=getLines();
+  const bingos=lines.filter(l=>l.every(i=>checked[i]));
+  document.getElementById('bingoCount').textContent=bingos.length;
+  const newBingos=bingos.filter(l=>!lastBingos.some(l2=>l2.join()===l.join()));
+  if(newBingos.length>0){
+    newBingos.forEach(l=>l.forEach(i=>{document.querySelector(`[data-idx="${i}"]`)?.classList.add('bingo-flash')}));
+    setTimeout(()=>document.querySelectorAll('.bingo-flash').forEach(el=>el.classList.remove('bingo-flash')),2200);
+  }
+  lastBingos=bingos;
+}
+function resetBingo(){
+  checked.fill(false);lastBingos=[];renderGrid();updateStats();
+}
+function showResult(){
+  const cnt=checked.filter(v=>v).length;
+  const score=checked.reduce((s,v,i)=>s+(v?items[i].r:0),0);
+  const checkedItems=items.filter((_,i)=>checked[i]);
+  let level,verdict,color;
+  if(score===0){level="安全典范";verdict="你大概是全站最谨慎的人——或者还没来得及勾。";color="var(--teal)"}
+  else if(score<=10){level="岁月静好";verdict="你大多数时候做了对的选择，继续保持。";color="var(--teal)"}
+  else if(score<=25){level="侥幸过关";verdict="你做过不少 risky 的事，但运气还在。别赌——运气不是策略。";color="var(--amber)"}
+  else if(score<=45){level:"高危玩家";verdict="你的暴露分超过大多数人。不是没出事，是<b>还没轮到</b>。";color="var(--cinnabar)"}
+  else{level="命悬一线";verdict="你的风险行为清单长得吓人。建议现在就去<b>风险应对</b>页看看该补什么。";color="var(--cinnabar)"}
+  const listHtml=checkedItems.map(it=>`<div class="popup-list-item"><span>${it.t}</span><span class="lvl" style="background:${it.r>=5?'rgba(181,61,46,.15)':it.r>=4?'rgba(187,138,31,.15)':'rgba(47,107,90,.15)'};color:${it.r>=5?'var(--cinnabar)':it.r>=4?'var(--amber)':'var(--teal)'}">${it.r>=5?'高危':it.r>=4?'中高':'中'}</span></div>`).join('');
+  document.getElementById('popupCard').innerHTML=`
+    <div class="popup-seal" style="background:${color}">果</div>
+    <div class="popup-title">${level}</div>
+    <div class="popup-score">${score}</div>
+    <div class="stat-lbl">暴露分 / 满分125</div>
+    <div class="popup-desc" style="margin-top:16px">${verdict}</div>
+    ${checkedItems.length>0?`<div class="popup-list">${listHtml}</div>`:''}
+    <div class="popup-actions">
+      <button class="b-btn" onclick="closePopup()">关闭</button>
+      <button class="b-btn" onclick="shareBingo('${level}',${score},${cnt})">分享暴露分</button>
+      <a href="yingdui.html"><button class="b-btn primary">去风险应对</button></a>
+    </div>
+  `;
+  document.getElementById('popup').classList.add('show');
+}
+function shareBingo(level,score,cnt){
+  var canvas=document.createElement('canvas');
+  canvas.width=600;canvas.height=880;
+  var ctx=canvas.getContext('2d');
+
+  ctx.fillStyle='#f5f1e6';ctx.fillRect(0,0,600,880);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,600,8);
+  ctx.fillStyle='rgba(43,42,38,.07)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,100);
+  ctx.quadraticCurveTo(80,50,160,80);ctx.quadraticCurveTo(240,110,320,70);
+  ctx.quadraticCurveTo(400,40,480,75);ctx.quadraticCurveTo(540,90,600,65);
+  ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(43,42,38,.11)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,125);
+  ctx.quadraticCurveTo(120,95,240,115);ctx.quadraticCurveTo(360,130,480,105);
+  ctx.quadraticCurveTo(540,95,600,110);ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+
+  ctx.save();ctx.translate(530,25);ctx.rotate(-0.06);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,40,40);
+  ctx.fillStyle='#f5f1e6';ctx.font='700 22px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('安',20,22);
+  ctx.restore();
+
+  ctx.fillStyle='#2b2a26';ctx.font='700 26px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.fillText('风险宾果',300,225);
+  ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('RISK BINGO · 风险地图',300,248);
+
+  ctx.strokeStyle='rgba(43,42,38,.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(120,270);ctx.lineTo(480,270);ctx.stroke();
+
+  ctx.fillStyle='#b53d2e';ctx.font='700 48px "Noto Serif SC",serif';
+  ctx.fillText(score,300,335);
+  ctx.font='400 14px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('暴露分 / 满分125',300,370);
+  ctx.fillStyle='#2b2a26';ctx.font='700 22px "Noto Serif SC",serif';
+  ctx.fillText(level,300,410);
+  ctx.font='400 14px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  shareHelper.wrapText(ctx,'勾选了'+cnt+'项风险行为 · 不是没出事，是还没轮到——运气不是策略。',300,450,460,22);
+
+  ctx.strokeStyle='rgba(43,42,38,.1)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(80,580);ctx.lineTo(520,580);ctx.stroke();
+
+  shareHelper.drawWebQRPlaceholder(ctx,95,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码访问\n风险地图网站',155,745,120,16);
+  shareHelper.drawGZHQR(ctx,385,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码关注\n西红精算公众号',445,745,120,16);
+
+  shareHelper.drawFooter(ctx,600,820,'风险地图');
+
+  var dataUrl=canvas.toDataURL('image/png');
+  document.getElementById('shareImg').src=dataUrl;
+  document.getElementById('downloadLink').href=dataUrl;
+  document.getElementById('shareOverlay').classList.add('show');
+}
+function closeShare(){document.getElementById('shareOverlay').classList.remove('show')}
+document.getElementById('shareOverlay').addEventListener('click',function(e){if(e.target===this)closeShare()});
+function closePopup(){document.getElementById('popup').classList.remove('show')}
+document.getElementById('popup').addEventListener('click',function(e){if(e.target===this)closePopup()});
+renderGrid();updateStats();
+</script>
+</body>
+</html>

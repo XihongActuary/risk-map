@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>风险地图 · 风险地图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .sub-hero{position:relative;padding:120px 0 50px;text-align:center;overflow:hidden}
+  .sub-hero .sk{position:absolute;left:0;right:0;bottom:0;height:90px;opacity:.45;z-index:0}
+  .sub-hero .inner{position:relative;z-index:2}
+  .breadcrumb{font-size:12px;letter-spacing:.16em;color:var(--ink-3);margin-bottom:18px}
+  .breadcrumb a:hover{color:var(--cinnabar)}
+
+  /* 地图容器 */
+  .map-board{
+    position:relative;
+    background:linear-gradient(160deg,rgba(237,231,214,.6),rgba(245,241,230,.3));
+    border:1px solid var(--line);border-radius:18px;
+    padding:24px;overflow:hidden;
+  }
+  .map-stage{
+    position:relative;width:100%;aspect-ratio:9/7;
+    background:radial-gradient(900px 600px at 60% 40%,rgba(255,255,255,.5),transparent 70%);
+    border-radius:12px;overflow:hidden;
+  }
+  .map-stage svg{position:absolute;inset:0;width:100%;height:100%}
+
+  /* 热力点 */
+  .hot{cursor:pointer;transition:transform .3s}
+  .hot .ring{transform-origin:center;transform-box:fill-box;animation:hotpulse 2.6s ease-out infinite}
+  .hot .ring.r2{animation-delay:1.3s}
+  @keyframes hotpulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(5.5);opacity:0}}
+  .hot .dot{transition:r .25s,fill .25s}
+  .hot:hover .dot{r:8}
+  .hot.dim{opacity:.16}
+  .hot.dim .ring{animation:none}
+
+  /* 图层切换 */
+  .layers{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+  .layer-btn{
+    display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.1em;color:var(--ink-2);
+    padding:9px 16px;border:1px solid var(--line-2);border-radius:40px;background:rgba(255,255,255,.5);cursor:pointer;transition:all .25s;
+  }
+  .layer-btn .swatch{width:10px;height:10px;border-radius:50%}
+  .layer-btn:hover{border-color:var(--ink-2)}
+  .layer-btn.on{color:var(--paper);border-color:transparent}
+  .layer-btn.on .swatch{background:var(--paper)!important}
+  .layer-btn[data-l="drown"] .swatch{background:#3b7dd8}
+  .layer-btn[data-l="traffic"] .swatch{background:#b53d2e}
+  .layer-btn[data-l="fire"] .swatch{background:#e8893a}
+  .layer-btn[data-l="lightning"] .swatch{background:#bb8a1f}
+  .layer-btn[data-l="quake"] .swatch{background:#8a7d6e}
+  .layer-btn[data-l="drown"].on{background:#3b7dd8}
+  .layer-btn[data-l="traffic"].on{background:#b53d2e}
+  .layer-btn[data-l="fire"].on{background:#e8893a}
+  .layer-btn[data-l="lightning"].on{background:#bb8a1f}
+  .layer-btn[data-l="quake"].on{background:#8a7d6e}
+
+  /* 季节时间轴 */
+  .timeline{margin-top:24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .tl-label{font-size:12px;letter-spacing:.2em;color:var(--ink-3);white-space:nowrap}
+  .seasons{display:flex;gap:6px;flex:1;min-width:260px}
+  .season-btn{
+    flex:1;font-family:var(--serif);font-size:15px;letter-spacing:.1em;color:var(--ink-2);
+    padding:10px 0;text-align:center;border:1px solid var(--line-2);border-radius:10px;background:rgba(255,255,255,.4);cursor:pointer;transition:all .25s;
+  }
+  .season-btn:hover{border-color:var(--ink-2)}
+  .season-btn.on{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+  .season-note{font-size:13px;color:var(--ink-2);line-height:1.7;max-width:300px}
+  .season-note b{color:var(--cinnabar)}
+
+  /* 图例 */
+  .legend{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+  .leg-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2)}
+  .leg-bar{width:80px;height:10px;border-radius:6px;background:linear-gradient(90deg,rgba(43,42,38,.12),var(--cinnabar))}
+
+  /* 信息面板 */
+  .info-panel{
+    margin-top:20px;background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:14px;
+    padding:24px 26px;min-height:120px;
+  }
+  .info-empty{text-align:center;color:var(--ink-3);font-size:14px;letter-spacing:.1em;padding:20px 0}
+  .info-card{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start}
+  @media(max-width:600px){.info-card{grid-template-columns:1fr}}
+  .info-seal{width:56px;height:56px;border-radius:8px;display:grid;place-items:center;font-family:var(--serif);font-size:24px;color:var(--paper);transform:rotate(-3deg)}
+  .info-body h4{font-family:var(--serif);font-weight:700;font-size:19px;letter-spacing:.06em;margin-bottom:6px}
+  .info-body .meta{font-size:12px;color:var(--ink-3);letter-spacing:.1em;margin-bottom:12px}
+  .info-body p{font-size:14px;color:var(--ink-2);line-height:1.8}
+  .info-body p b{color:var(--ink)}
+
+  /* 标签 */
+  .map-tag{position:absolute;font-family:var(--serif);font-size:11px;letter-spacing:.15em;color:var(--ink-3);pointer-events:none;writing-mode:vertical-rl}
+
+  /* 热力密度区域 */
+  .heat-zone{pointer-events:none;transition:opacity .6s}
+
+  /* hover tooltip */
+  .hot-tooltip{position:absolute;background:rgba(43,42,38,.92);color:var(--paper);padding:8px 14px;border-radius:8px;font-size:12px;letter-spacing:.06em;line-height:1.6;pointer-events:none;z-index:10;opacity:0;transition:opacity .2s;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+  .hot-tooltip.show{opacity:1}
+  .hot-tooltip b{color:#f0c08a}
+
+  /* 播放按钮 */
+  .play-btn{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.1em;color:var(--paper);background:var(--cinnabar);border:none;padding:9px 18px;border-radius:40px;cursor:pointer;transition:all .25s;font-family:var(--serif)}
+  .play-btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(181,61,46,.3)}
+  .play-btn .ico{font-size:14px}
+
+  /* 统计看板 */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+  @media(max-width:700px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+  .stat-card{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:12px;padding:18px 16px;text-align:center}
+  .stat-card .num{font-family:var(--serif);font-size:32px;font-weight:700;color:var(--ink);letter-spacing:.02em}
+  .stat-card .num.drown{color:#3b7dd8}
+  .stat-card .num.traffic{color:#b53d2e}
+  .stat-card .num.fire{color:#e8893a}
+  .stat-card .num.lightning{color:#bb8a1f}
+  .stat-card .lbl{font-size:12px;letter-spacing:.12em;color:var(--ink-3);margin-top:6px}
+  .stat-card .sub{font-size:11px;color:var(--ink-3);margin-top:4px}
+
+  /* 区域排行 */
+  .region-list{margin-top:20px}
+  .region-list h4{font-family:var(--serif);font-size:15px;letter-spacing:.1em;color:var(--ink);margin-bottom:14px}
+  .region-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .region-row:last-child{border-bottom:none}
+  .region-rank{font-family:var(--serif);font-size:14px;color:var(--cinnabar);font-weight:700;width:24px;flex-shrink:0}
+  .region-name{font-size:13px;color:var(--ink);width:100px;flex-shrink:0}
+  .region-bar-wrap{flex:1;height:8px;background:var(--paper-2);border-radius:6px;overflow:hidden}
+  .region-bar{height:100%;border-radius:6px;transition:width .6s ease}
+  .region-val{font-size:12px;color:var(--ink-3);width:60px;text-align:right;flex-shrink:0}
+
+  /* 类型分布条 */
+  .type-dist{display:flex;gap:4px;margin-top:8px;height:24px;border-radius:6px;overflow:hidden}
+  .type-dist .seg{transition:flex .6s ease;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--paper);white-space:nowrap}
+
+  /* === 深化模块通用 === */
+  .deep-section{padding:64px 0;border-top:1px solid var(--line)}
+  .deep-section.alt{background:rgba(237,231,214,.35)}
+  .deep-head{text-align:center;margin-bottom:36px}
+  .deep-head .sec-kicker{margin-bottom:8px}
+  .deep-head h3{font-family:var(--serif);font-size:clamp(22px,3.5vw,30px);letter-spacing:.08em;color:var(--ink)}
+  .deep-head p{font-size:14px;color:var(--ink-2);line-height:1.8;max-width:620px;margin:12px auto 0}
+  .deep-head p b{color:var(--cinnabar)}
+
+  /* === 世界风险地图导引 === */
+  .world-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:768px){.world-grid{grid-template-columns:1fr}}
+  .world-card{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:14px;padding:28px 24px;transition:all .3s;display:flex;flex-direction:column}
+  .world-card:hover{border-color:var(--cinnabar);box-shadow:0 10px 36px rgba(181,61,46,.08);transform:translateY(-3px)}
+  .world-card .wc-icon{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-family:var(--serif);font-size:22px;color:var(--paper);margin-bottom:16px}
+  .world-card .wc-name{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.06em;color:var(--ink);margin-bottom:6px}
+  .world-card .wc-org{font-size:12px;color:var(--ink-3);letter-spacing:.08em;margin-bottom:12px}
+  .world-card .wc-desc{font-size:13px;color:var(--ink-2);line-height:1.7;margin-bottom:14px;flex:1}
+  .world-card .wc-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .world-card .wc-tag{font-size:11px;padding:3px 10px;border-radius:20px;background:var(--paper-2);color:var(--ink-2);letter-spacing:.06em}
+  .world-card .wc-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;letter-spacing:.08em;color:var(--cinnabar);text-decoration:none;font-family:var(--serif);transition:gap .2s}
+  .world-card .wc-link:hover{gap:10px}
+  .world-note{margin-top:28px;padding:20px 24px;background:rgba(47,107,90,.06);border:1px solid rgba(47,107,90,.18);border-radius:12px;font-size:13px;color:var(--ink-2);line-height:1.8;text-align:center}
+  .world-note b{color:var(--teal)}
+
+  /* 深入洞察引导卡片 */
+  .insight-guide{margin-top:0;padding:40px 32px;background:linear-gradient(135deg,rgba(181,61,46,.06),rgba(47,107,90,.06));border:1px solid var(--line);border-radius:16px;text-align:center;transition:all .3s}
+  .insight-guide:hover{border-color:var(--cinnabar);box-shadow:0 10px 36px rgba(0,0,0,.05)}
+  .insight-guide .ig-title{font-family:var(--serif);font-size:20px;letter-spacing:.08em;color:var(--ink);margin-bottom:10px}
+  .insight-guide .ig-desc{font-size:14px;color:var(--ink-2);line-height:1.8;max-width:560px;margin:0 auto 20px}
+  .insight-guide .ig-desc b{color:var(--cinnabar)}
+  .insight-guide .ig-tags{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+  .insight-guide .ig-tag{font-size:12px;padding:5px 14px;border-radius:20px;background:rgba(255,255,255,.6);color:var(--ink-2);letter-spacing:.06em}
+  .insight-guide .ig-link{display:inline-flex;align-items:center;gap:8px;font-family:var(--serif);font-size:15px;letter-spacing:.1em;color:var(--paper);background:var(--ink);padding:12px 32px;border-radius:40px;text-decoration:none;transition:all .25s}
+  .insight-guide .ig-link:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.15);background:var(--cinnabar)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html" class="active">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<header class="sub-hero">
+  <svg class="sk" viewBox="0 0 1440 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0,90 L0,60 L220,30 L460,55 L700,25 L940,50 L1180,30 L1440,55 L1440,90 Z" fill="rgba(43,42,38,.08)"/>
+    <path d="M0,90 L0,75 L300,55 L620,70 L980,55 L1280,72 L1440,60 L1440,90 Z" fill="rgba(43,42,38,.12)"/>
+  </svg>
+  <div class="wrap inner">
+    <div class="breadcrumb"><a href="index.html">首页</a> &nbsp;/&nbsp; 风险地图</div>
+    <div class="sec-kicker">RISK HEATMAP</div>
+    <h2 class="sec-title">风险地图 · 无处不在</h2>
+    <p class="sec-desc" style="max-width:680px;margin:14px auto 0">点亮地图上的每一处热点，看风险如何随季节流动、随地理聚集。<b style="color:var(--cinnabar)">自动播放</b>四季更替、<b style="color:var(--cinnabar)">悬停</b>快速预览、点击查看详情。向下延伸至<b style="color:var(--cinnabar)">世界风险地图</b>——从身边到远方。更深入的风险矩阵、传导链、认知偏差与趋势，请移步<a href="dongcha.html" style="color:var(--cinnabar);font-weight:700;text-decoration:underline">风险洞察</a>。</p>
+  </div>
+</header>
+
+<section style="padding:30px 0 96px">
+  <div class="wrap">
+
+    <!-- 图层切换 -->
+    <div class="layers" id="layers">
+      <span class="layer-btn on" data-l="drown"><span class="swatch"></span>水域溺水</span>
+      <span class="layer-btn on" data-l="traffic"><span class="swatch"></span>交通出行</span>
+      <span class="layer-btn on" data-l="fire"><span class="swatch"></span>火灾</span>
+      <span class="layer-btn on" data-l="lightning"><span class="swatch"></span>雷击</span>
+      <span class="layer-btn on" data-l="quake"><span class="swatch"></span>地震</span>
+    </div>
+
+    <!-- 地图主舞台 -->
+    <div class="map-board">
+      <div class="map-stage" id="stage">
+        <svg viewBox="0 0 900 700" preserveAspectRatio="xMidYMid meet" aria-label="中国风险热力地图">
+          <defs>
+            <radialGradient id="landGrad" cx="50%" cy="45%" r="65%">
+              <stop offset="0%" stop-color="rgba(230,222,201,.55)"/>
+              <stop offset="100%" stop-color="rgba(237,231,214,.15)"/>
+            </radialGradient>
+            <filter id="inkBlur"><feGaussianBlur stdDeviation="1.2"/></filter>
+          </defs>
+
+          <!-- 中国大陆轮廓（水墨写意·公鸡形） -->
+          <path d="M730,108 C758,115 762,148 748,178 C735,200 712,212 692,228 C672,238 648,240 630,246 C622,258 635,272 655,282 C678,292 698,302 708,320 C703,340 682,350 670,366 C682,382 706,390 720,402 C727,420 724,438 714,452 C700,472 680,488 658,500 C628,512 592,520 558,524 C518,528 478,526 442,521 C412,516 386,509 362,499 C336,489 310,476 286,463 C256,449 226,431 196,409 C166,386 141,356 126,321 C116,286 116,251 131,221 C151,196 181,181 216,173 C256,166 301,163 346,161 C396,159 446,156 496,151 C546,146 596,141 641,131 C671,123 701,116 730,108 Z"
+                fill="url(#landGrad)" stroke="rgba(43,42,38,.2)" stroke-width="1.5" stroke-linejoin="round" filter="url(#inkBlur)"/>
+
+          <!-- 海南岛 -->
+          <ellipse cx="495" cy="568" rx="20" ry="13" fill="url(#landGrad)" stroke="rgba(43,42,38,.16)" stroke-width="1.2" filter="url(#inkBlur)"/>
+          <text x="495" y="572" text-anchor="middle" font-family="serif" font-size="9" fill="rgba(43,42,38,.28)" letter-spacing="1">海南</text>
+
+          <!-- 台湾岛 -->
+          <ellipse cx="758" cy="458" rx="9" ry="22" fill="url(#landGrad)" stroke="rgba(43,42,38,.16)" stroke-width="1.2" filter="url(#inkBlur)" transform="rotate(-8 758 458)"/>
+          <text x="778" y="461" text-anchor="middle" font-family="serif" font-size="9" fill="rgba(43,42,38,.28)" letter-spacing="1">台湾</text>
+
+          <!-- 长江（写意·自西向东） -->
+          <path d="M140,385 C190,395 240,388 290,392 C340,396 390,385 440,390 C490,395 540,388 590,383 C640,378 690,385 720,392"
+                fill="none" stroke="rgba(59,125,216,.16)" stroke-width="3.5" stroke-linecap="round"/>
+
+          <!-- 黄河（写意·几字形弯） -->
+          <path d="M155,330 C190,318 240,300 285,280 C300,272 310,262 305,252 C295,242 315,228 355,224 C395,222 435,240 475,255 C515,268 555,264 595,257 C615,254 630,247 625,237"
+                fill="none" stroke="rgba(59,125,216,.12)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 6"/>
+
+          <!-- 区域标注 -->
+          <text x="555" y="205" text-anchor="middle" font-family="serif" font-size="13" fill="rgba(43,42,38,.3)" letter-spacing="2">华 北</text>
+          <text x="670" y="380" text-anchor="middle" font-family="serif" font-size="13" fill="rgba(43,42,38,.3)" letter-spacing="2">华 东</text>
+          <text x="310" y="440" text-anchor="middle" font-family="serif" font-size="13" fill="rgba(43,42,38,.3)" letter-spacing="2">西 南</text>
+          <text x="530" y="498" text-anchor="middle" font-family="serif" font-size="13" fill="rgba(43,42,38,.3)" letter-spacing="2">华 南</text>
+          <text x="225" y="265" text-anchor="middle" font-family="serif" font-size="13" fill="rgba(43,42,38,.3)" letter-spacing="2">西 北</text>
+          <text x="680" y="160" text-anchor="middle" font-family="serif" font-size="13" fill="rgba(43,42,38,.3)" letter-spacing="2">东 北</text>
+
+          <!-- 热力点容器 -->
+          <g id="hots"></g>
+        </svg>
+        <div class="hot-tooltip" id="tooltip"></div>
+      </div>
+
+      <!-- 季节时间轴 -->
+      <div class="timeline">
+        <span class="tl-label">季节切换 →</span>
+        <div class="seasons" id="seasons">
+          <span class="season-btn" data-s="spring">春</span>
+          <span class="season-btn on" data-s="summer">夏</span>
+          <span class="season-btn" data-s="autumn">秋</span>
+          <span class="season-btn" data-s="winter">冬</span>
+        </div>
+        <button class="play-btn" id="playBtn" onclick="togglePlay()"><span class="ico">▶</span> 自动播放</button>
+        <div class="season-note" id="seasonNote"></div>
+      </div>
+
+      <!-- 图例 -->
+      <div class="legend">
+        <div class="leg-item"><span style="color:var(--ink-3)">低</span><div class="leg-bar"></div><span style="color:var(--cinnabar)">高</span> 风险密度</div>
+        <div class="leg-item"><span style="width:12px;height:12px;border-radius:50%;background:#3b7dd8;display:inline-block"></span> 溺水</div>
+        <div class="leg-item"><span style="width:12px;height:12px;border-radius:50%;background:#b53d2e;display:inline-block"></span> 交通</div>
+        <div class="leg-item"><span style="width:12px;height:12px;border-radius:50%;background:#e8893a;display:inline-block"></span> 火灾</div>
+        <div class="leg-item"><span style="width:12px;height:12px;border-radius:50%;background:#bb8a1f;display:inline-block"></span> 雷击</div>
+        <div class="leg-item"><span style="width:12px;height:12px;border-radius:50%;background:#8a7d6e;display:inline-block"></span> 地震</div>
+      </div>
+    </div>
+
+    <!-- 信息面板 -->
+    <div class="info-panel" id="infoPanel">
+      <div class="info-empty">点击地图上的热点 · 查看风险详情　|　悬停热点快速预览</div>
+    </div>
+
+    <!-- 统计看板 -->
+    <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <!-- 四类风险统计 -->
+      <div style="background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:14px;padding:24px">
+        <div style="font-family:var(--serif);font-size:15px;letter-spacing:.1em;color:var(--ink);margin-bottom:14px">当前季节 · 风险分布</div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="type-dist" id="typeDist"></div>
+      </div>
+      <!-- 区域排行 -->
+      <div style="background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:14px;padding:24px">
+        <div class="region-list">
+          <h4>风险热度 · 区域排行 Top 5</h4>
+          <div id="regionRank"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:60px;padding:24px 26px;background:rgba(47,107,90,.06);border:1px solid rgba(47,107,90,.2);border-radius:14px">
+      <div style="font-family:var(--serif);font-size:15px;color:var(--ink);letter-spacing:.06em;margin-bottom:10px">关于地图数据</div>
+      <p style="font-size:13px;color:var(--ink-2);line-height:1.9">本地图为原型展示，热力点位置与密度基于权威机构公开数据的<b>趋势性还原</b>，非实时精确点位。风险分布应理解为"量级与聚集"，而非"某地今日概率"。涵盖水域溺水、交通出行、火灾、雷击、地震五大风险类型，数据源包括应急管理部、公安部交管局、国家卫健委、气象局、地震局等。完整数据源见风险图鉴页的概率锚定模块。点击「自动播放」可观看风险随四季更替的流动图景。</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- 深入洞察引导 -->
+<section class="deep-section alt">
+  <div class="wrap">
+    <div class="insight-guide">
+      <div class="ig-title">地图之外 · 更深一层</div>
+      <div class="ig-desc">地图告诉你<b>哪里有风险</b>。但风险有多可怕？如何传导？你的认知偏差在哪？未来趋势如何？——四个维度，层层深入，看见地图之外的风险真相。</div>
+      <div class="ig-tags">
+        <span class="ig-tag">风险矩阵 · 概率×严重度</span>
+        <span class="ig-tag">传导链 · 蝴蝶效应</span>
+        <span class="ig-tag">认知偏差 · 你以为vs实际</span>
+        <span class="ig-tag">趋势时间线 · 数据说话</span>
+      </div>
+      <a class="ig-link" href="dongcha.html">前往风险洞察 →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 世界风险地图导引 ===== -->
+<section class="deep-section">
+  <div class="wrap">
+    <div class="deep-head">
+      <div class="sec-kicker">WORLD RISK MAP</div>
+      <h3>世界风险地图 · 从身边到远方</h3>
+      <p>本站地图聚焦<b>日常生活中的风险</b>——溺水、火灾、交通、雷击、地震。当你把目光投向更广阔的世界，以下权威地图可以从<b>地缘政治、海外安全、全球健康</b>等维度补充你的风险视野。</p>
+    </div>
+    <div class="world-grid">
+      <div class="world-card">
+        <div class="wc-icon" style="background:var(--cinnabar)">险</div>
+        <div class="wc-name">RiskMap 2026</div>
+        <div class="wc-org">化险集团 Control Risks</div>
+        <div class="wc-desc">全球政治与安全风险评级旗舰产品，覆盖各国地缘政治、社会动荡、有组织犯罪、技术竞争四大维度。年度更新，含"认知陷阱"分析——提醒企业警惕对高风险环境的错误适应。</div>
+        <div class="wc-tags">
+          <span class="wc-tag">地缘政治</span>
+          <span class="wc-tag">安全评级</span>
+          <span class="wc-tag">年度报告</span>
+        </div>
+        <a class="wc-link" href="https://www.controlrisks.com/zh/riskmap/top-risks" target="_blank" rel="noopener">访问地图 →</a>
+      </div>
+      <div class="world-card">
+        <div class="wc-icon" style="background:var(--teal)">环</div>
+        <div class="wc-name">全球安全风险交互地图</div>
+        <div class="wc-org">ICC-ICover 国际危机与覆盖</div>
+        <div class="wc-desc">可交互的全球安全风险地图，按国家/地区展示政治稳定性、恐怖主义威胁、社会治安、卫生健康等多维度风险等级。适合出海企业、差旅人员快速评估目的地安全状况。</div>
+        <div class="wc-tags">
+          <span class="wc-tag">交互地图</span>
+          <span class="wc-tag">差旅安全</span>
+          <span class="wc-tag">国别评级</span>
+        </div>
+        <a class="wc-link" href="http://map.icc-icover.com/risk/map" target="_blank" rel="noopener">访问地图 →</a>
+      </div>
+      <div class="world-card">
+        <div class="wc-icon" style="background:var(--amber)">海</div>
+        <div class="wc-name">中国海外安全风险地图</div>
+        <div class="wc-org">中海安 COSRI</div>
+        <div class="wc-desc">以"中国海外利益"为核心视角的安全风险评估体系，年度连续发布。配套蓝皮书、实时预警信息，覆盖海外投资、工程项目建设、人员安全等场景，为"走出去"提供本土化参考。</div>
+        <div class="wc-tags">
+          <span class="wc-tag">中国视角</span>
+          <span class="wc-tag">海外利益</span>
+          <span class="wc-tag">实时预警</span>
+        </div>
+        <a class="wc-link" href="https://www.cosrigroup.com/viewpointdetail/149.html" target="_blank" rel="noopener">访问地图 →</a>
+      </div>
+    </div>
+    <div class="world-note">
+      <b>互补关系：</b>本站关注"日常微观风险"（溺水/火灾/交通/雷击/地震），以上地图关注"全球宏观风险"（地缘政治/社会安全/海外利益）。<br>从家门口到世界尽头，风险无处不在——<b>微观不可轻忽，宏观不可无知</b>。
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <svg class="foot-mountains" viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0,160 L0,110 L200,70 L420,100 L660,60 L880,95 L1120,55 L1340,100 L1440,75 L1440,160 Z" fill="rgba(43,42,38,.07)"/>
+    <path d="M0,160 L0,135 L260,110 L560,128 L880,108 L1180,130 L1440,115 L1440,160 Z" fill="rgba(43,42,38,.11)"/>
+  </svg>
+  <div class="wrap foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处，坐看云起时</div>
+    <div class="foot-meta">风险地图 · 岁月静好 · 原型预览</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // 热力点数据：x,y(地图坐标) / type / season权重 / 区域 / 描述 / 区域归属rg
+  var hots=[
+    // 溺水（蓝）
+    {x:570,y:400,t:'drown',s:{spring:.5,summer:1,autumn:.6,winter:.2},r:'长江中下游',rg:'华东',d:'溺水高发水域：鄱阳湖、洞庭湖流域及长江沿岸，夏季6-8月达全年60%+。1-14岁儿童伤害致死首位原因。'},
+    {x:530,y:510,t:'drown',s:{spring:.4,summer:1,autumn:.5,winter:.15},r:'珠江流域',rg:'华南',d:'南方水域密集区，夏季野泳溺水高发，天然水域溺亡占80%以上。'},
+    {x:480,y:415,t:'drown',s:{spring:.4,summer:.9,autumn:.5,winter:.2},r:'湖南水库群',rg:'华南',d:'水库、山塘是农村溺亡主要场所，多发生在午后至傍晚。'},
+    {x:670,y:465,t:'drown',s:{spring:.5,summer:1,autumn:.6,winter:.3},r:'东南沿海',rg:'华东',d:'海域溺亡高发区，潮汐暗流是隐形杀手，赶海、野泳是主要场景。'},
+    {x:310,y:260,t:'drown',s:{spring:.3,summer:.7,autumn:.4,winter:.5},r:'黄河流域',rg:'华北',d:'冬季冰面落水、春季融冰期风险高；黄河滩地野泳溺水时有发生。'},
+    {x:180,y:300,t:'drown',s:{spring:.3,summer:.6,autumn:.4,winter:.15},r:'西北内陆河',rg:'西北',d:'内陆河流水文复杂，夏季融雪性洪水叠加野泳，溺水风险集中在6-8月。'},
+    {x:330,y:460,t:'drown',s:{spring:.4,summer:.8,autumn:.5,winter:.2},r:'云贵山区水系',rg:'西南',d:'山涧溪流、水库密布，雨季水位骤涨，暗流旋涡多，溺水事故多发。'},
+    // 交通（朱砂）
+    {x:555,y:230,t:'traffic',s:{spring:.7,summer:.8,autumn:.85,winter:.9},r:'华北高速网',rg:'华北',d:'春运、节假日出行高峰，夜间19-21时事故占14.1%。系安全带可降死亡45-50%。'},
+    {x:680,y:390,t:'traffic',s:{spring:.7,summer:.8,autumn:.8,winter:.85},r:'长三角环线',rg:'华东',d:'城市环线与高速接驳处事故黑点，电动车死亡年均上升，头盔可降脑损伤74%。'},
+    {x:440,y:390,t:'traffic',s:{spring:.6,summer:.7,autumn:.8,winter:.7},r:'中部山区公路',rg:'华南',d:'弯多坡陡、夜间无照明、货车混行，是重大事故高发路段。'},
+    {x:220,y:275,t:'traffic',s:{spring:.5,summer:.6,autumn:.7,winter:.6},r:'西北戈壁公路',rg:'西北',d:'长直路易疲劳驾驶，冬季冰雪路面制动距离倍增。'},
+    {x:665,y:165,t:'traffic',s:{spring:.6,summer:.7,autumn:.75,winter:.8},r:'东北公路网',rg:'东北',d:'冬季冰雪路面、团雾多发段，10-12月事故率显著高于其他季节。'},
+    {x:390,y:410,t:'traffic',s:{spring:.6,summer:.7,autumn:.8,winter:.65},r:'西南山区高速',rg:'西南',d:'桥隧比高、长大下坡多，雨季滑坡落石、冬季暗冰，是重载货车事故高发段。'},
+    // 火灾（橙）
+    {x:535,y:215,t:'fire',s:{spring:.5,summer:.4,autumn:.7,winter:1},r:'北方老旧城区',rg:'华北',d:'冬季居民住宅火灾高发，老化线路、卧床吸烟、楼道堆物是主因。烟气中毒为亡人主因。'},
+    {x:575,y:255,t:'fire',s:{spring:.4,summer:.4,autumn:.6,winter:.95},r:'华北住宅区',rg:'华北',d:'电动自行车入户充电、冬季用电高峰是火灾主要诱因，烟感报警器可多争取2-3分钟。'},
+    {x:545,y:505,t:'fire',s:{spring:.5,summer:.7,autumn:.6,winter:.8},r:'南方城中村',rg:'华南',d:'握手楼密集、消防通道狭窄、电线私拉乱接，一旦起火蔓延极快。'},
+    {x:310,y:440,t:'fire',s:{spring:.5,summer:.5,autumn:.65,winter:.9},r:'西南林区社区',rg:'西南',d:'春季干旱期森林火灾与社区火灾叠加，干燥多风加速蔓延。'},
+    {x:520,y:365,t:'fire',s:{spring:.4,summer:.5,autumn:.6,winter:.85},r:'华中老旧小区',rg:'华东',d:'高层住宅消防通道堵塞、电动车上楼充电是突出隐患，冬季用电高峰火灾频发。'},
+    // 雷击（琥珀）
+    {x:520,y:490,t:'lightning',s:{spring:.6,summer:1,autumn:.5,winter:.1},r:'华南雷电带',rg:'华南',d:'广东、广西、海南是全国雷电密度最高区域，夏季午后雷暴频繁，年均约460人雷击死亡。'},
+    {x:305,y:450,t:'lightning',s:{spring:.5,summer:.9,autumn:.4,winter:.1},r:'云贵高原',rg:'西南',d:'山区雷暴多发，户外作业、登山遇雷击风险高。'},
+    {x:475,y:340,t:'lightning',s:{spring:.4,summer:.8,autumn:.4,winter:.05},r:'华中丘陵',rg:'华东',d:'开阔地带孤树、水边是雷击高危点，"30秒法则"判断危险距离。'},
+    {x:215,y:285,t:'lightning',s:{spring:.3,summer:.6,autumn:.3,winter:.05},r:'西北高原',rg:'西北',d:'高原雷暴虽不及华南密集，但户外作业人员暴露时间长，夏季午后雷击时有发生。'},
+    // 地震（灰褐）
+    {x:335,y:425,t:'quake',s:{spring:.5,summer:.5,autumn:.5,winter:.5},r:'西南地震带',rg:'西南',d:'川滇地震带是中国大陆地震活动最频繁区域，年均发生5级以上地震多次，防震减灾重点区。'},
+    {x:205,y:295,t:'quake',s:{spring:.4,summer:.4,autumn:.4,winter:.4},r:'西北断裂带',rg:'西北',d:'天山、祁连山断裂带地震多发，虽人口密度低但基础设施建设需严格抗震设防。'}
+  ];
+  var colors={drown:'#3b7dd8',traffic:'#b53d2e',fire:'#e8893a',lightning:'#bb8a1f',quake:'#8a7d6e'};
+  var typeNames={drown:'水域溺水',traffic:'交通出行',fire:'火灾',lightning:'雷击',quake:'地震'};
+  var activeLayers={drown:true,traffic:true,fire:true,lightning:true,quake:true};
+  var currentSeason='summer';
+  var playing=false,playTimer=null;
+  var seasonOrder=['spring','summer','autumn','winter'];
+  var seasonNotes={
+    spring:'<b>春</b> · 融雪、风干物燥，火灾与交通仍是主防；水域风险开始回升。',
+    summer:'<b>夏</b> · 溺水、雷击全面爆发，6-8月占溺水全年60%+；高温中暑叠加。',
+    autumn:'<b>秋</b> · 交通出行高峰，火灾随用电回升，水域风险渐退。',
+    winter:'<b>冬</b> · 火灾升至全年峰值，一氧化碳中毒、交通事故高发，水域冰面落水。'
+  };
+
+  var g=document.getElementById('hots');
+  var ns='http://www.w3.org/2000/svg';
+  var heatG=document.createElementNS(ns,'g');
+  heatG.setAttribute('id','heatZones');
+  g.appendChild(heatG);
+
+  hots.forEach(function(h,i){
+    // 热力密度区域（半透明大圆）
+    var zone=document.createElementNS(ns,'circle');
+    zone.setAttribute('class','heat-zone');
+    zone.setAttribute('cx',h.x);zone.setAttribute('cy',h.y);
+    zone.setAttribute('r',40);
+    zone.setAttribute('fill',colors[h.t]);
+    zone.setAttribute('opacity','0');
+    heatG.appendChild(zone);
+    h._zone=zone;
+
+    var grp=document.createElementNS(ns,'g');
+    grp.setAttribute('class','hot');
+    grp.setAttribute('data-i',i);
+    grp.setAttribute('data-t',h.t);
+
+    var ring=document.createElementNS(ns,'circle');
+    ring.setAttribute('class','ring');
+    ring.setAttribute('cx',h.x);ring.setAttribute('cy',h.y);ring.setAttribute('r',6);
+    ring.setAttribute('fill','none');ring.setAttribute('stroke',colors[h.t]);ring.setAttribute('stroke-width',2);
+    grp.appendChild(ring);
+
+    var ring2=document.createElementNS(ns,'circle');
+    ring2.setAttribute('class','ring r2');
+    ring2.setAttribute('cx',h.x);ring2.setAttribute('cy',h.y);ring2.setAttribute('r',6);
+    ring2.setAttribute('fill','none');ring2.setAttribute('stroke',colors[h.t]);ring2.setAttribute('stroke-width',2);
+    grp.appendChild(ring2);
+
+    var dot=document.createElementNS(ns,'circle');
+    dot.setAttribute('class','dot');
+    dot.setAttribute('cx',h.x);dot.setAttribute('cy',h.y);dot.setAttribute('r',5);
+    dot.setAttribute('fill',colors[h.t]);
+    grp.appendChild(dot);
+
+    // hover tooltip
+    grp.addEventListener('mouseenter',function(e){
+      var tip=document.getElementById('tooltip');
+      var stage=document.getElementById('stage');
+      var rect=stage.getBoundingClientRect();
+      var scale=rect.width/900;
+      tip.innerHTML='<b>'+h.r+'</b> · '+typeNames[h.t]+'<br>当季强度 <b>'+Math.round(h.s[currentSeason]*100)+'%</b>';
+      var px=h.x*scale+rect.left;
+      var py=h.y*scale+rect.top;
+      tip.style.left=(px-tip.offsetWidth/2)+'px';
+      tip.style.top=(py-50)+'px';
+      tip.classList.add('show');
+    });
+    grp.addEventListener('mouseleave',function(){
+      document.getElementById('tooltip').classList.remove('show');
+    });
+
+    grp.addEventListener('click',function(){showInfo(i)});
+    g.appendChild(grp);
+  });
+
+  function update(){
+    var note=document.getElementById('seasonNote');
+    note.innerHTML=seasonNotes[currentSeason];
+    document.querySelectorAll('.hot').forEach(function(el){
+      var i=+el.getAttribute('data-i');
+      var h=hots[i];
+      var w=h.s[currentSeason];
+      var on=activeLayers[h.t]&&w>0;
+      el.classList.toggle('dim',!on);
+      var dot=el.querySelector('.dot');
+      if(dot){dot.setAttribute('r',4+w*5);}
+      var rings=el.querySelectorAll('.ring');
+      rings.forEach(function(r){r.style.display=on?'':'none'});
+      // 热力区域
+      if(h._zone){
+        h._zone.setAttribute('opacity',on?(w*0.12):0);
+        h._zone.setAttribute('r',25+w*25);
+      }
+    });
+    updateStats();
+    updateRegionRank();
+  }
+
+  function showInfo(i){
+    var h=hots[i];
+    var panel=document.getElementById('infoPanel');
+    var c=colors[h.t];
+    var tn=typeNames[h.t].slice(0,2);
+    var tnFull=typeNames[h.t];
+    panel.innerHTML='<div class="info-card">'+
+      '<div class="info-seal" style="background:'+c+'">'+tn[0]+'</div>'+
+      '<div class="info-body">'+
+        '<h4>'+h.r+' · '+tnFull+'风险点</h4>'+
+        '<div class="meta">'+tnFull+' · '+h.rg+' · 当前季节强度 '+Math.round(h.s[currentSeason]*100)+'%'+
+        (h.s[currentSeason]===Math.max.apply(null,Object.values(h.s))?' · <span style="color:var(--cinnabar);font-weight:700">全年峰值季</span>':'')+
+        '</div>'+
+        '<p>'+h.d+'</p>'+
+      '</div></div>';
+  }
+
+  // 自动播放季节
+  function togglePlay(){
+    var btn=document.getElementById('playBtn');
+    if(playing){
+      playing=false;clearInterval(playTimer);
+      btn.innerHTML='<span class="ico">▶</span> 自动播放';
+      btn.style.background='var(--cinnabar)';
+    } else {
+      playing=true;
+      btn.innerHTML='<span class="ico">❚❚</span> 暂停';
+      btn.style.background='var(--ink-2)';
+      playTimer=setInterval(function(){
+        var idx=seasonOrder.indexOf(currentSeason);
+        idx=(idx+1)%4;
+        currentSeason=seasonOrder[idx];
+        document.querySelectorAll('.season-btn').forEach(function(b){
+          b.classList.toggle('on',b.getAttribute('data-s')===currentSeason);
+        });
+        update();
+      },2500);
+    }
+  }
+
+  // 统计看板
+  function updateStats(){
+    var counts={drown:0,traffic:0,fire:0,lightning:0,quake:0};
+    var totals={drown:0,traffic:0,fire:0,lightning:0,quake:0};
+    hots.forEach(function(h){
+      var w=h.s[currentSeason];
+      if(activeLayers[h.t]&&w>0){
+        counts[h.t]++;
+        totals[h.t]+=w;
+      }
+    });
+    var grid=document.getElementById('statsGrid');
+    if(!grid)return;
+    var types=[
+      {t:'drown',name:'溺水',c:'#3b7dd8'},
+      {t:'traffic',name:'交通',c:'#b53d2e'},
+      {t:'fire',name:'火灾',c:'#e8893a'},
+      {t:'lightning',name:'雷击',c:'#bb8a1f'}
+    ];
+    grid.innerHTML=types.map(function(tp){
+      return '<div class="stat-card">'+
+        '<div class="num '+tp.t+'" style="color:'+tp.c+'">'+counts[tp.t]+'</div>'+
+        '<div class="lbl">'+tp.name+'</div>'+
+        '<div class="sub">热度 '+Math.round(totals[tp.t]*100)+'</div>'+
+      '</div>';
+    }).join('');
+
+    // 类型分布条
+    var dist=document.getElementById('typeDist');
+    var total=types.reduce(function(s,tp){return s+totals[tp.t]},0);
+    if(total>0){
+      dist.innerHTML=types.map(function(tp){
+        var pct=Math.round(totals[tp.t]/total*100);
+        return '<div class="seg" style="flex:'+pct+';background:'+tp.c+'">'+(pct>8?pct+'%':'')+'</div>';
+      }).join('');
+    } else {
+      dist.innerHTML='<div style="width:100%;text-align:center;font-size:12px;color:var(--ink-3);line-height:24px">当前无活跃风险点</div>';
+    }
+  }
+
+  // 区域排行
+  function updateRegionRank(){
+    var regionData={};
+    hots.forEach(function(h){
+      var w=h.s[currentSeason];
+      if(!activeLayers[h.t]||w<=0)return;
+      if(!regionData[h.rg])regionData[h.rg]={name:h.rg,score:0,count:0};
+      regionData[h.rg].score+=w;
+      regionData[h.rg].count++;
+    });
+    var arr=Object.values(regionData).sort(function(a,b){return b.score-a.score});
+    var html=arr.slice(0,5).map(function(r,idx){
+      var pct=Math.round(r.score/Math.max(arr[0].score,1)*100);
+      var barColor=idx===0?'var(--cinnabar)':idx===1?'var(--amber)':idx===2?'var(--teal)':'var(--ink-3)';
+      return '<div class="region-row">'+
+        '<div class="region-rank">'+(idx+1)+'</div>'+
+        '<div class="region-name">'+r.name+'</div>'+
+        '<div class="region-bar-wrap"><div class="region-bar" style="width:'+pct+'%;background:'+barColor+'"></div></div>'+
+        '<div class="region-val">'+r.count+'点 · '+Math.round(r.score*100)+'</div>'+
+      '</div>';
+    }).join('');
+    if(arr.length===0)html='<div style="text-align:center;color:var(--ink-3);padding:20px;font-size:13px">当前无活跃区域</div>';
+    document.getElementById('regionRank').innerHTML=html;
+  }
+
+  // 图层切换
+  document.querySelectorAll('.layer-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var l=btn.getAttribute('data-l');
+      activeLayers[l]=!activeLayers[l];
+      btn.classList.toggle('on',activeLayers[l]);
+      update();
+    });
+  });
+
+  // 季节切换
+  document.querySelectorAll('.season-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      // 手动切换时停止自动播放
+      if(playing){
+        playing=false;clearInterval(playTimer);
+        var pb=document.getElementById('playBtn');
+        pb.innerHTML='<span class="ico">▶</span> 自动播放';
+        pb.style.background='var(--cinnabar)';
+      }
+      document.querySelectorAll('.season-btn').forEach(function(b){b.classList.remove('on')});
+      btn.classList.add('on');
+      currentSeason=btn.getAttribute('data-s');
+      update();
+    });
+  });
+
+  // 暴露全局
+  window.togglePlay=togglePlay;
+
+  update();
+})();
+</script>
+
+</body>
+</html>

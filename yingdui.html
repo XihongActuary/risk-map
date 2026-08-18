@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>风险应对 · 风险地图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .sub-hero{position:relative;padding:120px 0 50px;text-align:center;overflow:hidden}
+  .sub-hero .sk{position:absolute;left:0;right:0;bottom:0;height:90px;opacity:.45;z-index:0}
+  .sub-hero .inner{position:relative;z-index:2}
+  .breadcrumb{font-size:12px;letter-spacing:.16em;color:var(--ink-3);margin-bottom:18px}
+  .breadcrumb a:hover{color:var(--cinnabar)}
+
+  /* 四策略 */
+  .strat-intro{font-family:var(--serif);font-size:clamp(15px,2vw,17px);color:var(--ink-2);line-height:1.95;border-left:3px solid var(--cinnabar);padding:6px 0 6px 18px;margin:18px auto 48px;max-width:760px;text-align:left}
+  .strat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+  @media(max-width:860px){.strat-grid{grid-template-columns:1fr}}
+  .strat{position:relative;border:1px solid var(--line);border-radius:14px;padding:34px 30px;background:rgba(255,255,255,.5);transition:transform .35s,box-shadow .35s,border-color .35s;overflow:hidden}
+  .strat:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(43,42,38,.1)}
+  .strat::before{content:"";position:absolute;left:0;top:0;width:100%;height:4px;background:var(--accent,var(--ink-2))}
+  .strat.s1{--accent:var(--teal)}
+  .strat.s1:hover{border-color:rgba(47,107,90,.3)}
+  .strat.s2{--accent:var(--amber)}
+  .strat.s2:hover{border-color:rgba(187,138,31,.3)}
+  .strat.s3{--accent:var(--cinnabar)}
+  .strat.s3:hover{border-color:rgba(181,61,46,.3)}
+  .strat.s4{--accent:var(--ink-2)}
+  .strat .sn{font-family:var(--serif);font-size:13px;color:var(--accent);letter-spacing:.2em;margin-bottom:8px}
+  .strat h3{font-family:var(--serif);font-weight:700;font-size:24px;letter-spacing:.1em;margin-bottom:4px}
+  .strat .en{font-size:11px;letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase;margin-bottom:18px}
+  .strat .desc{font-size:14px;color:var(--ink-2);line-height:1.8;margin-bottom:18px}
+  .strat .actions{display:flex;flex-direction:column;gap:8px}
+  .strat .act{font-size:13px;color:var(--ink-2);padding:8px 14px;border:1px solid var(--line-2);border-radius:8px;background:var(--paper);line-height:1.6}
+  .strat .act b{color:var(--ink);font-weight:500}
+  .strat .cost{margin-top:14px;font-size:12px;letter-spacing:.1em;color:var(--accent);font-family:var(--serif)}
+
+  /* 人生阶段保险配置 */
+  .life-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.5)}
+  .life-table{width:100%;border-collapse:collapse;min-width:680px}
+  .life-table th{background:var(--paper-2);font-family:var(--serif);font-weight:700;font-size:13px;letter-spacing:.1em;color:var(--ink);padding:16px 14px;text-align:left;border-bottom:2px solid var(--line-2);white-space:nowrap}
+  .life-table td{padding:16px 14px;font-size:13px;color:var(--ink-2);border-bottom:1px solid var(--line);line-height:1.7;vertical-align:top}
+  .life-table td b{color:var(--ink);font-weight:500}
+  .life-table td .stage{font-family:var(--serif);font-weight:700;font-size:15px;color:var(--cinnabar);letter-spacing:.06em}
+  .life-table tr:last-child td{border-bottom:none}
+  .life-table tr:hover td{background:rgba(255,255,255,.4)}
+  .life-note{font-size:12px;color:var(--ink-3);margin-top:12px;letter-spacing:.04em;line-height:1.6}
+
+  /* 三分钟救命 */
+  .save-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+  @media(max-width:860px){.save-grid{grid-template-columns:1fr}}
+  .save{border:1px solid var(--line);border-radius:14px;padding:30px 28px;background:rgba(255,255,255,.5);position:relative;overflow:hidden}
+  .save::before{content:"";position:absolute;left:0;top:0;width:100%;height:3px;background:var(--cinnabar)}
+  .save .num{font-family:var(--serif);font-size:28px;color:var(--cinnabar);font-weight:700;letter-spacing:.02em;margin-bottom:4px}
+  .save h3{font-family:var(--serif);font-weight:700;font-size:19px;letter-spacing:.08em;margin-bottom:14px}
+  .save .meta{font-size:12px;color:var(--ink-3);letter-spacing:.1em;margin-bottom:16px}
+  .save .meta b{color:var(--cinnabar)}
+  .save ol{list-style:none;counter-reset:step;padding:0}
+  .save ol li{font-size:13px;color:var(--ink-2);line-height:1.75;padding:8px 0 8px 32px;position:relative;border-bottom:1px solid var(--line)}
+  .save ol li:last-child{border-bottom:none}
+  .save ol li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:8px;width:22px;height:22px;border-radius:50%;background:var(--cinnabar);color:var(--paper);font-family:var(--serif);font-size:12px;display:grid;place-items:center}
+  .save ol li b{color:var(--ink);font-weight:500}
+  .save .key{margin-top:14px;padding:12px 16px;background:rgba(181,61,46,.07);border:1px solid rgba(181,61,46,.2);border-radius:10px;font-size:13px;color:var(--ink);line-height:1.7;font-family:var(--serif)}
+  .save .key b{color:var(--cinnabar);font-weight:700}
+
+  /* 应急包 */
+  .kit-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  @media(max-width:860px){.kit-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.kit-grid{grid-template-columns:1fr}}
+  .kit{border:1px solid var(--line);border-radius:12px;padding:24px 20px;background:rgba(255,255,255,.4);text-align:center}
+  .kit .ki{width:38px;height:38px;margin:0 auto 14px;color:var(--teal)}
+  .kit h4{font-family:var(--serif);font-weight:700;font-size:15px;letter-spacing:.08em;margin-bottom:10px}
+  .kit ul{list-style:none;text-align:left}
+  .kit li{font-size:13px;color:var(--ink-2);line-height:1.7;padding:4px 0 4px 14px;position:relative}
+  .kit li::before{content:"·";position:absolute;left:4px;color:var(--teal);font-size:18px;line-height:1}
+
+  /* CTA带 */
+  .cta-band{margin-top:60px;background:#2b2a26;color:var(--paper);border-radius:14px;padding:36px 40px;display:flex;align-items:center;gap:20px}
+  .cta-band .seal-s{flex:0 0 auto;width:42px;height:42px;border-radius:6px;background:var(--cinnabar);display:grid;place-items:center;font-family:var(--serif);font-size:22px;transform:rotate(-3deg)}
+  .cta-band .ctxt{font-family:var(--serif);font-size:clamp(15px,2vw,17px);letter-spacing:.06em;line-height:1.75}
+  .cta-band .ctxt b{color:#f0c08a}
+  @media(max-width:600px){.cta-band{flex-direction:column;text-align:center}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html" class="active">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<!-- 子页 hero -->
+<header class="sub-hero">
+  <svg class="sk" viewBox="0 0 1440 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0,90 L0,60 L220,30 L460,55 L700,25 L940,50 L1180,30 L1440,55 L1440,90 Z" fill="rgba(43,42,38,.08)"/>
+    <path d="M0,90 L0,75 L300,55 L620,70 L980,55 L1280,72 L1440,60 L1440,90 Z" fill="rgba(43,42,38,.12)"/>
+  </svg>
+  <div class="wrap inner">
+    <div class="breadcrumb"><a href="index.html">首页</a> &nbsp;/&nbsp; 风险应对</div>
+    <div class="sec-kicker">RISK RESPONSE</div>
+    <h2 class="sec-title">风险应对 · 四步走</h2>
+    <p class="sec-desc" style="max-width:640px;margin:14px auto 0">回避 · 控制 · 转移 · 自留——把"万一"扛在肩上、托付给保险、化解于预案。精算师视角的人生阶段配置。</p>
+  </div>
+</header>
+
+<section style="padding:30px 0 96px">
+  <div class="wrap">
+
+    <!-- 四策略 -->
+    <div class="strat-intro">
+      风险管理的经典四策略，用人话讲就是：<b>能躲就躲</b>（回避）、<b>躲不掉就防</b>（控制）、<b>防不住就买保险</b>（转移）、<b>扛得住就自己扛</b>（自留）。顺序从左到右，成本从零到高，但最贵的从不是保险费——是"从没想过"。
+    </div>
+
+    <div class="strat-grid">
+      <div class="strat s1">
+        <div class="sn">壹</div>
+        <h3>回避</h3>
+        <div class="en">Avoidance</div>
+        <div class="desc">不涉险——最便宜的一道防线。很多风险根本不用"应对"，不去就对了。</div>
+        <div class="actions">
+          <div class="act">不野泳、不闯红灯、雷暴不下山、不碰高压</div>
+          <div class="act">酒后不开车、疲劳不赶路、情绪不稳定不做大决定</div>
+          <div class="act">不点陌生链接、不轻信"安全账户"</div>
+        </div>
+        <div class="cost">成本：零 · 效果：100%</div>
+      </div>
+
+      <div class="strat s2">
+        <div class="sn">贰</div>
+        <h3>控制 / 减轻</h3>
+        <div class="en">Control &amp; Mitigation</div>
+        <div class="desc">防不住的风险，把"万一"的后果降到最小——花小钱防大祸。</div>
+        <div class="actions">
+          <div class="act">头盔、安全带、儿童座椅——降低<b>50%-74%</b>死亡风险</div>
+          <div class="act">烟感报警器、灭火毯、防坠窗网</div>
+          <div class="act">防滑垫、漏电保护器、燃气报警器</div>
+        </div>
+        <div class="cost">成本：几十至数百元 · 回报：可能救一家人的命</div>
+      </div>
+
+      <div class="strat s3">
+        <div class="sn">叁</div>
+        <h3>转移 / 保险</h3>
+        <div class="en">Transfer &amp; Insurance</div>
+        <div class="desc">扛不动的大风险，花小钱交给保险公司——这正是精算师的战场。</div>
+        <div class="actions">
+          <div class="act"><b>意外险</b>：年缴几十至数百元，保额百万级——杠杆最高</div>
+          <div class="act"><b>百万医疗</b>：覆盖大额医疗，年缴数百元</div>
+          <div class="act"><b>定期寿险</b>：家庭支柱必备，万一时不留债</div>
+          <div class="act"><b>家财险 / 责任险</b>：火灾水管爆裂、宠物伤人</div>
+        </div>
+        <div class="cost">成本：年收入1%-5% · 换"最坏情况下家不塌"</div>
+      </div>
+
+      <div class="strat s4">
+        <div class="sn">肆</div>
+        <h3>自留 / 应急</h3>
+        <div class="en">Retention</div>
+        <div class="desc">扛得住的小风险自己扛——但前提是"扛得住"，需要预案和储备。</div>
+        <div class="actions">
+          <div class="act">留足<b>3-6个月</b>家庭开支的应急金</div>
+          <div class="act">学急救：海姆立克、心肺复苏、止血包扎</div>
+          <div class="act">备家庭应急包（见下方清单）</div>
+          <div class="act">设紧急联系人，家人互知位置</div>
+        </div>
+        <div class="cost">成本：时间与习惯 · 回报：危急时刻不慌</div>
+      </div>
+    </div>
+
+    <!-- 人生阶段保险配置 -->
+    <div style="margin-top:80px;text-align:center">
+      <div class="sec-kicker" style="margin-bottom:10px">ACTUARY'S GUIDE</div>
+      <h3 class="sec-title" style="font-size:clamp(22px,3.5vw,32px)">精算师视角 · 人生阶段保险配置</h3>
+      <p class="sec-desc" style="max-width:620px;margin:12px auto 0">不同人生阶段，风险的"敞口"不同。以下为<b>普惠型</b>参考方案，非投资建议；具体请结合个人健康状况、家庭结构、负债水平与专业顾问沟通。</p>
+    </div>
+
+    <div style="margin-top:40px">
+      <div class="life-table-wrap">
+        <table class="life-table">
+          <thead>
+            <tr>
+              <th style="width:140px">人生阶段</th>
+              <th>核心风险敞口</th>
+              <th style="width:240px">推荐配置</th>
+              <th style="width:140px">年缴量级</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="stage">青少年</span><br><span style="font-size:12px;color:var(--ink-3)">0-22岁</span></td>
+              <td>意外伤害（跌倒、溺水、交通）、校园安全；体况好但自我保护意识弱</td>
+              <td><b>学平险</b>（含意外医疗+住院津贴，年缴几十元）+ <b>少儿医保</b>；大学阶段可加<b>意外险</b></td>
+              <td>约 50-200 元</td>
+            </tr>
+            <tr>
+              <td><span class="stage">单身青年</span><br><span style="font-size:12px;color:var(--ink-3)">22-28岁</span></td>
+              <td>意外伤害、重疾早发；收入尚低但无负债压力</td>
+              <td><b>意外险</b>（百万保额）+ <b>百万医疗</b>；可选消费型重疾（保至70岁）</td>
+              <td>约 300-800 元</td>
+            </tr>
+            <tr>
+              <td><span class="stage">新婚 / 初为父母</span><br><span style="font-size:12px;color:var(--ink-3)">28-35岁</span></td>
+              <td>房贷负债、子女幼小；家庭支柱倒下=经济断崖</td>
+              <td>上述 + <b>定期寿险</b>（保额≥房贷+10年家庭开支）+ <b>重疾险</b>（保至70或终身）</td>
+              <td>约 2000-5000 元</td>
+            </tr>
+            <tr>
+              <td><span class="stage">家庭成长期</span><br><span style="font-size:12px;color:var(--ink-3)">35-50岁</span></td>
+              <td>上有老下有小、健康风险上行、负债最重</td>
+              <td>配置最全期：<b>意外 + 百万医疗 + 重疾 + 定期寿险</b>；加配<b>家财险</b>；老人可买惠民保/老年意外</td>
+              <td>约 5000-15000 元</td>
+            </tr>
+            <tr>
+              <td><span class="stage">空巢 / 退休前</span><br><span style="font-size:12px;color:var(--ink-3)">50-65岁</span></td>
+              <td>健康风险高发、收入将降；负债减轻但医疗敞口扩大</td>
+              <td>保额重心向<b>医疗+重疾</b>倾斜；定期寿险可逐步减保；关注<b>长期护理</b>风险</td>
+              <td>因体况而异</td>
+            </tr>
+            <tr>
+              <td><span class="stage">退休</span><br><span style="font-size:12px;color:var(--ink-3)">65岁+</span></td>
+              <td>跌倒骨折、慢病并发症；保险可买空间收窄</td>
+              <td><b>老年意外险</b>（含骨折）+ <b>惠民保</b> / 城市定制保；重保障而非投资</td>
+              <td>约 200-1000 元</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="life-note">
+        以上为普惠型参考方案，保额与保费仅为量级示意。实际配置需结合健康状况、职业类别、负债水平、已有保障（社保/单位团险）综合评估，建议咨询专业保险顾问。<b>保险不是越多越好，而是在"最坏情况下家不塌"的最优解。</b>
+      </div>
+    </div>
+
+    <!-- 三分钟救命清单 -->
+    <div style="margin-top:80px;text-align:center">
+      <div class="sec-kicker" style="margin-bottom:10px;color:var(--cinnabar)">GOLDEN 3 MINUTES</div>
+      <h3 class="sec-title" style="font-size:clamp(22px,3.5vw,32px)">三分钟救命清单</h3>
+      <p class="sec-desc" style="max-width:620px;margin:12px auto 0">记住这些动作——它们在几分钟内决定生死。建议保存截图，反复练习。</p>
+    </div>
+
+    <div class="save-grid" style="margin-top:40px">
+      <div class="save">
+        <div class="num">01</div>
+        <h3>海姆立克急救法</h3>
+        <div class="meta">异物窒息 · 黄金时间 <b>4-5分钟</b></div>
+        <ol>
+          <li><b>判断</b>：对方捂喉、无法发声、面色青紫——立即施救，不可等待。</li>
+          <li><b>站位</b>：站其身后，一腿插入其两腿间稳住重心。</li>
+          <li><b>定位</b>：一手握拳，拳眼（拇指侧）放于肚脐上方两横指处。</li>
+          <li><b>冲击</b>：另一手包拳，向<b>后上方</b>快速用力冲击腹部5次。</li>
+          <li><b>重复</b>：反复进行，直至异物排出或对方昏迷。</li>
+        </ol>
+        <div class="key">关键：<b>婴幼儿</b>用拍背压胸法（面朝下拍背5次+翻转压胸5次），<b>不可</b>用成人手法。</div>
+      </div>
+
+      <div class="save">
+        <div class="num">02</div>
+        <h3>心肺复苏 CPR</h3>
+        <div class="meta">心脏骤停 · 黄金时间 <b>4分钟</b></div>
+        <ol>
+          <li><b>判断</b>：拍肩呼叫无反应 + 看胸部无起伏5-10秒——立即开始。</li>
+          <li><b>呼救</b>：指派旁人拨打120并寻找<b>AED</b>（自动除颤器）。</li>
+          <li><b>定位</b>：两乳头连线中点，掌根放于胸骨下半部。</li>
+          <li><b>按压</b>：双手交叠，<b>垂直下压5-6厘米</b>，频率<b>100-120次/分</b>。</li>
+          <li><b>持续</b>：每30次按压+2次人工呼吸（不会口对口可只做按压），<b>不要停</b>直到急救到达。</li>
+        </ol>
+        <div class="key">关键：<b>按压不停</b>是存活率的第一要素——"做总比不做好"，哪怕不完美。</div>
+      </div>
+
+      <div class="save">
+        <div class="num">03</div>
+        <h3>烧烫伤急救</h3>
+        <div class="meta">烧烫伤 · 越早冲水越好</div>
+        <ol>
+          <li><b>冲</b>：立即用<b>流动冷水</b>冲洗伤处<b>15-20分钟</b>，降低深度损伤。</li>
+          <li><b>脱</b>：在水中小心剪开/脱去衣物，<b>忌强行撕扯</b>粘连皮肤。</li>
+          <li><b>泡</b>：冷水浸泡30分钟缓解疼痛（大面积烫伤不可，防失温）。</li>
+          <li><b>盖</b>：用<b>干净纱布</b>轻覆伤面，<b>忌涂牙膏酱油偏方</b>。</li>
+          <li><b>送</b>：面积大于手掌或起水泡/破皮，送医院烧伤科。</li>
+        </ol>
+        <div class="key">五字诀：<b>冲·脱·泡·盖·送</b>。最常见错误是涂偏方——增加感染风险。</div>
+      </div>
+
+      <div class="save">
+        <div class="num">04</div>
+        <h3>溺水岸上急救</h3>
+        <div class="meta">溺水救起后 · 脑损伤窗 <b>4-6分钟</b></div>
+        <ol>
+          <li><b>清理</b>：溺水者上岸后侧卧，清理口鼻中泥沙水草呕吐物。</li>
+          <li><b>判断</b>：无意识无呼吸→立即CPR；有呼吸无意识→保持侧卧等待急救。</li>
+          <li><b>按压</b>：按CPR标准流程（见02），<b>先按压再人工呼吸</b>——溺水缺氧先救心。</li>
+          <li><b>保暖</b>：溺水后体温骤降，用干衣被包裹保暖防失温。</li>
+          <li><b>送医</b>：即使看似恢复也需送医观察——<b>二次淹溺</b>可延迟数小时发生。</li>
+        </ol>
+        <div class="key">关键：<b>不要控水</b>——倒挂控水是误区，浪费时间且无益。</div>
+      </div>
+    </div>
+
+    <!-- 家庭应急包 -->
+    <div style="margin-top:80px;text-align:center">
+      <div class="sec-kicker" style="margin-bottom:10px">FAMILY KIT</div>
+      <h3 class="sec-title" style="font-size:clamp(22px,3.5vw,32px)">家庭应急包</h3>
+      <p class="sec-desc" style="max-width:620px;margin:12px auto 0">一个包，装的不只是物资，是"出事时不慌"的底气。建议放在玄关易取处，每半年检查更新。</p>
+    </div>
+
+    <div class="kit-grid" style="margin-top:40px">
+      <div class="kit">
+        <svg class="ki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3z"/><path d="M8 7V4h8v3"/><path d="M3 12h18"/></svg>
+        <h4>医疗急救</h4>
+        <ul>
+          <li>碘伏棉签</li>
+          <li>创可贴 / 纱布</li>
+          <li>弹性绷带</li>
+          <li>三角巾</li>
+          <li>体温计</li>
+          <li>常备药（降压/降糖）</li>
+        </ul>
+      </div>
+      <div class="kit">
+        <svg class="ki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 7v6c0 5 3 8 8 9 5-1 8-4 8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
+        <h4>防护逃生</h4>
+        <ul>
+          <li>灭火毯</li>
+          <li>小型灭火器</li>
+          <li>防烟面罩（每人1个）</li>
+          <li>逃生绳 / 逃生梯</li>
+          <li>多功能手电</li>
+          <li>口哨</li>
+        </ul>
+      </div>
+      <div class="kit">
+        <svg class="ki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <h4>生存补给</h4>
+        <ul>
+          <li>瓶装水（3天量）</li>
+          <li>压缩饼干 / 巧克力</li>
+          <li>保温毯（铝膜）</li>
+          <li>一次性雨衣</li>
+          <li>备用电池 / 充电宝</li>
+          <li>收音机（手摇/太阳能）</li>
+        </ul>
+      </div>
+      <div class="kit">
+        <svg class="ki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
+        <h4>重要文件</h4>
+        <ul>
+          <li>身份证复印件</li>
+          <li>医保卡 / 存折</li>
+          <li>保单信息卡</li>
+          <li>家庭联系人卡</li>
+          <li>现金（小面额）</li>
+          <li>U盘备份关键文件</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-band">
+      <div class="seal-s">安</div>
+      <div class="ctxt">
+        最贵的不是保险费，是<b>"从没想过"</b>。<br>
+        回避是智慧，控制是习惯，转移是专业，自留是底气——<b>四步走完，才算应对</b>。
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <svg class="foot-mountains" viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0,160 L0,110 L200,70 L420,100 L660,60 L880,95 L1120,55 L1340,100 L1440,75 L1440,160 Z" fill="rgba(43,42,38,.07)"/>
+    <path d="M0,160 L0,135 L260,110 L560,128 L880,108 L1180,130 L1440,115 L1440,160 Z" fill="rgba(43,42,38,.11)"/>
+  </svg>
+  <div class="wrap foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处，坐看云起时</div>
+    <div class="foot-meta">风险地图 · 岁月静好 · 原型预览</div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    if(!('IntersectionObserver'in window))return;
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})
+    },{threshold:.12});
+    document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+  })();
+</script>
+</body>
+</html>

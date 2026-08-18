@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>风险警示 · 风险无处不在 · 风险地图</title>
+<meta name="description" content="风险无处不在。墨菲定律、黑天鹅、灰犀牛、海恩法则……凡可能出错的事终将出错，看得见与看不见的风险都在逼近。风险警示、热爱生命、守护健康。">
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .jw-hero{min-height:54vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 28px 48px;position:relative;overflow:hidden}
+  .jw-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(180deg,transparent,rgba(47,107,90,.05));pointer-events:none}
+  .jw-kicker{font-size:12px;letter-spacing:.5em;color:var(--amber);margin-bottom:22px}
+  .jw-seal{width:64px;height:64px;border-radius:50%;background:var(--cinnabar);color:var(--paper);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:30px;font-weight:700;margin-bottom:24px;box-shadow:0 10px 30px rgba(181,61,46,.22)}
+  .jw-hero h1{font-family:var(--serif);font-size:clamp(34px,7vw,58px);letter-spacing:.18em;color:var(--ink);line-height:1.15}
+  .jw-hero .sub{margin-top:18px;font-family:var(--serif);font-size:clamp(14px,2.4vw,18px);letter-spacing:.24em;color:var(--teal)}
+  .jw-hero .creed{margin-top:14px;font-size:13px;letter-spacing:.2em;color:var(--ink-3)}
+
+  .wrap{max-width:840px;margin:0 auto;padding:0 24px}
+  .verse{margin:62px 0;text-align:center}
+  .verse .mark{font-family:var(--serif);font-size:13px;letter-spacing:.4em;color:var(--cinnabar);margin-bottom:18px}
+  .verse p{font-family:var(--serif);font-size:clamp(19px,3.2vw,27px);line-height:2.1;color:var(--ink);letter-spacing:.04em;font-weight:500}
+  .verse p .hl{color:var(--cinnabar)}
+  .verse p .te{color:var(--teal)}
+  .verse p .am{color:var(--amber)}
+
+  .divider{width:60px;height:1px;background:var(--line-2);margin:0 auto;position:relative}
+  .divider::after{content:"·";position:absolute;left:50%;top:-12px;transform:translateX(-50%);color:var(--amber);font-size:18px;background:var(--paper);padding:0 8px}
+
+  /* 四季隐喻 */
+  .seasons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:36px 0 10px}
+  .season{width:104px;height:118px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:rgba(255,255,255,.5);transition:all .6s}
+  .season .ic{font-size:30px;font-family:var(--serif)}
+  .season .nm{font-size:14px;letter-spacing:.2em;color:var(--ink-2)}
+  .season.winter{opacity:.32;filter:grayscale(1);border-style:dashed}
+  .season .tag{font-size:10px;letter-spacing:.1em;color:var(--ink-3);margin-top:2px}
+  .season.winter .tag{color:var(--cinnabar)}
+  .season-note{text-align:center;font-size:13px;color:var(--ink-3);letter-spacing:.1em;margin-top:14px}
+
+  .finale{margin:78px 0 40px;text-align:center;padding:46px 24px;border-radius:20px;background:linear-gradient(135deg,rgba(181,61,46,.07),rgba(47,107,90,.05));border:1px solid rgba(181,61,46,.16)}
+  .finale .big{font-family:var(--serif);font-size:clamp(26px,5vw,40px);font-weight:700;letter-spacing:.14em;color:var(--ink);line-height:1.5}
+  .finale .big .c{color:var(--cinnabar)}
+  .finale .big .t{color:var(--teal)}
+  .finale .big .a{color:var(--amber)}
+  .finale .poem{margin-top:18px;font-family:var(--serif);font-size:15px;letter-spacing:.22em;color:var(--ink-2)}
+
+  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:46px 0 10px}
+  .btn{padding:12px 28px;border-radius:40px;font-size:14px;letter-spacing:.1em;cursor:pointer;border:1px solid var(--cinnabar);background:var(--cinnabar);color:var(--paper);transition:all .25s;text-decoration:none;display:inline-block}
+  .btn.ghost{background:transparent;color:var(--cinnabar)}
+  .btn:hover{opacity:.9;transform:translateY(-2px)}
+
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity 1.1s ease,transform 1.1s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media(max-width:680px){.verse{margin:46px 0}.seasons{gap:10px}.season{width:88px;height:104px}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html">风险馆</a>
+      <a href="jingwei.html" class="active">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<header class="jw-hero">
+  <div class="jw-kicker">卷终 · 尾声</div>
+  <div class="jw-seal">警</div>
+  <h1>风&nbsp;险&nbsp;警&nbsp;示</h1>
+  <div class="sub">风 险 无 处 不 在</div>
+  <div class="creed">识别风险 · 远离风险 · 应对风险 · 珍爱生命</div>
+</header>
+
+<main class="wrap">
+
+  <section class="verse reveal">
+    <div class="mark">其 一 · 遥 远</div>
+    <p>只要意外、疾病的风险<span class="hl">没有发生在自己身上</span>，<br>似乎就很遥远，似乎只是一个玩笑。</p>
+  </section>
+
+  <div class="divider reveal"></div>
+
+  <section class="verse reveal">
+    <div class="mark">其 二 · 玩 笑</div>
+    <p>可是，命运总爱与人开玩笑——<br>人生不如意事，<span class="am">十之八九</span>。</p>
+  </section>
+
+  <div class="divider reveal"></div>
+
+  <section class="verse reveal">
+    <div class="mark">其 三 · 大 数 法 则</div>
+    <p>大数法则告诉我们：<br>风险就在那里，<span class="hl">必然发生</span>；<br>只是，尚未发生在你的身上。</p>
+  </section>
+
+  <div class="divider reveal"></div>
+
+  <section class="verse reveal">
+    <div class="mark">其 四 · 墨 菲 定 律</div>
+    <p>墨菲定律说：<span class="hl">凡是可能出错的事，就一定会出错</span>。<br>只要概率大于零，便不能假设它不会发生。</p>
+  </section>
+
+  <div class="divider reveal"></div>
+
+  <section class="verse reveal">
+    <div class="mark">其 五 · 黑 天 鹅</div>
+    <p>你见过一千只白天鹅，<br>也不敢断言天鹅皆白——<br>那<span class="hl">第 1001 只</span>，或许就是颠覆一切的黑天鹅。</p>
+  </section>
+
+  <div class="divider reveal"></div>
+
+  <section class="verse reveal">
+    <div class="mark">其 六 · 灰 犀 牛</div>
+    <p>灰犀牛就在眼前：概率大、冲击大，<br>却被我们<span class="hl">视而不见</span>、一拖再拖。<br>看得见的危险，往往最易被纵容。</p>
+  </section>
+
+  <div class="divider reveal"></div>
+
+  <section class="verse reveal">
+    <div class="mark">其 七 · 海 恩 法 则</div>
+    <p>海恩法则说：每一起严重事故的背后，<br>必有 <span class="am">29</span> 次轻微事故、<span class="am">300</span> 起未遂先兆、<span class="am">1000</span> 起隐患。<br>风险，<span class="te">早有预兆</span>。</p>
+  </section>
+
+  <div class="divider reveal"></div>
+
+  <section class="verse reveal">
+    <div class="mark">其 八 · 死 神</div>
+    <p>没有人可以对抗生老病死。<br><span class="hl">死神，正在降临。</span></p>
+  </section>
+
+  <div class="divider reveal"></div>
+
+  <section class="verse reveal">
+    <div class="mark">其 九 · 星 辰 大 海</div>
+    <p>当我们仰望星空、俯视当下；<br>当我们畅想未来、回望过去——<br>似乎死亡、疾病、意外，<span class="te">与我们毫不相关</span>。<br>我们的头脑里，是<span class="te">星辰大海</span>。</p>
+  </section>
+
+  <div class="divider reveal"></div>
+
+  <section class="verse reveal">
+    <div class="mark">其 十 · 三 季 的 蚂 蚱</div>
+    <p>只有三季的蚂蚱，<span class="hl">无法知道冬天</span>。<br>无法超越百年的我们，<br>亦当对那看不见的风险，<span class="am">心存警示</span>。</p>
+  </section>
+
+  <div class="seasons reveal">
+    <div class="season"><div class="ic">🌱</div><div class="nm">春</div><div class="tag">蚂蚱见过</div></div>
+    <div class="season"><div class="ic">☀️</div><div class="nm">夏</div><div class="tag">蚂蚱见过</div></div>
+    <div class="season"><div class="ic">🍂</div><div class="nm">秋</div><div class="tag">蚂蚱见过</div></div>
+    <div class="season winter"><div class="ic">❄️</div><div class="nm">冬</div><div class="tag">它从未见过</div></div>
+  </div>
+  <div class="season-note reveal">一只只活过三季的蚂蚱，永远不会懂得冬天——正如顺遂时的我们，常以为风险与己无关。</div>
+
+  <div class="finale reveal">
+    <div class="big">风险<span class="hl">无处不在</span><br>风险<span class="c">警示</span> · 热爱<span class="t">生命</span> · 守护<span class="a">健康</span></div>
+    <div class="poem">行到水穷处 · 坐看云起时</div>
+  </div>
+
+  <div class="cta reveal">
+    <a class="btn" href="yingdui.html">学习如何远离风险</a>
+    <a class="btn ghost" href="jinguan.html">用保险转移风险</a>
+  </div>
+
+</main>
+
+<footer>
+  <div class="foot-mountains">
+    <svg viewBox="0 0 1120 160" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0 160 L0 100 Q140 40 280 80 Q420 20 560 70 Q700 30 840 75 Q980 25 1120 80 L1120 160Z" fill="rgba(43,42,38,.06)"/><path d="M0 160 L0 120 Q200 70 400 100 Q600 50 800 95 Q1000 60 1120 100 L1120 160Z" fill="rgba(43,42,38,.04)"/></svg>
+  </div>
+  <div class="foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处 · 坐看云起时</div>
+    <div class="foot-meta">生活安好 · 出行安好 · 岁月安好</div>
+  </div>
+</footer>
+
+<script>
+// 滚动浮现
+(function(){
+  var els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target);} });
+  },{threshold:0.18});
+  els.forEach(function(e){io.observe(e)});
+})();
+</script>
+</body>
+</html>

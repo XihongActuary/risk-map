@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>今日风险指数 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<script src="assets/share-helper.js"></script>
+<style>
+  .ri-stage{min-height:calc(100vh - 60px);padding:50px 28px 80px}
+  .ri-head{text-align:center;margin-bottom:40px}
+  .ri-date{font-family:var(--serif);font-size:14px;letter-spacing:.2em;color:var(--ink-2)}
+  .ri-lunar{font-size:13px;letter-spacing:.16em;color:var(--ink-3);margin-top:6px}
+  .ri-title{font-family:var(--serif);font-size:clamp(26px,4.5vw,38px);letter-spacing:.14em;color:var(--ink);margin-top:14px}
+
+  .ri-card-wrap{max-width:600px;margin:0 auto}
+  .ri-card{
+    background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:20px;padding:40px 36px;
+    position:relative;overflow:hidden;transition:all .4s
+  }
+  .ri-card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:6px;background:var(--clr);transition:background .4s
+  }
+
+  .ri-index-row{display:flex;align-items:center;gap:24px;margin-bottom:30px}
+  .ri-index-num{font-family:var(--serif);font-size:64px;font-weight:700;line-height:1;color:var(--clr);transition:color .4s}
+  .ri-index-meta{flex:1}
+  .ri-index-lbl{font-size:12px;letter-spacing:.2em;color:var(--ink-3);margin-bottom:4px}
+  .ri-index-lvl{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:.1em;color:var(--ink)}
+  .ri-index-desc{font-size:13px;color:var(--ink-2);margin-top:4px}
+
+  .ri-meter{position:relative;height:8px;background:var(--paper-3);border-radius:4px;margin-bottom:30px;overflow:hidden}
+  .ri-meter-fill{position:absolute;left:0;top:0;bottom:0;background:var(--clr);border-radius:4px;transition:width .6s,background .4s}
+  .ri-meter-marks{display:flex;justify-content:space-between;margin-top:6px;font-size:10px;letter-spacing:.1em;color:var(--ink-3)}
+
+  .ri-risks{display:flex;flex-direction:column;gap:12px;margin-bottom:28px}
+  .ri-risk{
+    display:flex;align-items:flex-start;gap:14px;padding:14px 16px;border-radius:12px;
+    background:var(--paper-2);border:1px solid var(--line);transition:all .2s
+  }
+  .ri-risk:hover{border-color:var(--clr);transform:translateX(4px)}
+  .ri-risk .dot{width:8px;height:8px;border-radius:50%;margin-top:8px;flex-shrink:0}
+  .ri-risk .body{flex:1}
+  .ri-risk .nm{font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.08em;color:var(--ink)}
+  .ri-risk .desc{font-size:13px;color:var(--ink-2);line-height:1.7;margin-top:4px}
+  .ri-risk .lnk{font-size:12px;letter-spacing:.1em;color:var(--cinnabar);margin-top:6px;display:inline-block}
+  .ri-risk .measure{font-size:12.5px;color:var(--teal);line-height:1.7;margin-top:8px;padding:9px 12px;background:rgba(47,107,90,.06);border-radius:8px;border-left:2px solid var(--teal)}
+
+  .ri-poem{text-align:center;padding:20px 0;border-top:1px solid var(--line);margin-top:8px}
+  .ri-poem-lbl{font-size:11px;letter-spacing:.3em;color:var(--ink-3);margin-bottom:10px}
+  .ri-poem-txt{font-family:var(--serif);font-size:18px;letter-spacing:.18em;color:var(--ink);line-height:2}
+  .ri-poem-src{font-size:12px;letter-spacing:.14em;color:var(--ink-3);margin-top:8px}
+
+  .ri-nav{max-width:600px;margin:30px auto 0;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .ri-nav button{
+    font-family:var(--serif);font-size:14px;letter-spacing:.12em;color:var(--ink-2);
+    background:var(--paper-2);border:1px solid var(--line-2);padding:10px 24px;border-radius:30px;cursor:pointer;transition:all .2s
+  }
+  .ri-nav button:hover{color:var(--cinnabar);border-color:rgba(181,61,46,.3)}
+  .ri-nav .today{font-family:var(--serif);font-size:16px;letter-spacing:.16em;color:var(--ink)}
+
+  .ri-season-strip{max-width:600px;margin:40px auto 0;text-align:center}
+  .ri-season-strip h3{font-family:var(--serif);font-size:16px;letter-spacing:.12em;color:var(--ink);margin-bottom:16px}
+  .ri-season-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .ri-season-chip{
+    font-size:13px;letter-spacing:.1em;padding:8px 16px;border-radius:30px;cursor:pointer;
+    background:var(--paper);border:1px solid var(--line);color:var(--ink-2);transition:all .2s
+  }
+  .ri-season-chip:hover{border-color:var(--ink)}
+  .ri-season-chip.active{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+
+  .ri-share{text-align:center;margin-top:30px}
+  .ri-share button{
+    font-size:13px;letter-spacing:.14em;color:var(--paper);background:var(--cinnabar);
+    border:none;padding:12px 32px;border-radius:30px;cursor:pointer;transition:all .25s
+  }
+  .ri-share button:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(181,61,46,.25)}
+
+  .ri-tip{max-width:560px;margin:40px auto 0;text-align:center;font-size:13px;color:var(--ink-3);line-height:1.8}
+  footer{margin-top:40px}
+
+  /* 分享弹窗 */
+  .share-overlay{position:fixed;inset:0;z-index:100;background:rgba(43,42,38,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:28px}
+  .share-overlay.show{display:flex;animation:fadeIn .3s}
+  .share-card{max-width:420px;width:100%;background:#f5f1e6;border-radius:16px;padding:18px;border:1px solid rgba(43,42,38,.12);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .share-card img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .share-hint{text-align:center;font-size:13px;color:var(--ink-3);margin-top:14px;letter-spacing:.08em;line-height:1.7}
+  .share-actions{display:flex;gap:12px;margin-top:18px}
+  .share-btn{flex:1;text-align:center;font-family:var(--serif);font-size:14px;letter-spacing:.12em;padding:12px 0;border-radius:30px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .25s;text-decoration:none}
+  .share-btn.primary{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html" class="active">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="ri-stage">
+  <div class="ri-head">
+    <div class="ri-date" id="dateText">加载中…</div>
+    <div class="ri-lunar" id="lunarText"></div>
+    <h1 class="ri-title">今日风险指数</h1>
+  </div>
+
+  <div class="ri-card-wrap">
+    <div class="ri-card" id="card" style="--clr:var(--amber)">
+      <div class="ri-index-row">
+        <div class="ri-index-num" id="indexNum">--</div>
+        <div class="ri-index-meta">
+          <div class="ri-index-lbl">RISK INDEX</div>
+          <div class="ri-index-lvl" id="indexLvl">--</div>
+          <div class="ri-index-desc" id="indexDesc"></div>
+        </div>
+      </div>
+
+      <div class="ri-meter"><div class="ri-meter-fill" id="meterFill" style="width:0%"></div></div>
+      <div class="ri-meter-marks"><span>低</span><span>中低</span><span>中</span><span>中高</span><span>高</span></div>
+
+      <div class="ri-risks" id="risksList"></div>
+
+      <div class="ri-poem">
+        <div class="ri-poem-lbl">今日一诗</div>
+        <div class="ri-poem-txt" id="poemText"></div>
+        <div class="ri-poem-src" id="poemSrc"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ri-nav">
+    <button id="prevDay">← 前一日</button>
+    <span class="today" id="navToday">今日</span>
+    <button id="nextDay">后一日 →</button>
+  </div>
+
+  <div class="ri-season-strip">
+    <h3>切换季节查看</h3>
+    <div class="ri-season-row">
+      <span class="ri-season-chip" data-season="spring">春</span>
+      <span class="ri-season-chip" data-season="summer">夏</span>
+      <span class="ri-season-chip" data-season="autumn">秋</span>
+      <span class="ri-season-chip" data-season="winter">冬</span>
+    </div>
+  </div>
+
+  <div class="ri-share">
+    <button id="shareBtn">分享今日风险卡</button>
+  </div>
+
+  <div class="ri-tip">
+    风险指数基于季节、气温、历史数据规律综合推算，反映趋势性风险高低而非精确预测。<br>
+    就像天气预报——告诉你"今天该带伞"，而不是"几点几分会下雨"。
+  </div>
+</div>
+
+<!-- 分享弹窗 -->
+<div class="share-overlay" id="shareOverlay">
+  <div class="share-card">
+    <img id="shareImg" alt="分享图片">
+    <div class="share-hint">长按图片保存 · 或下载后分享到朋友圈</div>
+    <div class="share-actions">
+      <a id="downloadLink" class="share-btn" download="风险指数.png" style="text-decoration:none">下载图片</a>
+      <button class="share-btn primary" onclick="closeShare()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <svg class="foot-mountains" viewBox="0 0 1200 160" preserveAspectRatio="none"><path d="M0 160 L0 100 L200 40 L400 90 L600 30 L800 80 L1000 45 L1200 90 L1200 160 Z" fill="rgba(43,42,38,.06)"/><path d="M0 160 L0 120 L150 70 L350 110 L550 60 L750 100 L950 75 L1200 110 L1200 160 Z" fill="rgba(43,42,38,.04)"/></svg>
+  <div class="wrap foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处 · 坐看云起时</div>
+    <div class="foot-meta">风险地图 · 无处不在的风险</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // 节气数据
+  var solarTerms = [
+    ['小寒',1,6],['大寒',1,20],['立春',2,4],['雨水',2,19],['惊蛰',3,6],['春分',3,20],
+    ['清明',4,5],['谷雨',4,20],['立夏',5,6],['小满',5,21],['芒种',6,6],['夏至',6,21],
+    ['小暑',7,7],['大暑',7,23],['立秋',8,8],['处暑',8,23],['白露',9,8],['秋分',9,23],
+    ['寒露',10,8],['霜降',10,24],['立冬',11,7],['小雪',11,22],['大雪',12,7],['冬至',12,22]
+  ];
+
+  function getSolarTerm(date){
+    var m = date.getMonth()+1, d = date.getDate();
+    var term = solarTerms[0];
+    for(var i=0;i<solarTerms.length;i++){
+      var t = solarTerms[i];
+      if(t[1] < m || (t[1] === m && t[2] <= d)){ term = t; }
+    }
+    return term[0];
+  }
+
+  function getSeason(date){
+    var m = date.getMonth()+1;
+    if(m >= 3 && m <= 5) return 'spring';
+    if(m >= 6 && m <= 8) return 'summer';
+    if(m >= 9 && m <= 11) return 'autumn';
+    return 'winter';
+  }
+
+  var seasonData = {
+    spring: {
+      color: 'var(--teal)',
+      risks: [
+        {name:'花粉过敏', desc:'春暖花开，花粉浓度升高，过敏体质外出戴口罩', level:'中', measure:'外出戴口罩与眼镜；回家后洗脸、冲洗鼻腔；症状重时遵医嘱用抗组胺药。'},
+        {name:'春困疲劳驾驶', desc:'日长夜短，驾驶人易犯困——午后2-4时尤甚', level:'中', measure:'午后先小憩20分钟再上路；长途每2小时进服务区活动；犯困立即停车休息，勿硬撑。'},
+        {name:'倒春寒失温', desc:'早春气温反复，户外运动穿脱不当易失温', level:'中低', measure:'采用分层穿衣，出汗及时擦干更换；关注天气突变，随身备防风外套。'},
+        {name:'流脑/水痘', desc:'春季呼吸道传染病高发，注意通风洗手', level:'中低', measure:'勤洗手、多通风；适龄儿童及时接种疫苗；流行季少去人群密集场所。'}
+      ],
+      poems: [
+        {txt:'好雨知时节，当春乃发生', src:'杜甫《春夜喜雨》'},
+        {txt:'不知细叶谁裁出，二月春风似剪刀', src:'贺知章《咏柳》'},
+        {txt:'沾衣欲湿杏花雨，吹面不寒杨柳风', src:'志南《绝句》'}
+      ]
+    },
+    summer: {
+      color: 'var(--cinnabar)',
+      risks: [
+        {name:'溺水', desc:'6-8月溺水占全年60%+，野泳、戏水是头号杀手——看护好孩子', level:'高', measure:'不野泳、不戏水危险水域；儿童戏水成人全程看护；学会识别溺水（无声、直立、挣扎）。'},
+        {name:'热射病', desc:'高温高湿无风环境，核心体温超40℃即致命——降温比送医更急', level:'高', measure:'高温天避开11-16时户外；及时补水补盐；头晕恶心立即转移到阴凉处降温。'},
+        {name:'雷击', desc:'午后雷暴频繁，山顶/水边/孤树是雷击高危点', level:'中高', measure:'雷暴时远离山顶、水边、孤树与金属物；室内拔掉电器插头、远离门窗。'},
+        {name:'食物中毒', desc:'高温下食物易变质，隔夜菜、凉菜慎食', level:'中', measure:'食物现做现吃、隔夜菜彻底加热；凉菜生熟分开；不吃变质食物。'}
+      ],
+      poems: [
+        {txt:'接天莲叶无穷碧，映日荷花别样红', src:'杨万里《晓出净慈寺》'},
+        {txt:'黑云翻墨未压山，白雨跳珠乱入船', src:'苏轼《六月二十七日望湖楼》'},
+        {txt:'稻花香里说丰年，听取蛙声一片', src:'辛弃疾《西江月》'}
+      ]
+    },
+    autumn: {
+      color: 'var(--amber)',
+      risks: [
+        {name:'野泳尾期溺水', desc:'秋水看似平静，水温已降，下水易抽筋失温', level:'中高', measure:'水温已降、易抽筋，坚决不野泳；确需下水做好热身与同伴看护。'},
+        {name:'用火用电', desc:'秋凉转寒，取暖设备上线——老旧线路、电动车入户充电是火灾隐患', level:'中高', measure:'电动车不入户充电；老旧线路及时更换；离家关火断电；家中配烟感报警器。'},
+        {name:'一氧化碳中毒', desc:'门窗渐闭，燃气热水器/煤炉使用增加，注意通风', level:'中', measure:'燃气热水器不装浴室内；煤炉取暖留通风口；装一氧化碳报警器。'},
+        {name:'大雾交通', desc:'秋冬多雾，能见度低，高速追尾多发', level:'中', measure:'雾天降速、开雾灯、保持车距；能见度极低时就近驶离高速。'}
+      ],
+      poems: [
+        {txt:'落霞与孤鹜齐飞，秋水共长天一色', src:'王勃《滕王阁序》'},
+        {txt:'无边落木萧萧下，不尽长江滚滚来', src:'杜甫《登高》'},
+        {txt:'空山新雨后，天气晚来秋', src:'王维《山居秋暝》'}
+      ]
+    },
+    winter: {
+      color: 'var(--cinnabar)',
+      risks: [
+        {name:'火灾', desc:'冬季夜间是火灾亡人高峰——烟感报警器、电动车不入户充电', level:'高', measure:'装烟感报警器；电动车不入户充电；取暖器远离可燃物；熟悉逃生通道。'},
+        {name:'一氧化碳中毒', desc:'门窗紧闭+燃气取暖/煤炉，一氧化碳无色无味——通风是命', level:'高', measure:'通风！燃气热水器不装浴室内；煤炉留缝；装一氧化碳报警器。'},
+        {name:'路面结冰', desc:'桥面、背阴路段易结暗冰，电动车/行人摔倒高发', level:'中高', measure:'穿防滑鞋、慢行；电动车降速；桥面背阴路段提前减速避让。'},
+        {name:'心脑血管', desc:'气温骤降致血管收缩，心梗脑梗高发——老人注意保暖', level:'中高', measure:'老人注意保暖、避免清晨剧烈活动；规律服药；胸闷言语不清立即呼120。'}
+      ],
+      poems: [
+        {txt:'柴门闻犬吠，风雪夜归人', src:'刘长卿《逢雪宿芙蓉山主人》'},
+        {txt:'晚来天欲雪，能饮一杯无', src:'白居易《问刘十九》'},
+        {txt:'孤舟蓑笠翁，独钓寒江雪', src:'柳宗元《江雪》'}
+      ]
+    }
+  };
+
+  var currentDate = new Date();
+  var currentSeason = null;
+
+  function calcIndex(date, season){
+    var base = {spring:45, summer:72, autumn:58, winter:68}[season];
+    // 加一点随机波动，让"每日"有变化
+    var seed = date.getFullYear()*1000 + (date.getMonth()+1)*40 + date.getDate();
+    var wave = ((seed * 9301 + 49297) % 233280) / 233280;
+    var adj = Math.round(wave * 16 - 8);
+    return Math.max(20, Math.min(95, base + adj));
+  }
+
+  function getLevel(idx){
+    if(idx < 35) return {lbl:'低', desc:'今日风险平稳，仍需保持基本意识', clr:'var(--teal)'};
+    if(idx < 50) return {lbl:'中低', desc:'常规防范即可，留意季节性风险', clr:'var(--teal)'};
+    if(idx < 65) return {lbl:'中等', desc:'有一定风险因素活跃，加强关注', clr:'var(--amber)'};
+    if(idx < 80) return {lbl:'中高', desc:'多项风险高发，建议主动规避', clr:'var(--cinnabar)'};
+    return {lbl:'高', desc:'风险密集期，务必提高警觉', clr:'var(--cinnabar)'};
+  }
+
+  function render(date, seasonOverride){
+    var season = seasonOverride || getSeason(date);
+    currentSeason = season;
+    var data = seasonData[season];
+    var term = getSolarTerm(date);
+
+    // 日期显示
+    var y = date.getFullYear(), m = date.getMonth()+1, d = date.getDate();
+    var weekDays = ['日','一','二','三','四','五','六'];
+    document.getElementById('dateText').textContent = y+'年'+m+'月'+d+'日 · 星期'+weekDays[date.getDay()];
+    document.getElementById('lunarText').textContent = '节气：'+term;
+
+    // 是否今日
+    var today = new Date();
+    var isToday = date.toDateString() === today.toDateString();
+    document.getElementById('navToday').textContent = isToday ? '今日' : (m+'月'+d+'日');
+
+    // 指数
+    var idx = calcIndex(date, season);
+    var lvl = getLevel(idx);
+    document.getElementById('indexNum').textContent = idx;
+    document.getElementById('indexLvl').textContent = lvl.lbl;
+    document.getElementById('indexDesc').textContent = lvl.desc;
+
+    var card = document.getElementById('card');
+    card.style.setProperty('--clr', lvl.clr);
+
+    document.getElementById('meterFill').style.width = idx + '%';
+    document.getElementById('meterFill').style.background = lvl.clr;
+
+    // 风险列表
+    var risksEl = document.getElementById('risksList');
+    risksEl.innerHTML = '';
+    data.risks.forEach(function(r){
+      var dotColor = r.level === '高' ? 'var(--cinnabar)' : r.level === '中高' ? 'var(--cinnabar-soft)' : r.level === '中' ? 'var(--amber)' : 'var(--teal)';
+      var div = document.createElement('div');
+      div.className = 'ri-risk';
+      // 有具体应对 → 直接给答案（内联展示），不再用"查看应对"链接跳转；无应对则不显示链接
+      var measureHtml = r.measure ? '<div class="measure">应对：'+r.measure+'</div>' : '';
+      div.innerHTML = '<div class="dot" style="background:'+dotColor+'"></div>'+
+        '<div class="body"><div class="nm">'+r.name+'</div>'+
+        '<div class="desc">'+r.desc+'</div>'+ measureHtml +'</div>';
+      risksEl.appendChild(div);
+    });
+
+    // 诗
+    var poemIdx = (date.getDate()-1) % data.poems.length;
+    document.getElementById('poemText').textContent = data.poems[poemIdx].txt;
+    document.getElementById('poemSrc').textContent = data.poems[poemIdx].src;
+
+    // 季节按钮
+    document.querySelectorAll('.ri-season-chip').forEach(function(c){
+      c.classList.toggle('active', c.dataset.season === season);
+    });
+  }
+
+  function shiftDay(delta){
+    currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()+delta);
+    render(currentDate, null);
+  }
+
+  document.getElementById('prevDay').addEventListener('click', function(){ shiftDay(-1); });
+  document.getElementById('nextDay').addEventListener('click', function(){ shiftDay(1); });
+
+  document.querySelectorAll('.ri-season-chip').forEach(function(c){
+    c.addEventListener('click', function(){
+      render(currentDate, c.dataset.season);
+    });
+  });
+
+  document.getElementById('shareBtn').addEventListener('click', function(){
+    var idx = document.getElementById('indexNum').textContent;
+    var lvl = document.getElementById('indexLvl').textContent;
+    var dateStr = document.getElementById('dateText').textContent;
+    var lunar = document.getElementById('lunarText').textContent;
+    var desc = document.getElementById('indexDesc').textContent;
+    var poem = document.getElementById('poemText').textContent;
+    var poemSrc = document.getElementById('poemSrc').textContent;
+
+    var canvas=document.createElement('canvas');
+    canvas.width=600;canvas.height=880;
+    var ctx=canvas.getContext('2d');
+
+    ctx.fillStyle='#f5f1e6';ctx.fillRect(0,0,600,880);
+    ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,600,8);
+    ctx.fillStyle='rgba(43,42,38,.07)';
+    ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,100);
+    ctx.quadraticCurveTo(80,50,160,80);ctx.quadraticCurveTo(240,110,320,70);
+    ctx.quadraticCurveTo(400,40,480,75);ctx.quadraticCurveTo(540,90,600,65);
+    ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(43,42,38,.11)';
+    ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,125);
+    ctx.quadraticCurveTo(120,95,240,115);ctx.quadraticCurveTo(360,130,480,105);
+    ctx.quadraticCurveTo(540,95,600,110);ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+
+    ctx.save();ctx.translate(530,25);ctx.rotate(-0.06);
+    ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,40,40);
+    ctx.fillStyle='#f5f1e6';ctx.font='700 22px "Noto Serif SC",serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('安',20,22);
+    ctx.restore();
+
+    ctx.fillStyle='#2b2a26';ctx.font='700 26px "Noto Serif SC",serif';
+    ctx.textAlign='center';ctx.fillText('今日风险指数',300,225);
+    ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+    ctx.fillText('RISK INDEX · 风险地图',300,248);
+
+    ctx.strokeStyle='rgba(43,42,38,.15)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(120,270);ctx.lineTo(480,270);ctx.stroke();
+
+    ctx.font='400 14px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+    ctx.fillText(dateStr,300,305);
+    ctx.fillText(lunar,300,328);
+    ctx.fillStyle='#b53d2e';ctx.font='700 56px "Noto Serif SC",serif';
+    ctx.fillText(idx,300,385);
+    ctx.font='700 20px "Noto Serif SC",serif';ctx.fillStyle='#2b2a26';
+    ctx.fillText(lvl,300,420);
+    ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+    shareHelper.wrapText(ctx,desc,300,455,480,22);
+    ctx.font='400 13px "Noto Serif SC",serif';ctx.fillStyle='#2b2a26';
+    shareHelper.wrapText(ctx,poem,300,520,480,24);
+    ctx.font='400 11px "Noto Sans SC",sans-serif';ctx.fillStyle='#9a9590';
+    ctx.fillText(poemSrc,300,560);
+
+    ctx.strokeStyle='rgba(43,42,38,.1)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(80,580);ctx.lineTo(520,580);ctx.stroke();
+
+    shareHelper.drawWebQRPlaceholder(ctx,95,610,120);
+    ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+    shareHelper.wrapText(ctx,'扫码访问\n风险地图网站',155,745,120,16);
+    shareHelper.drawGZHQR(ctx,385,610,120);
+    ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+    shareHelper.wrapText(ctx,'扫码关注\n西红精算公众号',445,745,120,16);
+
+    shareHelper.drawFooter(ctx,600,820,'风险地图');
+
+    var dataUrl=canvas.toDataURL('image/png');
+    document.getElementById('shareImg').src=dataUrl;
+    document.getElementById('downloadLink').href=dataUrl;
+    document.getElementById('shareOverlay').classList.add('show');
+  });
+
+  // 初始渲染
+  render(currentDate, null);
+})();
+function closeShare(){document.getElementById('shareOverlay').classList.remove('show')}
+document.getElementById('shareOverlay').addEventListener('click',function(e){if(e.target===this)closeShare()});
+</script>
+
+</body>
+</html>

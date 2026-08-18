@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>看见风险 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="assets/share-helper.js"></script>
+<style>
+  .kj-stage{padding:50px 24px 80px}
+  .kj-head{text-align:center;margin-bottom:34px}
+  .kj-head h1{font-family:var(--serif);font-size:clamp(28px,5vw,44px);letter-spacing:.14em;color:var(--ink)}
+  .kj-head .sub{margin-top:12px;font-size:14px;color:var(--ink-2);letter-spacing:.2em}
+  .kj-head .desc{margin-top:10px;font-size:13px;color:var(--ink-3);max-width:580px;margin:10px auto 0;line-height:1.8}
+
+  .kj-tag{display:inline-block;font-size:11px;letter-spacing:.1em;padding:3px 10px;border-radius:20px;background:rgba(181,61,46,.07);color:var(--cinnabar);border:1px solid rgba(181,61,46,.18);margin-bottom:10px}
+
+  .kj-sec{max-width:960px;margin:0 auto 46px}
+  .kj-sec-title{font-family:var(--serif);font-size:22px;letter-spacing:.1em;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;gap:10px}
+  .kj-sec-title .num{width:30px;height:30px;border-radius:50%;background:var(--cinnabar);color:var(--paper);display:grid;place-items:center;font-size:14px;flex:none}
+  .kj-sec-desc{font-size:13px;color:var(--ink-3);line-height:1.8;margin-bottom:18px}
+  .kj-note{font-size:11px;color:var(--ink-3);margin-top:10px;letter-spacing:.04em}
+
+  .kj-chart-card{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:16px;padding:24px 22px}
+  .kj-chart-wrap{position:relative;height:340px}
+  @media(max-width:560px){.kj-chart-wrap{height:300px}}
+
+  .kj-grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  @media(max-width:820px){.kj-grid2{grid-template-columns:1fr}}
+
+  /* 翻转场景卡 */
+  .kj-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:820px){.kj-cards{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.kj-cards{grid-template-columns:1fr}}
+  .kj-card{height:230px;perspective:1000px;cursor:pointer}
+  .kj-card-inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+  .kj-card.flipped .kj-card-inner{transform:rotateY(180deg)}
+  .kj-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:20px;display:flex;flex-direction:column;border:1px solid var(--line)}
+  .kj-front{background:rgba(255,255,255,.6);align-items:center;justify-content:center;text-align:center;gap:10px}
+  .kj-front .kj-emoji{font-size:40px;line-height:1}
+  .kj-front .kj-scene{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--ink);letter-spacing:.06em}
+  .kj-front .kj-tip2{font-size:12px;color:var(--ink-3);letter-spacing:.16em}
+  .kj-front .kj-flip-hint{position:absolute;bottom:14px;font-size:11px;color:var(--cinnabar);letter-spacing:.1em}
+  .kj-back{background:linear-gradient(180deg,rgba(181,61,46,.06),rgba(255,255,255,.5));transform:rotateY(180deg);gap:8px;justify-content:center}
+  .kj-back .kj-risk{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--cinnabar);letter-spacing:.06em}
+  .kj-back .kj-row{font-size:12px;color:var(--ink-2);line-height:1.5}
+  .kj-back .kj-row b{color:var(--ink)}
+  .kj-back .kj-advice{margin-top:4px;font-size:12px;color:var(--teal);background:rgba(47,107,90,.06);border-radius:8px;padding:7px 10px;line-height:1.5}
+  .kj-back .kj-flip-hint{position:absolute;bottom:12px;right:14px;font-size:11px;color:var(--ink-3)}
+
+  /* 痛点对比 */
+  .kj-compare{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:640px){.kj-compare{grid-template-columns:1fr}}
+  .kj-comp{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .kj-comp.no{border-color:rgba(181,61,46,.3);background:linear-gradient(180deg,rgba(181,61,46,.05),rgba(255,255,255,.4))}
+  .kj-comp.yes{border-color:rgba(47,107,90,.3);background:linear-gradient(180deg,rgba(47,107,90,.05),rgba(255,255,255,.4))}
+  .kj-comp h3{font-family:var(--serif);font-size:17px;letter-spacing:.08em;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .kj-comp.no h3{color:var(--cinnabar)}
+  .kj-comp.yes h3{color:var(--teal)}
+  .kj-flow{font-size:13px;color:var(--ink-2);line-height:1.9}
+  .kj-flow .kf-line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .kj-flow .kf-line:last-child{border-bottom:none}
+  .kj-flow .kf-minus{color:var(--cinnabar)}
+  .kj-flow .kf-plus{color:var(--teal)}
+  .kj-flow .kf-strong{font-weight:700;font-family:var(--serif);font-size:15px}
+
+  .kj-actions{text-align:center;margin-top:10px}
+  .kj-btn{font-family:var(--serif);font-size:14px;letter-spacing:.16em;padding:12px 30px;border-radius:40px;cursor:pointer;border:none;background:var(--cinnabar);color:var(--paper);transition:all .25s;box-shadow:0 6px 20px rgba(181,61,46,.2)}
+  .kj-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(181,61,46,.3)}
+
+  .share-overlay{position:fixed;inset:0;z-index:100;background:rgba(43,42,38,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:28px}
+  .share-overlay.show{display:flex;animation:fadeIn .3s}
+  .share-card{max-width:420px;width:100%;background:#f5f1e6;border-radius:16px;padding:18px;border:1px solid rgba(43,42,38,.12);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .share-card img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .share-hint{text-align:center;font-size:13px;color:var(--ink-3);margin-top:14px;letter-spacing:.08em;line-height:1.7}
+  .share-actions{display:flex;gap:12px;margin-top:18px}
+  .share-btn{flex:1;text-align:center;font-family:var(--serif);font-size:14px;letter-spacing:.12em;padding:12px 0;border-radius:30px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .25s;text-decoration:none}
+  .share-btn.primary{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html" class="active">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="kj-stage">
+  <div class="kj-head">
+    <div class="kj-tag">保险中心 · 看见风险</div>
+    <h1>看 见 风 险</h1>
+    <div class="sub">把"万一"变成可看见的数字</div>
+    <div class="desc">风险不是用来吓人的——是用来被看见、被理解的。下面这些数字，是精算师眼里"随处可见的风险"。<br>更细的发生率曲线与事故原因构成，见 <a href="fashenglv.html" style="color:var(--cinnabar);text-decoration:underline">风险发生率</a>。<br>意外与重疾数据已引用《2021版意外表》、重疾经验表及国家卫健委 / 癌症中心权威口径，详见各模块标注。</div>
+  </div>
+
+  <!-- 一、意外发生率总览 -->
+  <div class="kj-sec">
+    <div class="kj-sec-title"><span class="num">壹</span>常见意外 · 分年龄段发生率</div>
+    <div class="kj-sec-desc">意外身故风险随年龄陡增：0–17 岁约 9/10 万，70–79 岁升至约 168/10 万，80 岁以上更破千。同年龄女性约为男性的 1/3。</div>
+    <div class="kj-chart-card">
+      <div class="kj-chart-wrap"><canvas id="accChart"></canvas></div>
+      <div class="kj-note">数据来源：《中国保险业意外伤害经验发生率表（2021）》个人普通意外身故发生率表（CA1，观察期 2015–2019），单位"每 10 万人年"。80 岁以上身故率破千、未在本图显示。</div>
+    </div>
+  </div>
+
+  <!-- 二、重疾双轴 -->
+  <div class="kj-sec">
+    <div class="kj-sec-title"><span class="num">贰</span>重疾专题 · 哪个病又常见又贵</div>
+    <div class="kj-sec-desc">左轴是年发生率（‰），右轴是平均医疗费用（万元）。一眼看出：恶性肿瘤不仅最常见，花费也最重。</div>
+    <div class="kj-chart-card">
+      <div class="kj-chart-wrap"><canvas id="ciChart"></canvas></div>
+      <div class="kj-note">数据来源：发生率参考《中国人身保险业重大疾病经验发生率表（2020）》量级（单位 ‰）；医疗费为国家卫健委 / 医保局统计口径（单位 万元）。具体产品以条款为准。</div>
+    </div>
+  </div>
+
+  <!-- 三、场景卡 -->
+  <div class="kj-sec">
+    <div class="kj-sec-title"><span class="num">叁</span>生活场景 · 翻开看风险</div>
+    <div class="kj-sec-desc">点开每张卡片，看一个生活片段背后藏着什么风险、年发生率多少、平均损失多大、该用什么保险接住。</div>
+    <div class="kj-cards" id="sceneCards"></div>
+    <div class="kj-note">场景与损失为公开示例、口径待核；保险建议为通用配置思路，不构成投保建议。</div>
+  </div>
+
+  <!-- 四、痛点对比 -->
+  <div class="kj-sec">
+    <div class="kj-sec-title"><span class="num">肆</span>同一场意外 · 有没有保险差多少</div>
+    <div class="kj-sec-desc">以"突发急性心肌梗塞（重疾）"为例——同样的病，现金流走向截然不同。</div>
+    <div class="kj-compare">
+      <div class="kj-comp no">
+        <h3>✕ 没有保险</h3>
+        <div class="kj-flow">
+          <div class="kf-line"><span>医疗费自付</span><span class="kf-minus kf-strong">− 10 万+</span></div>
+          <div class="kf-line"><span>康复期收入中断（约1年）</span><span class="kf-minus kf-strong">− 20 万</span></div>
+          <div class="kf-line"><span>家庭开支照旧</span><span class="kf-minus">− 持续</span></div>
+          <div class="kf-line"><span>家庭可动用储蓄</span><span class="kf-minus">↓↓</span></div>
+          <div class="kf-line" style="margin-top:6px"><span>结果</span><span class="kf-minus">掏空家底 · 拖累家人</span></div>
+        </div>
+      </div>
+      <div class="kj-comp yes">
+        <h3>✓ 有保险</h3>
+        <div class="kj-flow">
+          <div class="kf-line"><span>重疾险赔付（例 50 万）</span><span class="kf-plus kf-strong">+ 50 万</span></div>
+          <div class="kf-line"><span>百万医疗报销医疗费</span><span class="kf-plus">− 10 万→0</span></div>
+          <div class="kf-line"><span>收入补偿（重疾赔付）</span><span class="kf-plus">覆盖康复期</span></div>
+          <div class="kf-line"><span>家庭现金流</span><span class="kf-plus">基本不受影响</span></div>
+          <div class="kf-line" style="margin-top:6px"><span>结果</span><span class="kf-plus">安心疗养 · 家不被拖</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kj-actions">
+    <a class="kj-btn" href="fashenglv.html" style="text-decoration:none;display:inline-block">下一步：风险发生率 →</a>
+    <button class="kj-btn" onclick="shareResult()" style="background:var(--ink)">分享「看见风险」</button>
+  </div>
+</div>
+
+<!-- 分享弹窗 -->
+<div class="share-overlay" id="shareOverlay">
+  <div class="share-card">
+    <img id="shareImg" alt="分享图片">
+    <div class="share-hint">长按图片保存 · 或下载后分享到朋友圈</div>
+    <div class="share-actions">
+      <a id="downloadLink" class="share-btn" download="看见风险.png" style="text-decoration:none">下载图片</a>
+      <button class="share-btn primary" onclick="closeShare()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-mountains">
+    <svg viewBox="0 0 1120 160" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0 160 L0 100 Q140 40 280 80 Q420 20 560 70 Q700 30 840 75 Q980 25 1120 80 L1120 160Z" fill="rgba(43,42,38,.06)"/><path d="M0 160 L0 120 Q200 70 400 100 Q600 50 800 95 Q1000 60 1120 100 L1120 160Z" fill="rgba(43,42,38,.04)"/></svg>
+  </div>
+  <div class="foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处 · 坐看云起时</div>
+    <div class="foot-meta">生活安好 · 出行安好 · 岁月安好</div>
+  </div>
+</footer>
+
+<script>
+// ===== 权威参考：意外身故分年龄（2021版意外表 CA1）=====
+var accData=[
+  {name:'0-17岁',m:11.1,f:6.1},
+  {name:'18-39岁',m:24.4,f:6.9},
+  {name:'40-59岁',m:57.3,f:20.2},
+  {name:'60-69岁',m:119.2,f:56.2},
+  {name:'70-79岁',m:207.4,f:128.7}
+];
+var ciData=[
+  {name:'恶性肿瘤',rate:3.0,cost:12},
+  {name:'脑中风后遗症',rate:1.5,cost:10},
+  {name:'急性心肌梗塞',rate:1.2,cost:6},
+  {name:'冠状动脉搭桥',rate:0.5,cost:20},
+  {name:'良性脑肿瘤',rate:0.4,cost:15},
+  {name:'终末期肾病',rate:0.3,cost:9},
+  {name:'重大器官移植',rate:0.1,cost:50},
+  {name:'深度昏迷',rate:0.05,cost:40}
+];
+var scenes=[
+  {emoji:'🚗',scene:'周末自驾出游',risk:'道路交通事故',rate:'年致死率约 14/10万（中老年更高）',loss:'车损人伤，数十万',advice:'意外险 + 医疗险 + 足额车险'},
+  {emoji:'🌊',scene:'一家老小海边游',risk:'溺水',rate:'0-9 岁普通意外身故中占比约 39.7%',loss:'生命与救援成本',advice:'专人看护 + 意外险'},
+  {emoji:'💻',scene:'熬夜赶项目',risk:'急性心肌梗塞（重疾）',rate:'年发生率约 1.2‰',loss:'平均医疗费约 18 万',advice:'重疾险 + 医疗险（早投）'},
+  {emoji:'🧓',scene:'父母独居',risk:'跌倒致骨折',rate:'60 岁以上普通意外身故中跌倒 >50%',loss:'医疗费 5–15 万',advice:'老年意外险 + 骨折津贴'},
+  {emoji:'🏔️',scene:'网红探险打卡',risk:'跌落 / 失温',rate:'户外活动高发',loss:'救援+医疗',advice:'专项意外 + 应急救援'},
+  {emoji:'🩺',scene:'体检报告异常',risk:'恶性肿瘤（重疾）',rate:'年新发约 482 万例',loss:'全程治疗常超 10 万',advice:'趁健康投保重疾险'}
+];
+
+// ===== 图表 =====
+Chart.defaults.font.family="'Noto Sans SC',sans-serif";
+Chart.defaults.color='#6b6660';
+new Chart(document.getElementById('accChart'),{
+  type:'bar',
+  data:{
+    labels:accData.map(function(d){return d.name;}),
+    datasets:[
+      {label:'男性（每10万人）',data:accData.map(function(d){return d.m;}),backgroundColor:'rgba(181,61,46,.78)',borderRadius:5},
+      {label:'女性（每10万人）',data:accData.map(function(d){return d.f;}),backgroundColor:'rgba(47,107,90,.7)',borderRadius:5}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{boxWidth:12}},tooltip:{callbacks:{label:function(c){return c.dataset.label+'：'+c.parsed.y+' / 10万'}}}},
+    scales:{x:{grid:{display:false}},y:{title:{display:true,text:'每 10 万人年意外身故数'},grid:{color:'rgba(43,42,38,.06)'},beginAtZero:true}}}
+});
+
+new Chart(document.getElementById('ciChart'),{
+  type:'bar',
+  data:{
+    labels:ciData.map(function(d){return d.name;}),
+    datasets:[
+      {label:'年发生率（‰）',data:ciData.map(function(d){return d.rate;}),backgroundColor:'rgba(181,61,46,.7)',borderRadius:5,yAxisID:'y',order:2},
+      {label:'平均医疗费用（万元）',type:'line',data:ciData.map(function(d){return d.cost;}),borderColor:'rgba(47,107,90,.9)',backgroundColor:'rgba(47,107,90,.9)',borderWidth:2,pointRadius:4,yAxisID:'y1',order:1,tension:.3}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{boxWidth:12}}},
+    scales:{
+      y:{position:'left',title:{display:true,text:'发生率 ‰'},grid:{color:'rgba(43,42,38,.06)'}},
+      y1:{position:'right',title:{display:true,text:'医疗费 万元'},grid:{display:false}}
+    }}
+});
+
+// ===== 场景卡 =====
+var scHtml='';
+scenes.forEach(function(s,i){
+  scHtml+=
+    '<div class="kj-card" onclick="flip('+i+')">'+
+      '<div class="kj-card-inner">'+
+        '<div class="kj-face kj-front">'+
+          '<div class="kj-emoji">'+s.emoji+'</div>'+
+          '<div class="kj-scene">'+s.scene+'</div>'+
+          '<div class="kj-tip2">点开看风险</div>'+
+          '<div class="kj-flip-hint">↻ 翻面</div>'+
+        '</div>'+
+        '<div class="kj-face kj-back">'+
+          '<div class="kj-risk">'+s.risk+'</div>'+
+          '<div class="kj-row">年发生率：<b>'+s.rate+'</b></div>'+
+          '<div class="kj-row">平均损失：<b>'+s.loss+'</b></div>'+
+          '<div class="kj-advice">建议：'+s.advice+'</div>'+
+          '<div class="kj-flip-hint">↻ 翻回</div>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+});
+document.getElementById('sceneCards').innerHTML=scHtml;
+
+function flip(i){
+  document.querySelectorAll('.kj-card')[i].classList.toggle('flipped');
+}
+
+// ===== 分享图 =====
+function shareResult(){
+  var canvas=document.createElement('canvas');
+  canvas.width=600;canvas.height=880;
+  var ctx=canvas.getContext('2d');
+
+  ctx.fillStyle='#f5f1e6';ctx.fillRect(0,0,600,880);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,600,8);
+  ctx.fillStyle='rgba(43,42,38,.07)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,100);
+  ctx.quadraticCurveTo(80,50,160,80);ctx.quadraticCurveTo(240,110,320,70);
+  ctx.quadraticCurveTo(400,40,480,75);ctx.quadraticCurveTo(540,90,600,65);
+  ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(43,42,38,.11)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,125);
+  ctx.quadraticCurveTo(120,95,240,115);ctx.quadraticCurveTo(360,130,480,105);
+  ctx.quadraticCurveTo(540,95,600,110);ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+
+  ctx.save();ctx.translate(530,25);ctx.rotate(-0.06);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,40,40);
+  ctx.fillStyle='#f5f1e6';ctx.font='700 22px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('安',20,22);
+  ctx.restore();
+
+  ctx.fillStyle='#2b2a26';ctx.font='700 26px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.fillText('看 见 风 险',300,225);
+  ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('SEE THE RISK · 风险地图',300,248);
+
+  ctx.strokeStyle='rgba(43,42,38,.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(120,270);ctx.lineTo(480,270);ctx.stroke();
+
+  ctx.fillStyle='#2b2a26';ctx.font='400 14px "Noto Sans SC",sans-serif';
+  ctx.fillText('70–79 岁，每 10 万人中约',300,308);
+  ctx.font='700 36px "Noto Serif SC",serif';ctx.fillStyle='#b53d2e';
+  ctx.fillText('168 人',300,355);
+  ctx.font='400 14px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('因意外身故（数据来源：2021版意外表）',300,385);
+
+  ctx.font='400 14px "Noto Sans SC",sans-serif';ctx.fillStyle='#2b2a26';
+  shareHelper.wrapText(ctx,'风险不是用来吓人的，是用来被看见的。看见它，才能用保险把它接住——这正是一名精算师最想让你知道的。',300,440,460,22);
+
+  ctx.strokeStyle='rgba(43,42,38,.1)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(80,580);ctx.lineTo(520,580);ctx.stroke();
+
+  shareHelper.drawWebQRPlaceholder(ctx,95,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码访问\n风险地图网站',155,745,120,16);
+  shareHelper.drawGZHQR(ctx,385,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码关注\n西红精算公众号',445,745,120,16);
+
+  shareHelper.drawFooter(ctx,600,820,'风险地图');
+
+  var dataUrl=canvas.toDataURL('image/png');
+  document.getElementById('shareImg').src=dataUrl;
+  document.getElementById('downloadLink').href=dataUrl;
+  document.getElementById('shareOverlay').classList.add('show');
+}
+function closeShare(){document.getElementById('shareOverlay').classList.remove('show')}
+document.getElementById('shareOverlay').addEventListener('click',function(e){if(e.target===this)closeShare()});
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>急救闪卡 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .sk-stage{min-height:calc(100vh - 60px);padding:50px 28px 80px}
+  .sk-head{text-align:center;margin-bottom:36px}
+  .sk-head h1{font-family:var(--serif);font-size:clamp(28px,5vw,44px);letter-spacing:.14em;color:var(--ink)}
+  .sk-head .sub{margin-top:12px;font-size:14px;color:var(--ink-2);letter-spacing:.2em}
+  .sk-head .desc{margin-top:10px;font-size:13px;color:var(--ink-3);max-width:520px;margin-left:auto;margin-right:auto;line-height:1.8}
+
+  .sk-stats{display:flex;gap:20px;justify-content:center;margin-bottom:30px;flex-wrap:wrap}
+  .sk-stat{text-align:center;padding:12px 20px;border-radius:12px;background:rgba(255,255,255,.5);border:1px solid var(--line)}
+  .sk-stat .sk-stat-val{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--ink)}
+  .sk-stat .sk-stat-lbl{font-size:11px;color:var(--ink-3);letter-spacing:.14em;margin-top:4px}
+
+  .sk-card-area{max-width:600px;margin:0 auto;perspective:1200px}
+  .sk-card{position:relative;width:100%;min-height:360px;transition:transform .6s;transform-style:preserve-3d;cursor:pointer}
+  .sk-card.flipped{transform:rotateY(180deg)}
+  .sk-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;border:1px solid var(--line);padding:36px 30px;display:flex;flex-direction:column}
+  .sk-front{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(245,241,230,.5))}
+  .sk-back{background:linear-gradient(180deg,var(--paper-2),var(--paper));transform:rotateY(180deg)}
+
+  .sk-cat{font-size:11px;letter-spacing:.2em;color:var(--amber);margin-bottom:14px}
+  .sk-scenario-lbl{font-size:12px;letter-spacing:.16em;color:var(--ink-3);margin-bottom:10px}
+  .sk-scenario{font-family:var(--serif);font-size:20px;color:var(--ink);line-height:1.7;flex-grow:1;display:flex;align-items:center}
+  .sk-flip-hint{text-align:center;font-size:12px;color:var(--ink-3);letter-spacing:.14em;margin-top:14px}
+
+  .sk-steps-lbl{font-size:12px;letter-spacing:.16em;color:var(--cinnabar);margin-bottom:14px}
+  .sk-steps{flex-grow:1}
+  .sk-step{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start}
+  .sk-step-num{flex-shrink:0;width:24px;height:24px;border-radius:50%;background:var(--cinnabar);color:var(--paper);display:grid;place-items:center;font-size:12px;font-family:var(--serif);font-weight:700}
+  .sk-step-txt{font-size:14px;color:var(--ink);line-height:1.7}
+  .sk-step-txt b{color:var(--cinnabar)}
+  .sk-key{margin-top:16px;font-size:12px;color:var(--teal);line-height:1.6;padding:10px 14px;background:rgba(47,107,90,.06);border-radius:8px}
+
+  .sk-actions{display:flex;gap:14px;justify-content:center;margin-top:72px}
+  .sk-btn{font-family:var(--serif);font-size:15px;letter-spacing:.16em;padding:12px 32px;border-radius:40px;cursor:pointer;transition:all .25s;border:none;font-weight:500}
+  .sk-btn.remember{background:var(--teal);color:var(--paper)}
+  .sk-btn.remember:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(47,107,90,.3)}
+  .sk-btn.forget{background:var(--cinnabar);color:var(--paper)}
+  .sk-btn.forget:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(181,61,46,.3)}
+  .sk-btn:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none}
+
+  .sk-complete{text-align:center;padding:40px 20px;display:none}
+  .sk-complete.show{display:block}
+  .sk-complete h2{font-family:var(--serif);font-size:24px;color:var(--ink);margin-bottom:14px;letter-spacing:.1em}
+  .sk-complete p{font-size:14px;color:var(--ink-2);line-height:1.8;margin-bottom:24px}
+  .sk-restart{font-family:var(--serif);font-size:15px;letter-spacing:.16em;color:var(--paper);background:var(--cinnabar);border:none;padding:12px 32px;border-radius:40px;cursor:pointer;transition:all .25s}
+  .sk-restart:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(181,61,46,.3)}
+
+  .sk-prog-bar{max-width:600px;margin:0 auto 24px;height:6px;border-radius:3px;background:var(--paper-2);overflow:hidden}
+  .sk-prog-fill{height:100%;background:var(--cinnabar);border-radius:3px;transition:width .4s;width:0}
+  .sk-prog-text{text-align:center;font-size:12px;color:var(--ink-3);letter-spacing:.14em;margin-bottom:20px}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html" class="active">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="sk-stage">
+  <div class="sk-head">
+    <h1>急救闪卡</h1>
+    <div class="sub">间隔复习 · 学了不等于记得</div>
+    <div class="desc">急救知识最大的问题是"学了就忘"。用闪卡间隔复习法——<br>记得的卡片间隔拉长，不记得的立即重出。翻面看步骤，然后告诉它：你记得吗？</div>
+  </div>
+
+  <div class="sk-stats">
+    <div class="sk-stat"><div class="sk-stat-val" id="statTotal">0</div><div class="sk-stat-lbl">今日待复习</div></div>
+    <div class="sk-stat"><div class="sk-stat-val" id="statDone">0</div><div class="sk-stat-lbl">已复习</div></div>
+    <div class="sk-stat"><div class="sk-stat-val" id="statCorrect">0</div><div class="sk-stat-lbl">记得</div></div>
+    <div class="sk-stat"><div class="sk-stat-val" id="statWrong">0</div><div class="sk-stat-lbl">不记得</div></div>
+  </div>
+
+  <div class="sk-prog-bar"><div class="sk-prog-fill" id="progFill"></div></div>
+  <div class="sk-prog-text" id="progText">点击下方开始复习</div>
+
+  <div class="sk-card-area">
+    <div class="sk-card" id="card" style="display:none">
+      <div class="sk-face sk-front">
+        <div class="sk-cat" id="frontCat"></div>
+        <div class="sk-scenario-lbl">场景</div>
+        <div class="sk-scenario" id="frontScenario"></div>
+        <div class="sk-flip-hint">点击翻面看步骤</div>
+      </div>
+      <div class="sk-face sk-back">
+        <div class="sk-steps-lbl" id="backCat">急救步骤</div>
+        <div class="sk-steps" id="backSteps"></div>
+        <div class="sk-key" id="backKey"></div>
+      </div>
+    </div>
+
+    <div class="sk-actions" id="actions" style="display:none">
+      <button class="sk-btn forget" onclick="review(false)">不记得</button>
+      <button class="sk-btn remember" onclick="review(true)">记 得</button>
+    </div>
+
+    <div class="sk-complete" id="complete">
+      <h2>今日复习完成！</h2>
+      <p id="completeMsg">你完成了今天的急救闪卡复习。<br>急救知识是关键时刻能救命的肌肉记忆——坚持间隔复习，让它刻入大脑。</p>
+      <button class="sk-restart" onclick="startSession()">再来一轮</button>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:30px">
+    <button class="sk-btn remember" id="startBtn" onclick="startSession()">开始复习</button>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-mountains">
+    <svg viewBox="0 0 1120 160" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0 160 L0 100 Q140 40 280 80 Q420 20 560 70 Q700 30 840 75 Q980 25 1120 80 L1120 160Z" fill="rgba(43,42,38,.06)"/><path d="M0 160 L0 120 Q200 70 400 100 Q600 50 800 95 Q1000 60 1120 100 L1120 160Z" fill="rgba(43,42,38,.04)"/></svg>
+  </div>
+  <div class="foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处 · 坐看云起时</div>
+    <div class="foot-meta">生活安好 · 出行安好 · 岁月静好</div>
+  </div>
+</footer>
+
+<script>
+var cards=[
+  {id:0,cat:"气道梗阻",scenario:"餐桌上，一位成年人突然捂住脖子，面色涨红，说不出话来。",steps:["判断：能咳嗽吗？不能发声、不能呼吸=完全梗阻","站位：站到对方身后，一腿前伸插入对方两腿间","定位：一手握拳，拇指侧放于肚脐上方两指处","冲击：另一手包住拳头，快速向内向上冲击5次","重复：持续冲击直到异物排出或人失去意识","若失去意识：开始CPR，先做胸外按压"],"key":"这叫<b>海姆立克法</b>。黄金救援仅4-5分钟，记住手法能救命。"},
+  {id:1,cat:"气道梗阻",scenario:"一个1岁的婴儿吃果冻时突然堵住，面色发紫，哭不出声。",steps:["托住婴儿：面朝下趴在前臂上，手托下颌角支撑头部","拍背：掌根在两肩胛之间用力拍击5次","翻转：翻转婴儿面朝上，沿两乳头连线中点下方","胸压：用两指快速按压胸部5次","重复拍背+胸压直到排出","不要倒提拍背——脊柱损伤风险"],"key":"婴幼儿用<b>背部拍击+胸部按压</b>，不用成人的腹部冲击。"},
+  {id:2,cat:"心脏骤停",scenario:"一个人突然倒地，叫不醒，没有呼吸，没有脉搏。",steps:["确认环境安全，拍肩呼喊无反应","呼叫120并取AED（让别人去做）","定位：两乳头连线中点","按压：掌根放于定位点，双手交叠","深度：5-6cm，频率：100-120次/分钟","每30次按压配合2次人工呼吸","持续不中断直到AED到达或专业救援到场"],"key":"<b>中断超过10秒，冠脉灌注压力归零</b>。按压要持续不间断。"},
+  {id:3,cat:"烧烫伤",scenario:"厨房里，有人不小心被沸水烫伤了手臂，皮肤红肿起泡。",steps:["冲：立即用15-25°C流动冷水冲洗15分钟以上","脱：冲的同时小心脱去衣物，粘连处剪开保留","泡：继续冷水浸泡至疼痛明显减轻","盖：用清洁纱布轻轻覆盖创面","送：面积大于手掌或起泡严重，送医","不涂：不涂牙膏酱油酱油——增加感染影响判断"],"key":"<b>冷水冲洗是最关键的第一步</b>。不要冰敷——会造成冻伤。"},
+  {id:4,cat:"溺水",scenario:"有人从水中被救起，意识模糊，口鼻有水。",steps:["立即呼叫120","清理口鼻异物和积水（侧卧位轻拍背）","判断有无呼吸和脉搏","无呼吸有脉搏：人工呼吸","无呼吸无脉搏：立即CPR","即使恢复也必须送医——警惕二次溺水"],"key":"<b>不要倒背控水</b>——延误抢救时间且可能呕吐误吸。"},
+  {id:5,cat:"出血",scenario:"有人手臂被割伤，鲜血喷涌，喷射状出血。",steps:["判断：喷射状=动脉出血，需立即止血","直接压迫：用清洁布直接按压伤口","加压包扎：在压迫基础上加绷带","抬高：将伤肢抬高超过心脏","如止不住：在上臂上1/3处用止血带","记录止血带使用时间","每60分钟松开一次"],"key":"<b>直接压迫是最有效的止血法</b>。止血带是最后手段，要记时间。"},
+  {id:6,cat:"中暑",scenario:"户外高温作业后，有人头晕恶心、面色苍白、大量出汗后停止出汗。",steps:["转移到阴凉通风处","判断：有汗=先兆中暑；无汗高热=热射病（致命）","降温：解开衣物，冰袋放颈/腋/腹股沟","补水：清醒者少量饮含盐水","热射病：边降温边呼120","目标：30分钟内核心体温降至39°C以下"],"key":"<b>热射病降温比送医更急</b>——每延误10分钟，死亡率上升。"},
+  {id:7,cat:"触电",scenario:"有人触电倒地，电源仍然接通。",steps:["第一步：断电源！拉闸或用绝缘物挑开电线","切忌：徒手拉拽触电者——你会一起触电","断电后检查呼吸心跳","无呼吸无心跳：立即CPR","有呼吸：处理烧伤和摔伤","电击伤可能心律失常，即使表面无恙也应就医"],"key":"<b>先断电源再施救</b>。不断电施救等于自杀。"},
+  {id:8,cat:"一氧化碳中毒",scenario:"冬季，家人在密闭浴室洗浴后头晕恶心，面色潮红。",steps:["立即打开门窗通风","迅速将中毒者转移到空气新鲜处","解开衣领保持呼吸道通畅","判断意识和呼吸","无呼吸：立即人工呼吸和CPR","呼叫120","燃气热水器不装浴室内、取暖保持通风"],"key":"<b>无色无味</b>——中毒者常在不知不觉中失去意识。装一氧化碳报警器。"},
+  {id:9,cat:"跌倒",scenario:"老人在浴室滑倒，起不来，喊髋部疼痛。",steps:["不要急于扶起——先判断有无骨折","询问：哪里痛？能动吗？","怀疑骨折：不要移动，呼叫120","有出血：先止血","无骨折无出血：缓慢扶起，观察","预防：浴室防滑垫、扶手、夜灯"],"key":"<b>跌倒是老人伤害死亡首因</b>。预防成本极低——几块钱的防滑垫。"},
+  {id:10,cat:"动物咬伤",scenario:"被邻居家狗咬伤小腿，伤口不大但有出血。",steps:["立即肥皂水冲洗伤口15分钟","碘伏消毒伤口周围","不要缝合伤口（除面部外）","24小时内接种狂犬疫苗","三级暴露加打免疫球蛋白","观察咬人动物10天","发病即不治，但暴露后处置几乎100%可预防"],"key":"<b>致死率近100%</b>——但暴露后及时处置几乎100%可预防。"},
+  {id:11,cat:"毒蛇咬伤",scenario:"登山时被蛇咬伤小腿，两个牙痕，局部肿胀。",steps:["保持冷静，限制活动（降低毒液扩散速度","记清蛇样——拍照片最好","不要：不吸吮、不切口、不绑太紧","可用弹性绷带轻扎近心端","尽快送医注射抗蛇毒血清","不要饮酒、不要冰敷"],"key":"<b>抗蛇毒血清是唯一有效解药</b>。记清蛇样比记住蛇名重要。"},
+  {id:12,cat:"鼻出血",scenario:"孩子突然流鼻血，鲜血从鼻孔流出。",steps:["坐直，身体微微前倾","用拇指和食指捏住鼻翼（鼻头两侧软处","持续捏10-15分钟","同时冷水敷鼻根和前额","不要仰头——血液流向咽喉可能呛入气管","10分钟后仍不止：就医"],"key":"<b>不要仰头</b>。前倾低头捏鼻翼才是正确做法。"},
+  {id:13,cat:"扭伤",scenario:"下楼梯时崴脚，脚踝迅速肿胀疼痛。",steps:["立即停止活动","冰敷：用冰袋隔毛巾冷敷15-20分钟","加压：弹性绷带轻压包扎","抬高：伤肢抬高超过心脏","48小时内冷敷不热敷","48小时后热敷促进恢复","肿胀严重或不能负重：拍片排除骨折"],"key":"<b>先冷后热</b>——急性期48小时内冷敷消肿，之后热敷恢复。"},
+  {id:14,cat:"过敏休克",scenario:"有人被蜂蛰或吃海鲜后，突然全身起疹、呼吸困难。",steps:["判断：全身荨麻疹+呼吸困难=过敏性休克","立即呼叫120","如有肾上腺素自动注射器(EpiPen)：大腿外侧注射","让伤者平卧抬高下肢","保持呼吸道通畅","不要给口服药物——可能窒息"],"key":"<b>过敏性休克可在数分钟内致死</b>。有严重过敏史者应随身携带肾上腺素。"}
+];
+
+var progress={};
+try{progress=JSON.parse(localStorage.getItem('rm_shanka_progress')||'{}')}catch(e){progress={}}
+var sessionQueue=[];
+var sessionIdx=0;
+var sessionCorrect=0;
+var sessionWrong=0;
+var sessionDone=0;
+var today=new Date().toDateString();
+
+// 初始化进度
+cards.forEach(function(c){
+  if(!progress[c.id])progress[c.id]={interval:0,lastReview:null,correct:0,wrong:0};
+});
+
+// 检查哪些卡片需要复习
+function getDueCards(){
+  var due=[];
+  cards.forEach(function(c){
+    var p=progress[c.id];
+    if(!p.lastReview)due.push(c.id); // 新卡片
+    else{
+      var last=new Date(p.lastReview);
+      var days=Math.floor((new Date()-last)/(1000*60*60*24));
+      if(days>=p.interval)due.push(c.id);
+    }
+  });
+  // 如果没有到期的，全部复习（但不重复太久没看的优先）
+  if(due.length===0){
+    cards.forEach(function(c){due.push(c.id)});
+  }
+  return due;
+}
+
+function startSession(){
+  var due=getDueCards();
+  sessionQueue=due.slice();
+  // 随机打乱
+  sessionQueue.sort(function(){return Math.random()-0.5});
+  sessionIdx=0;
+  sessionCorrect=0;
+  sessionWrong=0;
+  sessionDone=0;
+  document.getElementById('startBtn').style.display='none';
+  document.getElementById('complete').classList.remove('show');
+  document.getElementById('statTotal').textContent=sessionQueue.length;
+  document.getElementById('statDone').textContent='0';
+  document.getElementById('statCorrect').textContent='0';
+  document.getElementById('statWrong').textContent='0';
+  showCard();
+}
+
+function showCard(){
+  if(sessionIdx>=sessionQueue.length){
+    completeSession();
+    return;
+  }
+  var card=cards[sessionQueue[sessionIdx]];
+  document.getElementById('card').style.display='block';
+  document.getElementById('card').classList.remove('flipped');
+  document.getElementById('actions').style.display='flex';
+  document.getElementById('frontCat').textContent=card.cat;
+  document.getElementById('frontScenario').textContent=card.scenario;
+  document.getElementById('backCat').textContent=card.cat+' · 急救步骤';
+  document.getElementById('backSteps').innerHTML=card.steps.map(function(s,i){
+    return '<div class="sk-step"><div class="sk-step-num">'+(i+1)+'</div><div class="sk-step-txt">'+s+'</div></div>';
+  }).join('');
+  document.getElementById('backKey').innerHTML=card.key;
+  document.getElementById('progText').textContent='第 '+(sessionIdx+1)+' / '+sessionQueue.length+' 张 · 点击卡片翻面看步骤';
+  document.getElementById('progFill').style.width=(sessionIdx/sessionQueue.length*100)+'%';
+}
+
+function review(remembered){
+  if(sessionIdx>=sessionQueue.length)return;
+  var cardId=sessionQueue[sessionIdx];
+  var p=progress[cardId];
+  if(remembered){
+    p.correct++;
+    sessionCorrect++;
+    // SM-2 simplified: interval doubles, max 30
+    p.interval=Math.min(30,Math.max(1,(p.interval||1)*2));
+  } else {
+    p.wrong++;
+    sessionWrong++;
+    p.interval=0; // 立即重来
+    sessionQueue.push(cardId); // 重新加入队列末尾
+  }
+  p.lastReview=new Date().toISOString();
+  sessionDone++;
+  document.getElementById('statDone').textContent=sessionDone;
+  document.getElementById('statCorrect').textContent=sessionCorrect;
+  document.getElementById('statWrong').textContent=sessionWrong;
+  saveProgress();
+  sessionIdx++;
+  showCard();
+}
+
+function completeSession(){
+  document.getElementById('card').style.display='none';
+  document.getElementById('actions').style.display='none';
+  document.getElementById('complete').classList.add('show');
+  document.getElementById('progFill').style.width='100%';
+  document.getElementById('progText').textContent='复习完成 · '+(sessionCorrect)+'记得 / '+(sessionWrong)+'不记得';
+  // 保存总成绩到localStorage
+  localStorage.setItem('rm_shanka_score',sessionCorrect);
+  localStorage.setItem('rm_shanka_total',cards.length);
+  var msg='你完成了今天的急救闪卡复习！\n';
+  msg+='记得 '+sessionCorrect+' 张，不记得 '+sessionWrong+' 张。\n\n';
+  msg+='不记得的卡片会在下一轮优先出现。\n';
+  msg+='急救知识是关键时刻能救命的肌肉记忆——坚持间隔复习。';
+  document.getElementById('completeMsg').innerHTML=msg.replace(/\n/g,'<br>');
+}
+
+function saveProgress(){
+  try{localStorage.setItem('rm_shanka_progress',JSON.stringify(progress))}catch(e){}
+}
+
+// 卡片点击翻面
+document.getElementById('card').addEventListener('click',function(){
+  this.classList.toggle('flipped');
+});
+</script>
+</body>
+</html>

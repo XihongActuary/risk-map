@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>名人启示录 · 风险地图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .sub-hero{position:relative;padding:120px 0 50px;text-align:center;overflow:hidden}
+  .sub-hero .sk{position:absolute;left:0;right:0;bottom:0;height:90px;opacity:.45;z-index:0}
+  .sub-hero .inner{position:relative;z-index:2}
+  .breadcrumb{font-size:12px;letter-spacing:.16em;color:var(--ink-3);margin-bottom:18px}
+  .breadcrumb a:hover{color:var(--cinnabar)}
+
+  /* 叙事弧说明 */
+  .arc{display:flex;gap:0;justify-content:center;margin:34px 0 0;flex-wrap:wrap}
+  .arc-step{display:flex;align-items:center;gap:0}
+  .arc-pill{font-family:var(--serif);font-size:14px;letter-spacing:.12em;padding:8px 18px;border-radius:40px;border:1px solid var(--line-2);background:rgba(255,255,255,.4)}
+  .arc-pill.r{color:var(--cinnabar);border-color:rgba(181,61,46,.3)}
+  .arc-pill.y{color:var(--amber);border-color:rgba(187,138,31,.3)}
+  .arc-pill.g{color:var(--teal);border-color:rgba(47,107,90,.3)}
+  .arc-arrow{font-size:18px;color:var(--ink-3);padding:0 12px}
+
+  /* 人物卡网格 */
+  .people{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;margin-top:50px}
+  @media(max-width:860px){.people{grid-template-columns:1fr}}
+
+  .pcard{
+    position:relative;display:grid;grid-template-columns:96px 1fr;gap:0;
+    background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;transition:transform .35s,box-shadow .35s;
+  }
+  .pcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+  .pcard.r::before{background:var(--cinnabar)}
+  .pcard.y::before{background:var(--amber)}
+  .pcard.g::before{background:var(--teal)}
+  .pcard:hover{transform:translateY(-4px);box-shadow:0 16px 44px rgba(43,42,38,.12)}
+
+  /* 左栏：竖排名+印 */
+  .pc-left{
+    background:linear-gradient(180deg,rgba(237,231,214,.6),rgba(245,241,230,.3));
+    border-right:1px solid var(--line);padding:26px 0 20px;display:flex;flex-direction:column;align-items:center;gap:12px;
+  }
+  .pc-portrait{
+    width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.5);
+    display:grid;place-items:center;position:relative;overflow:hidden;
+    border:1px solid var(--line);box-shadow:inset 0 2px 8px rgba(43,42,38,.06)
+  }
+  .pc-portrait svg{width:100%;height:100%}
+  .pc-portrait .sym{
+    position:absolute;bottom:-2px;right:-2px;width:22px;height:22px;border-radius:50%;
+    display:grid;place-items:center;font-size:12px;color:var(--paper);
+  }
+  .pcard.r .pc-portrait .sym{background:var(--cinnabar)}
+  .pcard.y .pc-portrait .sym{background:var(--amber)}
+  .pcard.g .pc-portrait .sym{background:var(--teal)}
+  .pc-seal{
+    width:40px;height:40px;border-radius:6px;display:grid;place-items:center;
+    font-family:var(--serif);font-weight:700;font-size:20px;color:var(--paper);
+    transform:rotate(-3deg);
+  }
+  .pcard.r .pc-seal{background:var(--cinnabar)}
+  .pcard.y .pc-seal{background:var(--amber)}
+  .pcard.g .pc-seal{background:var(--teal)}
+  .pc-name{font-family:var(--serif);font-weight:700;font-size:22px;letter-spacing:.08em;writing-mode:vertical-rl;color:var(--ink)}
+  .pc-years{font-size:10px;letter-spacing:.1em;color:var(--ink-3);writing-mode:vertical-rl}
+
+  /* 右栏：内容 */
+  .pc-right{padding:22px 24px 22px}
+  .pc-tag{font-size:11px;letter-spacing:.16em;margin-bottom:6px}
+  .pcard.r .pc-tag{color:var(--cinnabar)}
+  .pcard.y .pc-tag{color:var(--amber)}
+  .pcard.g .pc-tag{color:var(--teal)}
+  .pc-cause{font-family:var(--serif);font-size:15px;color:var(--ink);margin-bottom:14px;letter-spacing:.04em}
+  .pc-cause b{font-weight:700}
+  .pc-legend{font-size:11px;color:var(--ink-3);margin-left:6px}
+
+  .pc-quote{
+    font-family:var(--serif);font-size:16px;line-height:1.9;color:var(--ink);
+    border-left:2px solid var(--line-2);padding:4px 0 4px 14px;margin:0 0 14px;
+    letter-spacing:.06em;
+  }
+  .pcard.r .pc-quote{border-color:var(--cinnabar)}
+  .pcard.y .pc-quote{border-color:var(--amber)}
+  .pcard.g .pc-quote{border-color:var(--teal)}
+  .pc-work{font-size:12px;color:var(--ink-3);letter-spacing:.1em;margin-bottom:16px}
+  .pc-bio{font-size:13px;color:var(--ink-2);line-height:1.8;margin-bottom:14px}
+  .pc-lesson{
+    font-size:13px;color:var(--ink);line-height:1.75;padding:10px 14px;border-radius:8px;
+    background:rgba(43,42,38,.04);
+  }
+  .pcard.r .pc-lesson{background:rgba(181,61,46,.06)}
+  .pcard.y .pc-lesson{background:rgba(187,138,31,.06)}
+  .pcard.g .pc-lesson{background:rgba(47,107,90,.06)}
+  .pc-lesson b{font-weight:500}
+  .pc-lesson::before{content:"风险启示 · ";font-size:11px;letter-spacing:.16em;color:var(--ink-3)}
+
+  /* 关怀提示 */
+  .care{
+    margin-top:14px;padding:12px 16px;border-radius:10px;
+    background:rgba(47,107,90,.08);border:1px solid rgba(47,107,90,.2);
+    font-size:12px;color:var(--ink-2);line-height:1.8;
+  }
+  .care b{color:var(--teal)}
+
+  /* 结语 */
+  .closing{text-align:center;margin:70px 0 0;padding:48px 28px;border-top:1px solid var(--line)}
+  .closing p{font-family:var(--serif);font-size:17px;line-height:2;color:var(--ink);letter-spacing:.08em;max-width:620px;margin:0 auto}
+  .closing .seal-c{display:inline-block;width:48px;height:48px;border-radius:8px;background:var(--cinnabar);color:var(--paper);font-family:var(--serif);font-size:26px;line-height:48px;transform:rotate(-3deg);margin-bottom:20px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html" class="active">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<header class="sub-hero">
+  <svg class="sk" viewBox="0 0 1440 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0,90 L0,60 L220,30 L460,55 L700,25 L940,50 L1180,30 L1440,55 L1440,90 Z" fill="rgba(43,42,38,.08)"/>
+    <path d="M0,90 L0,75 L300,55 L620,70 L980,55 L1280,72 L1440,60 L1440,90 Z" fill="rgba(43,42,38,.12)"/>
+  </svg>
+  <div class="wrap inner">
+    <div class="breadcrumb"><a href="index.html">首页</a> &nbsp;/&nbsp; 名人启示录</div>
+    <div class="sec-kicker">LIVES & RISKS</div>
+    <h2 class="sec-title">名人启示录 · 十位先贤</h2>
+    <p class="sec-desc" style="max-width:640px;margin:14px auto 0">他们写下了千古绝唱，也各自承受了风险的无情。从脆弱到悲壮，再到穿越风雨的智慧——读他们的故事，照见自身。</p>
+    <div class="arc">
+      <span class="arc-step"><span class="arc-pill r">脆弱 · 意外</span></span>
+      <span class="arc-arrow">→</span>
+      <span class="arc-step"><span class="arc-pill y">悲壮 · 抉择</span></span>
+      <span class="arc-arrow">→</span>
+      <span class="arc-step"><span class="arc-pill g">智慧 · 穿越</span></span>
+    </div>
+  </div>
+</header>
+
+<section style="padding:30px 0 96px">
+  <div class="wrap">
+    <div class="people">
+
+      <!-- 1 王勃 -->
+      <article class="pcard r">
+        <div class="pc-left">
+          <div class="pc-portrait">
+            <svg viewBox="0 0 72 72" fill="none"><path d="M36 12c-8 0-14 5-14 14 0 5 2 8 4 11-3 2-6 5-7 9-1 3 0 6 2 8 3 2 8 3 15 3s12-1 15-3c2-2 3-5 2-8-1-4-4-7-7-9 2-3 4-6 4-11 0-9-6-14-14-14z" fill="rgba(43,42,38,.12)"/><path d="M28 26c0-4 3-7 8-7s8 3 8 7" stroke="rgba(43,42,38,.3)" stroke-width="1.2" fill="none"/><circle cx="32" cy="28" r="1.5" fill="rgba(43,42,38,.4)"/><circle cx="40" cy="28" r="1.5" fill="rgba(43,42,38,.4)"/><path d="M33 33c1 1 5 1 6 0" stroke="rgba(43,42,38,.25)" stroke-width="1" fill="none"/></svg>
+            <div class="sym">浪</div>
+          </div>
+          <div class="pc-seal">勃</div><div class="pc-name">王勃</div><div class="pc-years">650-676</div>
+        </div>
+        <div class="pc-right">
+          <div class="pc-tag">意外 · 溺水</div>
+          <div class="pc-cause">渡海溺水 · <b>享年27</b></div>
+          <blockquote class="pc-quote">落霞与孤鹜齐飞，秋水共长天一色。</blockquote>
+          <div class="pc-work">——《滕王阁序》</div>
+          <div class="pc-bio">初唐四杰之首，少年天才。676年赴交趾探父，渡南海时溺水惊悸而亡，年方二十七。一篇《滕王阁序》写尽千古风流，而他的人生止于一片海。</div>
+          <div class="pc-lesson"><b>水之无情</b>——天才也敌不过海浪与暗流，"会游一点"从来不是野泳的通行证。</div>
+        </div>
+      </article>
+
+      <!-- 2 聂耳 -->
+      <article class="pcard r">
+        <div class="pc-left">
+          <div class="pc-portrait">
+            <svg viewBox="0 0 72 72" fill="none"><path d="M22 40c0-10 6-18 14-18s14 8 14 18" fill="rgba(43,42,38,.12)"/><path d="M24 28c2-6 6-10 12-10s10 4 12 10c-2-3-6-5-12-5s-10 2-12 5z" fill="rgba(43,42,38,.2)"/><circle cx="30" cy="32" r="1.5" fill="rgba(43,42,38,.4)"/><circle cx="42" cy="32" r="1.5" fill="rgba(43,42,38,.4)"/><path d="M31 38c2 1 8 1 10 0" stroke="rgba(43,42,38,.25)" stroke-width="1" fill="none"/><path d="M22 44c4 6 10 8 14 8s10-2 14-8" stroke="rgba(43,42,38,.15)" stroke-width="1.5" fill="none"/></svg>
+            <div class="sym">浪</div>
+          </div>
+          <div class="pc-seal">耳</div><div class="pc-name">聂耳</div><div class="pc-years">1912-1935</div>
+        </div>
+        <div class="pc-right">
+          <div class="pc-tag">意外 · 溺水</div>
+          <div class="pc-cause">海泳溺水 · <b>享年23</b></div>
+          <blockquote class="pc-quote">起来！不愿做奴隶的人们！</blockquote>
+          <div class="pc-work">——《义勇军进行曲》</div>
+          <div class="pc-bio">人民音乐家，国歌曲作者。1935年在日本藤泽鵠沼海岸游泳时溺水身亡，年仅二十三。他为民族写下最激昂的呐喊，自己却静默于异国海浪之下。</div>
+          <div class="pc-lesson"><b>海泳之险</b>——陌生海域的暗流与潮汐，比游泳池危险百倍，戏水前必知潮汐与水深。</div>
+        </div>
+      </article>
+
+      <!-- 3 徐志摩 -->
+      <article class="pcard r">
+        <div class="pc-left">
+          <div class="pc-portrait">
+            <svg viewBox="0 0 72 72" fill="none"><path d="M22 40c0-10 6-18 14-18s14 8 14 18" fill="rgba(43,42,38,.12)"/><path d="M24 26c2-5 6-8 12-8s10 3 12 8c-2-2-6-4-12-4s-10 2-12 4z" fill="rgba(43,42,38,.18)"/><circle cx="29" cy="31" r="3" stroke="rgba(43,42,38,.3)" stroke-width="1" fill="none"/><circle cx="43" cy="31" r="3" stroke="rgba(43,42,38,.3)" stroke-width="1" fill="none"/><circle cx="29" cy="31" r="1" fill="rgba(43,42,38,.4)"/><circle cx="43" cy="31" r="1" fill="rgba(43,42,38,.4)"/><path d="M30 38c2 1 8 1 12 0" stroke="rgba(43,42,38,.25)" stroke-width="1" fill="none"/><path d="M22 44c4 6 10 8 14 8s10-2 14-8" stroke="rgba(43,42,38,.15)" stroke-width="1.5" fill="none"/></svg>
+            <div class="sym">翼</div>
+          </div>
+          <div class="pc-seal">摩</div><div class="pc-name">徐志摩</div><div class="pc-years">1897-1931</div>
+        </div>
+        <div class="pc-right">
+          <div class="pc-tag">意外 · 航空</div>
+          <div class="pc-cause">空难 · <b>享年34</b></div>
+          <blockquote class="pc-quote">悄悄的我走了，正如我悄悄的来。</blockquote>
+          <div class="pc-work">——《再别康桥》</div>
+          <div class="pc-bio">新月派诗人。1931年乘邮政航班"济南号"自南京飞北平，途中遇大雾坠机身亡，年三十四。他用诗写尽了离别的轻盈，自己的告别却如此沉重。</div>
+          <div class="pc-lesson"><b>航空风险</b>——一瞬永别，安全永远是飞行的第一标准；现代航空已大幅降低此风险。</div>
+        </div>
+      </article>
+
+      <!-- 4 李白 -->
+      <article class="pcard r">
+        <div class="pc-left">
+          <div class="pc-portrait">
+            <svg viewBox="0 0 72 72" fill="none"><path d="M36 10c-9 0-15 6-15 16 0 5 2 9 5 12-4 2-7 6-8 11-1 4 0 7 3 9 3 2 9 3 15 3s12-1 15-3c3-2 4-5 3-9-1-5-4-9-8-11 3-3 5-7 5-12 0-10-6-16-15-16z" fill="rgba(43,42,38,.12)"/><path d="M28 22c4-4 12-4 16 0" stroke="rgba(43,42,38,.2)" stroke-width="2" fill="none"/><circle cx="31" cy="28" r="1.5" fill="rgba(43,42,38,.4)"/><circle cx="41" cy="28" r="1.5" fill="rgba(43,42,38,.4)"/><path d="M32 34c2 2 6 2 8 0" stroke="rgba(43,42,38,.25)" stroke-width="1" fill="none"/><path d="M28 38c2 4 4 6 8 6s6-2 8-6" stroke="rgba(43,42,38,.2)" stroke-width="1.5" fill="rgba(43,42,38,.15)"/><path d="M26 46c4 2 6 4 10 4s6-2 10-4" stroke="rgba(43,42,38,.15)" stroke-width="1" fill="none"/></svg>
+            <div class="sym">月</div>
+          </div>
+          <div class="pc-seal">白</div><div class="pc-name">李白</div><div class="pc-years">701-762</div>
+        </div>
+        <div class="pc-right">
+          <div class="pc-tag">传说 · 溺水</div>
+          <div class="pc-cause">传说醉捞月溺水<span class="pc-legend">（史载病逝）</span></div>
+          <blockquote class="pc-quote">黄河之水天上来，奔流到海不复回。</blockquote>
+          <div class="pc-work">——《将进酒》</div>
+          <div class="pc-bio">诗仙。史学界主流认为李白病逝于当涂，年六十二；而民间传说他醉酒后入江捞月溺亡。传说虽不可考，却道出一个真相——酒与水，是最致命的组合。</div>
+          <div class="pc-lesson"><b>酒+水=致命组合</b>——饮酒后判断力与体力骤降，下水极易抽筋溺水，忌酒后戏水。</div>
+        </div>
+      </article>
+
+      <!-- 5 杜甫 -->
+      <article class="pcard r">
+        <div class="pc-left">
+          <div class="pc-portrait">
+            <svg viewBox="0 0 72 72" fill="none"><path d="M36 14c-8 0-13 5-13 14 0 4 1 7 3 10-3 2-6 5-7 9-1 4 0 7 3 9 3 2 8 3 14 3s11-1 14-3c3-2 4-5 3-9-1-4-4-7-7-9 2-3 3-6 3-10 0-9-5-14-13-14z" fill="rgba(43,42,38,.12)"/><path d="M24 20c4-3 8-4 12-4s8 1 12 4c-4-2-8-3-12-3s-8 1-12 3z" fill="rgba(43,42,38,.18)"/><circle cx="31" cy="28" r="1.5" fill="rgba(43,42,38,.4)"/><circle cx="41" cy="28" r="1.5" fill="rgba(43,42,38,.4)"/><path d="M30 35c3 2 9 2 12 0" stroke="rgba(43,42,38,.25)" stroke-width="1" fill="none"/><path d="M28 40c2 3 4 5 8 5s6-2 8-5" stroke="rgba(43,42,38,.2)" stroke-width="1.5" fill="rgba(43,42,38,.1)"/><path d="M25 48c4 2 7 3 11 3s7-1 11-3" stroke="rgba(43,42,38,.12)" stroke-width="1" fill="none"/></svg>
+            <div class="sym">舟</div>
+          </div>
+          <div class="pc-seal">甫</div><div class="pc-name">杜甫</div><div class="pc-years">712-770</div>
+        </div>
+        <div class="pc-right">
+          <div class="pc-tag">意外 · 漂泊</div>
+          <div class="pc-cause">客死湘江舟中 · <b>享年59</b></div>
+          <blockquote class="pc-quote">无边落木萧萧下，不尽长江滚滚来。</blockquote>
+          <div class="pc-work">——《登高》</div>
+          <div class="pc-bio">诗圣。一生颠沛流离，晚年避乱漂泊于湘江流域，770年病逝于耒阳舟中。他写尽了民生疾苦与江水的苍茫，自己最终也归于水上。</div>
+          <div class="pc-lesson"><b>漂泊之险</b>——无依的水上生活暗含落水、风浪、疾病多重风险，安稳的居所即是防线。</div>
+        </div>
+      </article>
+
+      <!-- 6 屈原 -->
+      <article class="pcard y">
+        <div class="pc-left">
+          <div class="pc-portrait">
+            <svg viewBox="0 0 72 72" fill="none"><path d="M36 16c-8 0-13 5-13 14 0 4 1 8 3 11-3 2-6 5-7 9-1 3 0 6 3 8 3 2 8 3 14 3s11-1 14-3c3-2 4-5 3-8-1-4-4-7-7-9 2-3 3-7 3-11 0-9-5-14-13-14z" fill="rgba(43,42,38,.12)"/><path d="M22 14c4-3 8-4 14-4s10 1 14 4l-2 4c-4-2-8-3-12-3s-8 1-12 3z" fill="rgba(43,42,38,.22)"/><circle cx="31" cy="28" r="1.5" fill="rgba(43,42,38,.4)"/><circle cx="41" cy="28" r="1.5" fill="rgba(43,42,38,.4)"/><path d="M30 36c3 2 9 2 12 0" stroke="rgba(43,42,38,.25)" stroke-width="1" fill="none"/><path d="M28 42c2 3 4 5 8 5s6-2 8-5" stroke="rgba(43,42,38,.15)" stroke-width="1" fill="none"/></svg>
+            <div class="sym">江</div>
+          </div>
+          <div class="pc-seal">原</div><div class="pc-name">屈原</div><div class="pc-years">前340-前278</div>
+        </div>
+        <div class="pc-right">
+          <div class="pc-tag">悲壮 · 抉择</div>
+          <div class="pc-cause">投汨罗江</div>
+          <blockquote class="pc-quote">路漫漫其修远兮，吾将上下而求索。</blockquote>
+          <div class="pc-work">——《离骚》</div>
+          <div class="pc-bio">战国楚国诗人、政治家。国破家亡之际，于汨罗江自沉。他的投江不是意外，而是至暗时刻的悲壮抉择。端午粽香与龙舟，皆为他而起的千年追念。</div>
+          <div class="pc-lesson"><b>珍爱生命，是最大的应对</b>——他是"远离风险"的反向注脚：当风险来自内心，求助比决绝更需要勇气。</div>
+          <div class="care">若你正经历至暗时刻，请记得：<b>心理援助热线 12320-5</b>（全国）｜<b>北京 010-82951332</b>。风雨终会过去，你不必独自承受。</div>
+        </div>
+      </article>
+
+      <!-- 7 李贺 -->
+      <article class="pcard r">
+        <div class="pc-left">
+          <div class="pc-portrait">
+            <svg viewBox="0 0 72 72" fill="none"><path d="M36 14c-7 0-12 5-12 14 0 4 1 7 3 10-3 2-5 5-6 9-1 3 0 6 2 8 3 2 8 3 13 3s10-1 13-3c2-2 3-5 2-8-1-4-3-7-6-9 2-3 3-6 3-10 0-9-5-14-12-14z" fill="rgba(43,42,38,.1)"/><path d="M28 22c3-3 8-3 8-3" stroke="rgba(43,42,38,.2)" stroke-width="1.5" fill="none"/><circle cx="31" cy="27" r="1.2" fill="rgba(43,42,38,.35)"/><circle cx="41" cy="27" r="1.2" fill="rgba(43,42,38,.35)"/><path d="M30 33c2 1 8 1 12 0" stroke="rgba(43,42,38,.2)" stroke-width="1" fill="none"/><path d="M28 40c2 2 4 3 8 3s6-1 8-3" stroke="rgba(43,42,38,.12)" stroke-width="1" fill="none"/></svg>
+            <div class="sym">烛</div>
+          </div>
+          <div class="pc-seal">贺</div><div class="pc-name">李贺</div><div class="pc-years">790-816</div>
+        </div>
+        <div class="pc-right">
+          <div class="pc-tag">疾病 · 早逝</div>
+          <div class="pc-cause">病逝 · <b>享年27</b></div>
+          <blockquote class="pc-quote">黑云压城城欲摧，甲光向日金鳞开。</blockquote>
+          <div class="pc-work">——《雁门太守行》</div>
+          <div class="pc-bio">"诗鬼"，中唐奇才。体弱多病，仕途蹭蹬，27岁即病逝。他的诗句里满是奇诡与壮烈，生命却如短烛早熄。</div>
+          <div class="pc-lesson"><b>疾病之险</b>——风险不止于意外，疾病静默而致命；定期体检、及早干预，是时间给的机会。</div>
+        </div>
+      </article>
+
+      <!-- 8 纳兰性德 -->
+      <article class="pcard r">
+        <div class="pc-left">
+          <div class="pc-portrait">
+            <svg viewBox="0 0 72 72" fill="none"><path d="M36 16c-7 0-12 5-12 14 0 4 1 7 3 10-3 2-5 5-6 9-1 3 0 6 2 8 3 2 8 3 13 3s10-1 13-3c2-2 3-5 2-8-1-4-3-7-6-9 2-3 3-6 3-10 0-9-5-14-12-14z" fill="rgba(43,42,38,.12)"/><path d="M26 18c3-3 6-4 10-4s7 1 10 4" stroke="rgba(43,42,38,.2)" stroke-width="1.5" fill="none"/><circle cx="31" cy="28" r="1.5" fill="rgba(43,42,38,.4)"/><circle cx="41" cy="28" r="1.5" fill="rgba(43,42,38,.4)"/><path d="M31 35c3 2 7 2 10 0" stroke="rgba(43,42,38,.25)" stroke-width="1" fill="none"/><path d="M22 50c4 3 8 4 14 4s10-1 14-4" stroke="rgba(43,42,38,.1)" stroke-width="1" fill="none"/><path d="M30 40c2 2 8 2 12 0" stroke="rgba(43,42,38,.15)" stroke-width="1" fill="none"/></svg>
+            <div class="sym">寒</div>
+          </div>
+          <div class="pc-seal">兰</div><div class="pc-name">纳兰性德</div><div class="pc-years">1655-1685</div>
+        </div>
+        <div class="pc-right">
+          <div class="pc-tag">疾病 · 早逝</div>
+          <div class="pc-cause">寒疾早逝 · <b>享年30</b></div>
+          <blockquote class="pc-quote">人生若只如初见，何事秋风悲画扇。</blockquote>
+          <div class="pc-work">——《木兰花·拟古决绝词》</div>
+          <div class="pc-bio">清初第一词人，权相明珠之子。30岁染寒疾骤逝。他的词写尽美好易碎与聚散无常，自己的人生也如那秋风画扇，戛然而止。</div>
+          <div class="pc-lesson"><b>美好易碎</b>——健康是承载一切美好的前提，别让"年轻"成为忽视身体的理由。</div>
+        </div>
+      </article>
+
+      <!-- 9 苏轼 -->
+      <article class="pcard g">
+        <div class="pc-left">
+          <div class="pc-portrait">
+            <svg viewBox="0 0 72 72" fill="none"><path d="M36 16c-8 0-13 6-13 15 0 5 2 9 4 12-3 2-6 5-7 10-1 4 0 7 3 9 3 2 8 3 13 3s10-1 13-3c3-2 4-5 3-9-1-5-4-8-7-10 2-3 4-7 4-12 0-9-5-15-13-15z" fill="rgba(43,42,38,.12)"/><path d="M26 20c4-3 8-4 10-4s6 1 10 4" stroke="rgba(43,42,38,.18)" stroke-width="1.5" fill="none"/><circle cx="31" cy="29" r="1.8" fill="rgba(43,42,38,.4)"/><circle cx="41" cy="29" r="1.8" fill="rgba(43,42,38,.4)"/><path d="M30 36c2 2 8 2 12 0" stroke="rgba(43,42,38,.25)" stroke-width="1.2" fill="none"/><path d="M28 42c2 3 4 5 8 5s6-2 8-5" stroke="rgba(43,42,38,.2)" stroke-width="1.5" fill="rgba(43,42,38,.12)"/><path d="M26 50c4 2 6 3 10 3s6-1 10-3" stroke="rgba(43,42,38,.12)" stroke-width="1" fill="none"/></svg>
+            <div class="sym">蓑</div>
+          </div>
+          <div class="pc-seal">轼</div><div class="pc-name">苏轼</div><div class="pc-years">1037-1101</div>
+        </div>
+        <div class="pc-right">
+          <div class="pc-tag">智慧 · 穿越</div>
+          <div class="pc-cause">险途贬谪终善终 · <b>享年64</b></div>
+          <blockquote class="pc-quote">竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生。</blockquote>
+          <div class="pc-work">——《定风波》</div>
+          <div class="pc-bio">东坡居士。一生数遭贬谪，辗转黄州、惠州、儋州（海南），历尽政治风险与天涯漂泊，终得北归善终，年六十四。他的秘密不在避雨，而在"任平生"三个字。</div>
+          <div class="pc-lesson"><b>应对之道</b>——风雨避不了，但心态、韧性与随遇而安，是穿越风险最有效的"蓑衣"。</div>
+        </div>
+      </article>
+
+      <!-- 10 林逋 -->
+      <article class="pcard g">
+        <div class="pc-left">
+          <div class="pc-portrait">
+            <svg viewBox="0 0 72 72" fill="none"><path d="M36 16c-7 0-12 5-12 14 0 4 1 7 3 10-3 2-5 5-6 9-1 3 0 6 2 8 3 2 8 3 13 3s10-1 13-3c2-2 3-5 2-8-1-4-3-7-6-9 2-3 3-6 3-10 0-9-5-14-12-14z" fill="rgba(43,42,38,.1)"/><path d="M28 20c3-2 5-2 8-2s5 0 8 2" stroke="rgba(43,42,38,.15)" stroke-width="1.5" fill="none"/><circle cx="31" cy="28" r="1.3" fill="rgba(43,42,38,.35)"/><circle cx="41" cy="28" r="1.3" fill="rgba(43,42,38,.35)"/><path d="M31 35c2 1 8 1 10 0" stroke="rgba(43,42,38,.2)" stroke-width="1" fill="none"/><path d="M28 40c2 2 4 3 8 3s6-1 8-3" stroke="rgba(43,42,38,.12)" stroke-width="1" fill="none"/></svg>
+            <div class="sym">梅</div>
+          </div>
+          <div class="pc-seal">逋</div><div class="pc-name">林逋</div><div class="pc-years">967-1028</div>
+        </div>
+        <div class="pc-right">
+          <div class="pc-tag">智慧 · 远离</div>
+          <div class="pc-cause">隐居善终 · <b>享年61</b></div>
+          <blockquote class="pc-quote">疏影横斜水清浅，暗香浮动月黄昏。</blockquote>
+          <div class="pc-work">——《山园小梅》</div>
+          <div class="pc-bio">北宋隐士，终生不仕不娶，隐居杭州孤山，以梅为妻、以鹤为子，61岁终老山林。他用主动"远离"，换来了岁月静好——这是风险应对的第一策：回避。</div>
+          <div class="pc-lesson"><b>远离即防线</b>——最便宜的风险策略是"不涉险"；择善地而居、择良友而行，本身就是避险。</div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- 结语 -->
+    <div class="closing">
+      <div class="seal-c">安</div>
+      <p>有人溺于水，有人坠于空，有人病于年少；<br>
+      也有人穿蓑衣过风雨，以梅鹤守山林。<br>
+      风险自古无处不在，<br>
+      区别只在于——<b>识别、远离、应对，还是浑然不觉</b>。</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <svg class="foot-mountains" viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0,160 L0,110 L200,70 L420,100 L660,60 L880,95 L1120,55 L1340,100 L1440,75 L1440,160 Z" fill="rgba(43,42,38,.07)"/>
+    <path d="M0,160 L0,135 L260,110 L560,128 L880,108 L1180,130 L1440,115 L1440,160 Z" fill="rgba(43,42,38,.11)"/>
+  </svg>
+  <div class="wrap foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处，坐看云起时</div>
+    <div class="foot-meta">风险地图 · 岁月静好 · 原型预览</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  if(!('IntersectionObserver'in window))return;
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})
+  },{threshold:.1});
+  document.querySelectorAll('.pcard').forEach(function(el){el.classList.add('reveal');io.observe(el)});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>关于西红精算 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .ab-hero{min-height:56vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 28px;position:relative;overflow:hidden}
+  .ab-hero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(180deg,transparent,rgba(181,61,46,.04));pointer-events:none}
+  .ab-hero .ab-logo{width:88px;height:88px;border-radius:18px;object-fit:cover;border:1px solid var(--line-2);margin-bottom:24px;box-shadow:0 8px 28px rgba(43,42,38,.1)}
+  .ab-hero h1{font-family:var(--serif);font-size:clamp(30px,5.5vw,46px);letter-spacing:.14em;color:var(--ink)}
+  .ab-hero .sub{margin-top:14px;font-size:15px;color:var(--ink-2);letter-spacing:.2em}
+  .ab-hero .desc{margin-top:14px;font-size:14px;color:var(--ink-3);max-width:560px;line-height:1.8}
+  .ab-hero .creed{margin-top:22px;font-family:var(--serif);font-size:13px;letter-spacing:.24em;color:var(--amber)}
+
+  .ab-intro{display:flex;gap:48px;align-items:flex-start;flex-wrap:wrap;justify-content:center;max-width:880px;margin:0 auto;padding:56px 28px 40px}
+  .ab-qr-side{text-align:center;flex-shrink:0}
+  .ab-qr-side .qr-img{width:180px;height:180px;border-radius:14px;border:1px solid var(--line-2);display:block}
+  .ab-qr-side .qr-label{font-size:12px;color:var(--ink-3);letter-spacing:.15em;margin-top:12px}
+  .ab-text-side{flex:1;min-width:300px;max-width:520px}
+  .ab-text-side h2{font-family:var(--serif);font-size:22px;letter-spacing:.1em;color:var(--ink);margin-bottom:18px;line-height:1.5}
+  .ab-text-side p{font-size:15px;color:var(--ink-2);line-height:1.95;margin-bottom:14px}
+  .ab-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+  .ab-tags span{font-size:12px;padding:5px 14px;border:1px solid var(--line-2);border-radius:30px;background:var(--paper)}
+  .ab-tags span.cinnabar{color:var(--cinnabar);border-color:rgba(181,61,46,.35)}
+  .ab-tags span.teal{color:var(--teal);border-color:rgba(47,107,90,.35)}
+  .ab-tags span.amber{color:var(--amber);border-color:rgba(187,138,31,.35)}
+
+  .ab-quote{max-width:780px;margin:0 auto;padding:30px 36px;background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:12px;text-align:center;margin-bottom:48px}
+  .ab-quote p{font-family:var(--serif);font-size:16px;color:var(--ink-2);line-height:1.95;letter-spacing:.05em}
+
+  .ab-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:880px;margin:0 auto 48px;padding:0 28px}
+  @media(max-width:860px){.ab-cards{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.ab-cards{grid-template-columns:1fr}}
+  .ab-card{padding:30px 26px;background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden}
+  .ab-card::before{content:"";position:absolute;top:0;left:0;height:3px;width:100%}
+  .ab-card.cinnabar::before{background:var(--cinnabar)}
+  .ab-card.teal::before{background:var(--teal)}
+  .ab-card.amber::before{background:var(--amber)}
+  .ab-card .ab-ico{font-size:36px;margin-bottom:14px}
+  .ab-card h3{font-family:var(--serif);font-size:17px;letter-spacing:.08em;color:var(--ink);margin-bottom:12px}
+  .ab-card p{font-size:14px;color:var(--ink-2);line-height:1.85;margin-bottom:14px}
+  .ab-card .ab-stat{font-size:12px;letter-spacing:.15em}
+  .ab-card.cinnabar .ab-stat{color:var(--cinnabar)}
+  .ab-card.teal .ab-stat{color:var(--teal)}
+  .ab-card.amber .ab-stat{color:var(--amber)}
+
+  .ab-belief{max-width:680px;margin:0 auto 56px;padding:36px;background:linear-gradient(180deg,rgba(181,61,46,.04),rgba(255,255,255,.4));border:1px solid rgba(181,61,46,.15);border-radius:12px;text-align:center}
+  .ab-belief .ab-belief-ico{font-size:32px;margin-bottom:14px}
+  .ab-belief h3{font-family:var(--serif);font-size:19px;letter-spacing:.1em;color:var(--ink);margin-bottom:14px}
+  .ab-belief p{font-size:14px;color:var(--ink-2);line-height:1.95}
+
+  .ab-guide{max-width:760px;margin:0 auto;padding:0 28px 80px;text-align:center}
+  .ab-guide .ab-guide-title{font-family:var(--serif);font-size:18px;letter-spacing:.12em;color:var(--ink);margin-bottom:20px}
+  .ab-guide .ab-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .ab-guide .ab-btns a{display:inline-block;font-size:13px;letter-spacing:.16em;padding:12px 28px;border-radius:40px;transition:all .25s}
+  .ab-guide .ab-btns .primary{color:var(--paper);background:var(--cinnabar);border:1px solid var(--cinnabar)}
+  .ab-guide .ab-btns .secondary{color:var(--ink-2);border:1px solid var(--line-2)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html" class="active">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="ab-hero">
+  <img src="assets/img/logo-xihong.png" alt="西红精算Logo" class="ab-logo">
+  <h1>关于西红精算</h1>
+  <div class="sub">用数据讲保险 · 用真心做科普</div>
+  <div class="desc">精算师视角，让风险从模糊变得可度量、可应对。<br>保险的本质，是对风险的识别与应对。</div>
+  <div class="creed">精算通识 · 风险识别 · 风险应对 · 精算心境</div>
+</div>
+
+<div class="ab-intro">
+  <div class="ab-qr-side">
+    <img src="assets/img/qrcode.jpg" alt="西红精算公众号二维码" class="qr-img">
+    <div class="qr-label">扫码关注「西红精算」</div>
+  </div>
+  <div class="ab-text-side">
+    <h2>保险的本质，是对风险的识别与应对</h2>
+    <p>一个精算师的个人公众号。想把这些年沉淀的数据、逻辑和踩过的坑，用最直白的方式讲给普通人听。先帮你把生活里看不见、算不清的风险理出来，再用精算思维和保险工具，把它们变成一份份可执行、可承受的保障方案。</p>
+    <p>没有推销，不讲术语。在这里，你会看到精算师的倒影。</p>
+    <div class="ab-tags">
+      <span>精算通识</span>
+      <span class="cinnabar">风险识别</span>
+      <span class="teal">风险应对</span>
+      <span class="amber">精算心境</span>
+    </div>
+  </div>
+</div>
+
+<div class="ab-quote" style="margin-left:auto;margin-right:auto">
+  <p>风险无处不在，但风险并非不可言说。精算师的语言，是概率与数据；而西红精算想做的，是把这种语言翻译成每个人都能听懂的日常决策。</p>
+</div>
+
+<div class="ab-cards">
+  <div class="ab-card cinnabar">
+    <div class="ab-ico">🔍</div>
+    <h3>识别风险：先看见，再行动</h3>
+    <p>疾病、意外、长寿、失业、财产损失、责任索赔……生活中的风险往往藏在"应该不会吧"的侥幸心理里。西红精算用行业发生率表、理赔数据和真实案例，帮你把模糊的担忧变成可量化的风险清单。</p>
+    <div class="ab-stat">识别 → 量化 → 排序</div>
+  </div>
+  <div class="ab-card teal">
+    <div class="ab-ico">🛡️</div>
+    <h3>应对风险：转移、控制与自留</h3>
+    <p>不是所有风险都要买保险，也不是所有风险都能靠省钱解决。精算师会帮你判断：哪些风险适合用保险转移，哪些可以通过储蓄自留，哪些可以通过行为改变来降低发生概率。</p>
+    <div class="ab-stat">转移 · 控制 · 自留</div>
+  </div>
+  <div class="ab-card amber">
+    <div class="ab-ico">🗺️</div>
+    <h3>与「风险地图」系列同行</h3>
+    <p>「风险地图——无处不在的风险」是本站的公益科普系列：识别风险、远离风险、应对风险、珍爱生命。西红精算则从精算与保险的视角，为这份地图补上"如何量化"与"如何兜底"的最后一公里。</p>
+    <div class="ab-stat">科普 × 精算 × 行动</div>
+  </div>
+</div>
+
+<div class="ab-belief">
+  <div class="ab-belief-ico">🍂</div>
+  <h3>风险可以被理解，安全感可以被计算</h3>
+  <p>不卖焦虑，只提供透明的逻辑与可复现的数据。愿你在岁月静好时能未雨绸缪，在风险降临时能从容应对。行到水穷处，坐看云起时——前提是，你已经为那场雨，备好了一把伞。</p>
+</div>
+
+<div class="ab-guide">
+  <div class="ab-guide-title">继续探索风险地图</div>
+  <div class="ab-btns">
+    <a href="yingdui.html" class="secondary">风险应对四策略</a>
+    <a href="jinguan.html" class="secondary">保险中心</a>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-mountains">
+    <svg viewBox="0 0 1120 160" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0 160 L0 100 Q140 40 280 80 Q420 20 560 70 Q700 30 840 75 Q980 25 1120 80 L1120 160Z" fill="rgba(43,42,38,.06)"/><path d="M0 160 L0 120 Q200 70 400 100 Q600 50 800 95 Q1000 60 1120 100 L1120 160Z" fill="rgba(43,42,38,.04)"/></svg>
+  </div>
+  <div class="foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处 · 坐看云起时</div>
+    <div class="foot-meta">生活安好 · 出行安好 · 岁月静好</div>
+  </div>
+</footer>
+</body>
+</html>

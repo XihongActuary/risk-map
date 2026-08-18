@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>风险段位赛 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<script src="assets/share-helper.js"></script>
+<style>
+  .dw-stage{min-height:calc(100vh - 60px);padding:50px 28px 80px;display:flex;flex-direction:column;align-items:center}
+  .dw-head{text-align:center;margin-bottom:30px}
+  .dw-head h1{font-family:var(--serif);font-size:clamp(28px,5vw,44px);letter-spacing:.14em;color:var(--ink)}
+  .dw-head .sub{margin-top:12px;font-size:14px;color:var(--ink-2);letter-spacing:.2em}
+  .dw-head .desc{margin-top:10px;font-size:13px;color:var(--ink-3);max-width:520px;line-height:1.8}
+
+  .dw-rank-track{display:flex;gap:6px;align-items:center;margin-bottom:30px;flex-wrap:wrap;justify-content:center}
+  .dw-rank-node{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.35;transition:all .3s}
+  .dw-rank-node.done{opacity:1}
+  .dw-rank-node.current{opacity:1}
+  .dw-rank-dot{width:28px;height:28px;border-radius:50%;background:var(--paper);border:2px solid var(--line-2);display:grid;place-items:center;font-size:12px;font-family:var(--serif);font-weight:700;color:var(--ink-3)}
+  .dw-rank-node.done .dw-rank-dot{background:var(--teal);border-color:var(--teal);color:var(--paper)}
+  .dw-rank-node.current .dw-rank-dot{background:var(--cinnabar);border-color:var(--cinnabar);color:var(--paper);box-shadow:0 0 0 4px rgba(181,61,46,.15)}
+  .dw-rank-name{font-size:10px;color:var(--ink-3);letter-spacing:.08em;white-space:nowrap}
+  .dw-rank-node.done .dw-rank-name,.dw-rank-node.current .dw-rank-name{color:var(--ink)}
+  .dw-rank-line{width:24px;height:2px;background:var(--line-2)}
+  .dw-rank-line.done{background:var(--teal)}
+
+  .dw-hp{display:flex;gap:6px;align-items:center;margin-bottom:20px}
+  .dw-hp-lbl{font-size:12px;color:var(--ink-3);letter-spacing:.1em;margin-right:4px}
+  .dw-heart{width:20px;height:20px;display:grid;place-items:center}
+  .dw-heart svg{width:100%;height:100%}
+  .dw-heart.alive svg{fill:var(--cinnabar)}
+  .dw-heart.dead svg{fill:var(--ink-3);opacity:.3}
+
+  .dw-quiz{max-width:600px;width:100%;background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:18px;padding:32px 28px;min-height:280px}
+  .dw-quiz-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);letter-spacing:.1em;margin-bottom:16px}
+  .dw-quiz-q{font-family:var(--serif);font-size:20px;color:var(--ink);line-height:1.7;margin-bottom:24px}
+  .dw-quiz-opts{display:flex;flex-direction:column;gap:12px}
+  .dw-opt{padding:14px 18px;border:1px solid var(--line-2);border-radius:12px;cursor:pointer;transition:all .2s;font-size:15px;color:var(--ink);background:var(--paper);display:flex;align-items:center;gap:10px}
+  .dw-opt:hover{border-color:var(--ink);background:rgba(255,255,255,.7)}
+  .dw-opt .dw-opt-letter{flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;font-size:12px;font-family:var(--serif);font-weight:700;color:var(--ink-2)}
+  .dw-opt.correct{background:rgba(47,107,90,.1);border-color:var(--teal)}
+  .dw-opt.correct .dw-opt-letter{background:var(--teal);color:var(--paper);border-color:var(--teal)}
+  .dw-opt.wrong{background:rgba(181,61,46,.08);border-color:var(--cinnabar)}
+  .dw-opt.wrong .dw-opt-letter{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+  .dw-opt.disabled{pointer-events:none}
+
+  .dw-feedback{margin-top:20px;padding:16px;border-radius:12px;font-size:14px;line-height:1.7;display:none}
+  .dw-feedback.show{display:block;animation:fadeIn .3s}
+  .dw-feedback.correct{background:rgba(47,107,90,.08);color:var(--teal)}
+  .dw-feedback.wrong{background:rgba(181,61,46,.08);color:var(--cinnabar)}
+  .dw-feedback b{font-weight:700}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .dw-next{margin-top:16px;text-align:center;display:none}
+  .dw-next.show{display:block}
+  .dw-next-btn{font-family:var(--serif);font-size:15px;letter-spacing:.16em;color:var(--paper);background:var(--cinnabar);border:none;padding:12px 32px;border-radius:30px;cursor:pointer;transition:all .25s}
+  .dw-next-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(181,61,46,.3)}
+
+  .dw-start{text-align:center;padding:40px}
+  .dw-start h2{font-family:var(--serif);font-size:24px;color:var(--ink);margin-bottom:14px;letter-spacing:.1em}
+  .dw-start p{font-size:14px;color:var(--ink-2);line-height:1.8;margin-bottom:24px;max-width:460px;margin-left:auto;margin-right:auto}
+  .dw-start-btn{font-family:var(--serif);font-size:16px;letter-spacing:.16em;color:var(--paper);background:var(--cinnabar);border:none;padding:14px 40px;border-radius:40px;cursor:pointer;transition:all .25s;box-shadow:0 6px 20px rgba(181,61,46,.2)}
+  .dw-start-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(181,61,46,.3)}
+
+  .dw-result{text-align:center;padding:30px;display:none}
+  .dw-result.show{display:block;animation:fadeIn .5s}
+  .dw-result-medal{width:80px;height:80px;border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;font-family:var(--serif);font-size:36px;font-weight:700}
+  .dw-result-rank{font-family:var(--serif);font-size:28px;color:var(--ink);letter-spacing:.12em;margin-bottom:8px}
+  .dw-result-msg{font-size:14px;color:var(--ink-2);line-height:1.8;margin-bottom:24px;max-width:440px;margin-left:auto;margin-right:auto}
+  .dw-result-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .dw-result-btn{font-family:var(--serif);font-size:14px;letter-spacing:.16em;padding:12px 28px;border-radius:40px;cursor:pointer;border:none;transition:all .25s}
+  .dw-result-btn.primary{background:var(--cinnabar);color:var(--paper)}
+  .dw-result-btn.alt{background:var(--paper);color:var(--ink);border:1px solid var(--line-2)}
+
+  /* 分享弹窗 */
+  .share-overlay{position:fixed;inset:0;z-index:100;background:rgba(43,42,38,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:28px}
+  .share-overlay.show{display:flex;animation:fadeIn .3s}
+  .share-card{max-width:420px;width:100%;background:#f5f1e6;border-radius:16px;padding:18px;border:1px solid rgba(43,42,38,.12);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .share-card img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .share-hint{text-align:center;font-size:13px;color:var(--ink-3);margin-top:14px;letter-spacing:.08em;line-height:1.7}
+  .share-actions{display:flex;gap:12px;margin-top:18px}
+  .share-btn{flex:1;text-align:center;font-family:var(--serif);font-size:14px;letter-spacing:.12em;padding:12px 0;border-radius:30px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .25s;text-decoration:none}
+  .share-btn.primary{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html" class="active">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="dw-stage">
+  <div class="dw-head">
+    <h1>风险段位赛</h1>
+    <div class="sub">六段闯关 · 你是哪个段位的风险达人？</div>
+    <div class="desc">从风险小白到风险达人，六段闯关、三十道题。每关五题，答对继续，答错扣血。三条命用完即止——你的风险段位在哪里？</div>
+  </div>
+
+  <div class="dw-rank-track" id="rankTrack"></div>
+
+  <div class="dw-hp" id="hpBar" style="display:none">
+    <span class="dw-hp-lbl">生命</span>
+    <span class="dw-heart alive" id="hp1"><svg viewBox="0 0 24 24"><path d="M12 21l-7-7 7-7 7 7z"/></svg></span>
+    <span class="dw-heart alive" id="hp2"><svg viewBox="0 0 24 24"><path d="M12 21l-7-7 7-7 7 7z"/></svg></span>
+    <span class="dw-heart alive" id="hp3"><svg viewBox="0 0 24 24"><path d="M12 21l-7-7 7-7 7 7z"/></svg></span>
+  </div>
+
+  <div class="dw-quiz" id="quizArea">
+    <div class="dw-start" id="startScreen">
+      <h2>准备好了吗？</h2>
+      <p>三十道题、六段闯关。题目来自风险图鉴、名人启示、成语典故、急救知识和保险常识。答错一题扣一条命，三条命用完即止。通关即获"风险达人"称号。</p>
+      <button class="dw-start-btn" onclick="startGame()">开始闯关</button>
+    </div>
+  </div>
+</div>
+
+<!-- 分享弹窗 -->
+<div class="share-overlay" id="shareOverlay">
+  <div class="share-card">
+    <img id="shareImg" alt="分享图片">
+    <div class="share-hint">长按图片保存 · 或下载后分享到朋友圈</div>
+    <div class="share-actions">
+      <a id="downloadLink" class="share-btn" download="风险段位赛.png" style="text-decoration:none">下载图片</a>
+      <button class="share-btn primary" onclick="closeShare()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-mountains">
+    <svg viewBox="0 0 1120 160" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0 160 L0 100 Q140 40 280 80 Q420 20 560 70 Q700 30 840 75 Q980 25 1120 80 L1120 160Z" fill="rgba(43,42,38,.06)"/><path d="M0 160 L0 120 Q200 70 400 100 Q600 50 800 95 Q1000 60 1120 100 L1120 160Z" fill="rgba(43,42,38,.04)"/></svg>
+  </div>
+  <div class="foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处 · 坐看云起时</div>
+    <div class="foot-meta">生活安好 · 出行安好 · 岁月静好</div>
+  </div>
+</footer>
+
+<script>
+var ranks=[
+  {name:"风险小白",icon:"白",medal:"var(--ink-3)",msg:"路漫漫其修远兮——风险之路刚开始，多学多看多留心。"},
+  {name:"初识者",icon:"初",medal:"var(--amber)",msg:"已有些常识，但还不够。继续闯关，风险意识在增长。"},
+  {name:"觉察者",icon:"觉",medal:"var(--amber)",msg:"能识别不少风险了。保持警觉——看见风险，才能远离风险。"},
+  {name:"警觉者",icon:"警",medal:"var(--cinnabar)",msg:"不错的段位！你比大多数人更懂得风险。再进一步就是守护者。"},
+  {name:"守护者",icon:"守",medal:"var(--cinnabar)",msg:"你不仅能保护自己，还能守护家人。风险达人近在咫尺。"},
+  {name:"风险达人",icon:"达",medal:"var(--teal)",msg:"三十道题全部通关——你是当之无愧的风险达人。"}
+];
+
+var questions=[
+  // 第1段 风险小白
+  {q:"溺水者通常有什么表现？",opts:["大声呼喊挣扎","安静无声头部微仰","拼命挥手求救","在水中剧烈翻滚"],a:1,exp:"大多数溺水者<b>不会呼喊</b>——头部微仰、嘴在水面、手臂前伸，安静无声。这是溺水最危险的信号。"},
+  {q:"烧烫伤后应该怎么做？",opts:["涂牙膏","涂酱油","冷水冲洗15分钟","立即抹润肤霜"],a:2,exp:"用<b>15-25°C流动冷水冲15分钟以上</b>。牙膏酱油有害无益，增加感染影响判断伤情。"},
+  {q:"被猫狗咬伤后第一步做什么？",opts:["包扎伤口","立即冲洗接种","自行消毒了事","观察几天再决定"],a:1,exp:"立即<b>肥皂水冲洗15分钟</b>，24小时内接种狂犬疫苗。狂犬病致死率近100%，但暴露后处置几乎100%可预防。"},
+  {q:"安全带能降低多少死亡风险？",opts:["10%-20%","25%-30%","45%-50%","80%-90%"],a:2,exp:"正确使用安全带可降低车祸死亡风险<b>45%-50%</b>。最便宜的一道防线。"},
+  {q:"火灾中大多数人是怎么死的？",opts:["直接烧死","烟气中毒窒息","跳楼摔死","踩踏致死"],a:1,exp:"火灾中大部分死者死于<b>烟气中毒窒息</b>，而非直接烧伤。浓烟在上层——弯腰低姿逃生。"},
+
+  // 第2段 初识者
+  {q:"一氧化碳有什么特点？",opts:["有刺鼻气味","有甜味","无色无味","黄色气体"],a:2,exp:"一氧化碳<b>无色无味</b>，中毒者常在不知不觉中失去意识。冬季门窗紧闭最危险。"},
+  {q:"食物噎住后的黄金救援时间是多少？",opts:["10分钟","6-8分钟","4-5分钟","1-2分钟"],a:2,exp:"异物窒息黄金救援仅<b>4-5分钟</b>。海姆立克法（腹部冲击）可在窒息初期有效排出异物。"},
+  {q:"摩托车头盔能降低多少脑损伤风险？",opts:["24%","50%","74%","95%"],a:2,exp:"摩托车头盔可降低<b>脑损伤风险74%</b>、死亡风险42%。"},
+  {q:"热射病的核心体温超过多少度？",opts:["38°C","39°C","40°C","42°C"],a:2,exp:"热射病核心体温超过<b>40°C</b>，病死率20%-70%。降温比送医更急。"},
+  {q:"哪位名人因溺水去世？",opts:["徐志摩","王勃","聂耳","李白"],a:1,exp:"王勃渡海时溺水，年仅26岁。一篇《滕王阁序》，一句「落霞与孤鹜齐飞」，背后是渡海溺亡的风险暗线。"},
+
+  // 第3段 觉察者
+  {q:"CPR胸外按压中断超过多少秒会失效？",opts:["3秒","5秒","10秒","30秒"],a:2,exp:"中断超过<b>10秒</b>，冠脉灌注压力即降至零。按压应<b>持续不中断</b>直到专业救援到场。"},
+  {q:"触电急救的第一步是什么？",opts:["拉拽伤者","人工呼吸","断开电源","检查伤口"],a:2,exp:"<b>第一步：断电源！</b>拉闸或用绝缘物挑开电线。徒手拉拽=一起触电。"},
+  {q:"「居安思危」出自哪里？",opts:["《道德经》","《左传》","《论语》","《孟子》"],a:1,exp:"出自《左传·襄公三十一年》：「居安思危，思则有备，有备无患。」最朴素的风险管理智慧。"},
+  {q:"哪位名人因空难去世？",opts:["王勃","徐志摩","聂耳","李贺"],a:1,exp:"1931年11月19日，徐志摩搭乘邮政飞机由南京飞北平，遇雾坠毁于济南附近。一篇《再别康桥》，背后是空难的风险暗线。"},
+  {q:"火场逃生时应该怎么做？",opts:["直立快跑","弯腰低姿前进","屏住呼吸直冲","乘电梯下楼"],a:1,exp:"<b>弯腰低姿前进</b>——浓烟在上层，贴近地面空气相对清洁。用湿毛巾捂口鼻。"},
+
+  // 第4段 警觉者
+  {q:"狂犬病的潜伏期最长可达多久？",opts:["1个月","3个月","半年","一年"],a:3,exp:"狂犬病潜伏期最长可达<b>一年</b>。伤口大小与发病风险无关——被咬后即使伤口很小也必须接种疫苗。"},
+  {q:"哪位名人投江而死？",opts:["屈原","杜甫","李白","王勃"],a:0,exp:"公元前278年，秦军破郢都，屈原于五月初五投汨罗江殉国。一篇《离骚》，一句「路漫漫其修远兮」，背后是政治风险与以死明志。"},
+  {q:"「亡羊补牢」的含义是什么？",opts:["羊丢了不用找","损失后及时补救","补羊圈没用","亡羊不可补"],a:1,exp:"「亡羊补牢，未为迟也」——损失已经发生，但及时补救可防止更大损失。这是风险控制的经典智慧。"},
+  {q:"建议的保险年缴预算约占年收入多少？",opts:["1%-2%","3%-8%","10%-15%","20%以上"],a:1,exp:"建议年缴预算约为年收入的<b>3%-8%</b>（因年龄段不同而调整）。过低不足保障，过高影响生活。"},
+  {q:"「未雨绸缪」出自哪里？",opts:["《诗经》","《道德经》","《孙子兵法》","《左传》"],a:0,exp:"出自《诗经·豳风·鸱鸮》：「迨天之未阴雨，彻彼桑土，绸缪牖户。」在天没下雨之前就修缮门窗——最朴素的风险预防智慧。"},
+
+  // 第5段 守护者
+  {q:"电闪后多少秒内闻雷表示雷电很近？",opts:["10秒","20秒","30秒","60秒"],a:2,exp:"电闪后<b>30秒内闻雷</b>=危险很近。最后一道闪电后等待30分钟方可认为雷暴过去。"},
+  {q:"重疾险的推荐保额是年收入的多少倍？",opts:["1-3倍","5-10倍","20-30倍","50倍以上"],a:1,exp:"重疾险推荐保额为年收入的<b>5-10倍</b>，覆盖治疗费+康复+收入补偿。最低不低于30万。"},
+  {q:"哪位诗人历经险途却得以善终？",opts:["王勃","屈原","苏轼","徐志摩"],a:2,exp:"苏轼一生贬谪南行——遇盗、历险途、涉瘴疠——却都能逢凶化吉。一篇《定风波》：「莫听穿林打叶声，何妨吟啸且徐行。」是风险智慧的写照。"},
+  {q:"「防患未然」出自哪部典籍？",opts:["《易经》","《尚书》","《庄子》","《韩非子》"],a:3,exp:"出自《韩非子》：「君子殆患未然，而祸患不至。」在祸患发生之前就防备，比发生后补救好百倍。"},
+  {q:"踩踏时跌倒应采取什么姿势？",opts:["平躺","俯卧","蜷缩侧卧护头颈","站立不动"],a:2,exp:"<b>蜷缩侧卧</b>，双手抱头护住头颈，留出胸腔呼吸空间。这一姿势可大幅提高存活率。"},
+
+  // 第6段 风险达人
+  {q:"百草枯中毒有什么特点？",opts:["有特效解毒剂","死亡率低","无有效解毒剂致死率高","只会造成皮伤"],a:2,exp:"<b>至今无有效解毒剂</b>。口服百草枯死亡率超60%，可导致不可逆肺纤维化。已被中国全面禁售。"},
+  {q:"「塞翁失马」的深层含义是什么？",opts:["丢了马很倒霉","福祸相依风险转化","塞翁运气不好","丢了就丢了"],a:1,exp:"「塞翁失马，焉知非福」——风险与机遇的辩证关系：眼前的损失可能带来后续的收益。这是风险转化管理的哲学智慧。"},
+  {q:"哪位诗人客死舟中？",opts:["李白","杜甫","王维","白居易"],a:1,exp:"大历三年（768），杜甫出蜀漂泊，客死湘江舟中，享年58岁。一篇《登高》：「无边落木萧萧下，不尽长江滚滚来。」背后是漂泊水途的风险暗线。"},
+  {q:"寿险推荐保额应覆盖什么？",opts:["仅年收入","仅房贷","房贷+10年家庭开支+抚养赡养","随便买点"],a:2,exp:"定期寿险推荐保额应覆盖<b>房贷+10年家庭开支+子女抚养+老人赡养</b>。保至退休或房贷还清。"},
+  {q:"「防微杜渐」的含义是什么？",opts:["忽略小问题","小问题不碍事","在微小苗头时制止","等到大了再说"],a:2,exp:"「防微杜渐」——在风险还只是微小苗头时就制止它，不让它发展成大祸。这是风险早期识别与干预的核心智慧。"}
+];
+
+var currentRank=0;
+var currentQ=0;
+var hp=3;
+var answered=false;
+var bestRank=parseInt(localStorage.getItem('rm_duanwei_rank')||'-1');
+
+function buildRankTrack(){
+  var track=document.getElementById('rankTrack');
+  track.innerHTML='';
+  ranks.forEach(function(r,idx){
+    var node=document.createElement('div');
+    node.className='dw-rank-node';
+    if(idx<currentRank)node.classList.add('done');
+    if(idx===currentRank)node.classList.add('current');
+    node.innerHTML='<div class="dw-rank-dot">'+r.icon+'</div><div class="dw-rank-name">'+r.name+'</div>';
+    track.appendChild(node);
+    if(idx<ranks.length-1){
+      var line=document.createElement('div');
+      line.className='dw-rank-line'+(idx<currentRank?' done':'');
+      track.appendChild(line);
+    }
+  });
+}
+
+function startGame(){
+  currentRank=0;currentQ=0;hp=3;
+  buildRankTrack();
+  document.getElementById('hpBar').style.display='flex';
+  updateHP();
+  document.getElementById('quizArea').innerHTML='';
+  showQuestion();
+}
+
+function showQuestion(){
+  answered=false;
+  var qIdx=currentRank*5+currentQ;
+  var q=questions[qIdx];
+  var html=
+    '<div class="dw-quiz-meta"><span>第 '+(currentRank+1)+'段 · '+ranks[currentRank].name+'</span><span>'+(currentQ+1)+' / 5</span></div>'+
+    '<div class="dw-quiz-q">'+q.q+'</div>'+
+    '<div class="dw-quiz-opts">'+
+      q.opts.map(function(opt,i){
+        return '<div class="dw-opt" data-i="'+i+'" onclick="answer('+i+','+q.a+')"><div class="dw-opt-letter">'+String.fromCharCode(65+i)+'</div><div>'+opt+'</div></div>';
+      }).join('')+
+    '</div>'+
+    '<div class="dw-feedback" id="feedback"></div>'+
+    '<div class="dw-next" id="nextBox"><button class="dw-next-btn" onclick="nextQuestion()">'+(currentQ<4?'下一题 →':(currentRank<5?'进入下一段 →':'查看结果 →'))+'</button></div>';
+  document.getElementById('quizArea').innerHTML=html;
+}
+
+function answer(selected,correct){
+  if(answered)return;
+  answered=true;
+  var opts=document.querySelectorAll('.dw-opt');
+  opts.forEach(function(o){o.classList.add('disabled')});
+  opts[correct].classList.add('correct');
+  var fb=document.getElementById('feedback');
+  var nextBox=document.getElementById('nextBox');
+  if(selected===correct){
+    fb.className='dw-feedback show correct';
+    fb.innerHTML='✓ 正确！ '+q_exp(questions[currentRank*5+currentQ].exp);
+  } else {
+    opts[selected].classList.add('wrong');
+    hp--;
+    updateHP();
+    fb.className='dw-feedback show wrong';
+    fb.innerHTML='✗ 错误！ '+q_exp(questions[currentRank*5+currentQ].exp);
+    if(hp<=0){
+      fb.innerHTML+=' <br><b>生命用尽——闯关结束。</b>';
+      nextBox.querySelector('button').textContent='查看结果 →';
+    }
+  }
+  nextBox.classList.add('show');
+}
+
+function q_exp(html){return html;}
+
+function updateHP(){
+  ['hp1','hp2','hp3'].forEach(function(id,idx){
+    var el=document.getElementById(id);
+    if(el){el.className='dw-heart '+(idx<hp?'alive':'dead');}
+  });
+}
+
+function nextQuestion(){
+  if(hp<=0){showResult();return;}
+  currentQ++;
+  if(currentQ>=5){
+    currentQ=0;
+    currentRank++;
+    buildRankTrack();
+    if(currentRank>=6){showResult();return;}
+  }
+  showQuestion();
+}
+
+function showResult(){
+  document.getElementById('hpBar').style.display='none';
+  var rank=hp>0?5:Math.min(currentRank,5);
+  // 保存最高段位
+  if(rank>bestRank){
+    bestRank=rank;
+    localStorage.setItem('rm_duanwei_rank',rank);
+  }
+  var r=ranks[rank];
+  var medalColors=["var(--ink-3)","var(--amber)","var(--amber)","var(--cinnabar)","var(--cinnabar)","var(--teal)"];
+  var html=
+    '<div class="dw-result show">'+
+      '<div class="dw-result-medal" style="background:'+medalColors[rank]+';color:var(--paper)">'+r.icon+'</div>'+
+      '<div class="dw-result-rank">'+r.name+'</div>'+
+      '<div class="dw-result-msg">'+r.msg+'<br><br>你闯过了 <b>'+rank+'</b> 段，答对了 <b>'+((rank*5)+currentQ)+'</b> 题。</div>'+
+      '<div class="dw-result-actions">'+
+        '<button class="dw-result-btn primary" onclick="shareResult()">分享我的段位</button>'+
+        '<button class="dw-result-btn alt" onclick="startGame()">再来一次</button>'+
+      '</div>'+
+    '</div>';
+  document.getElementById('quizArea').innerHTML=html;
+  localStorage.setItem('rm_duanwei_score',(rank*5)+currentQ);
+}
+
+function shareResult(){
+  var rank=hp>0?5:Math.min(currentRank,5);
+  var r=ranks[rank];
+  var score=(rank*5)+currentQ;
+
+  var canvas=document.createElement('canvas');
+  canvas.width=600;canvas.height=880;
+  var ctx=canvas.getContext('2d');
+
+  // 1. 背景
+  ctx.fillStyle='#f5f1e6';ctx.fillRect(0,0,600,880);
+  // 2. 顶部朱砂条
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,600,8);
+  // 3. 水墨山影
+  ctx.fillStyle='rgba(43,42,38,.07)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,100);
+  ctx.quadraticCurveTo(80,50,160,80);ctx.quadraticCurveTo(240,110,320,70);
+  ctx.quadraticCurveTo(400,40,480,75);ctx.quadraticCurveTo(540,90,600,65);
+  ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(43,42,38,.11)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,125);
+  ctx.quadraticCurveTo(120,95,240,115);ctx.quadraticCurveTo(360,130,480,105);
+  ctx.quadraticCurveTo(540,95,600,110);ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+  // 4. 印章
+  ctx.save();ctx.translate(530,25);ctx.rotate(-0.06);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,40,40);
+  ctx.fillStyle='#f5f1e6';ctx.font='700 22px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('安',20,22);
+  ctx.restore();
+  // 5. 标题
+  ctx.fillStyle='#2b2a26';ctx.font='700 26px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.fillText('风险段位赛',300,225);
+  ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('RISK RANKING · 风险地图',300,248);
+  // 6. 分隔线
+  ctx.strokeStyle='rgba(43,42,38,.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(120,270);ctx.lineTo(480,270);ctx.stroke();
+  // 7. 段位信息
+  ctx.font='700 52px "Noto Serif SC",serif';ctx.fillStyle='#2b2a26';
+  ctx.fillText(r.icon,300,340);
+  ctx.font='700 24px "Noto Serif SC",serif';ctx.fillStyle='#b53d2e';
+  ctx.fillText(r.name,300,390);
+  ctx.font='400 16px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('闯过 '+rank+' 段 · 答对 '+score+' 题',300,425);
+  // 8. 评语
+  ctx.font='400 14px "Noto Sans SC",sans-serif';ctx.fillStyle='#2b2a26';
+  shareHelper.wrapText(ctx,r.msg.replace(/<[^>]+>/g,''),300,470,460,24);
+  // 9. 分隔线
+  ctx.strokeStyle='rgba(43,42,38,.1)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(80,580);ctx.lineTo(520,580);ctx.stroke();
+  // 10. 二维码
+  shareHelper.drawWebQRPlaceholder(ctx,95,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码访问\n风险地图网站',155,745,120,16);
+  shareHelper.drawGZHQR(ctx,385,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码关注\n西红精算公众号',445,745,120,16);
+  // 11. 底部
+  shareHelper.drawFooter(ctx,600,820,'风险地图');
+
+  var dataUrl=canvas.toDataURL('image/png');
+  document.getElementById('shareImg').src=dataUrl;
+  document.getElementById('downloadLink').href=dataUrl;
+  document.getElementById('shareOverlay').classList.add('show');
+}
+function closeShare(){document.getElementById('shareOverlay').classList.remove('show')}
+
+document.getElementById('shareOverlay').addEventListener('click',function(e){if(e.target===this)closeShare()});
+
+buildRankTrack();
+if(bestRank>=0){
+  var startMsg=document.querySelector('.dw-start p');
+  if(startMsg)startMsg.innerHTML+=' <br><br>你的历史最高段位：<b style="color:var(--cinnabar)">'+ranks[bestRank].name+'</b>';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>风险图鉴 · 风险地图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .sub-hero{position:relative;padding:120px 0 50px;text-align:center;overflow:hidden}
+  .sub-hero .sk{position:absolute;left:0;right:0;bottom:0;height:90px;opacity:.45;z-index:0}
+  .sub-hero .inner{position:relative;z-index:2}
+  .breadcrumb{font-size:12px;letter-spacing:.16em;color:var(--ink-3);margin-bottom:18px}
+  .breadcrumb a:hover{color:var(--cinnabar)}
+  .cat-tabs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:34px 0 0}
+  .cat-tabs .tab{font-size:13px;letter-spacing:.14em;color:var(--ink-2);padding:8px 18px;border:1px solid var(--line-2);border-radius:40px;background:rgba(255,255,255,.4);cursor:pointer;transition:all .25s;white-space:nowrap}
+  .cat-tabs .tab:hover{color:var(--ink);border-color:var(--ink-2)}
+  .cat-tabs .tab.active{color:var(--paper);background:var(--cinnabar);border-color:var(--cinnabar)}
+  .panel{display:none}
+  .panel.active{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .d-title{text-align:center;margin-bottom:6px}
+  .d-creed{font-family:var(--serif);font-size:clamp(15px,2vw,17px);color:var(--ink-2);line-height:1.95;border-left:3px solid var(--cinnabar);padding:6px 0 6px 18px;margin:18px auto 48px;max-width:760px;text-align:left}
+  .detail-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:start}
+  @media(max-width:860px){.detail-grid{grid-template-columns:1fr;gap:30px}}
+  .block{margin-bottom:36px}
+  .block h4{font-family:var(--serif);font-weight:700;font-size:16px;letter-spacing:.12em;margin-bottom:16px;color:var(--ink);display:flex;align-items:center;gap:10px}
+  .block h4::before{content:"";width:14px;height:2px;background:var(--cinnabar);display:inline-block}
+  .block p{font-size:14px;color:var(--ink-2);line-height:1.85}
+  .steps{display:flex;flex-direction:column;gap:14px}
+  .step{display:flex;gap:14px;align-items:flex-start}
+  .step .n{flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:var(--paper-3);color:var(--ink);font-family:var(--serif);font-size:13px;display:grid;place-items:center;margin-top:1px}
+  .step .t{font-size:14px;color:var(--ink-2);line-height:1.75}
+  .step .t b{color:var(--ink);font-weight:500}
+  .prob-card{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:14px;padding:26px 26px 22px}
+  .prob-stat{font-family:var(--serif);font-size:17px;line-height:1.7;color:var(--ink)}
+  .prob-stat .big{font-size:30px;color:var(--cinnabar);font-weight:700;letter-spacing:.02em}
+  .prob-src{font-size:11px;color:var(--ink-3);margin-top:10px;letter-spacing:.06em}
+  .bars{margin-top:22px;display:flex;flex-direction:column;gap:9px}
+  .bar-row{display:grid;grid-template-columns:64px 1fr 40px;align-items:center;gap:10px;font-size:12px;color:var(--ink-2)}
+  .bar-track{height:9px;background:var(--paper-3);border-radius:6px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--ink-2);border-radius:6px}
+  .bar-row.hi .bar-fill{background:var(--cinnabar)}
+  .bar-row.hi{color:var(--ink)}
+  .gold{margin-top:22px;background:linear-gradient(180deg,rgba(181,61,46,.08),rgba(255,255,255,.3));border:1px solid rgba(181,61,46,.25);border-radius:14px;padding:22px 24px}
+  .gold .lbl{font-size:11px;letter-spacing:.24em;color:var(--cinnabar);margin-bottom:10px}
+  .gold .val{font-family:var(--serif);font-size:17px;color:var(--ink);line-height:1.7}
+  .gold .val b{color:var(--cinnabar);font-weight:700}
+  .mantra{list-style:none;display:flex;flex-direction:column;gap:13px}
+  .mantra li{font-size:14px;color:var(--ink-2);line-height:1.75;padding-left:22px;position:relative}
+  .mantra li::before{content:"·";position:absolute;left:6px;top:-3px;color:var(--cinnabar);font-size:22px;line-height:1}
+  .mantra li b{color:var(--ink);font-weight:500}
+  .mantra .grp{font-family:var(--serif);font-weight:700;font-size:14px;color:var(--ink);letter-spacing:.08em;margin-bottom:2px}
+  .warn-band{margin:60px 0 0;background:#2b2a26;color:var(--paper);border-radius:14px;padding:30px 34px;display:flex;align-items:center;gap:20px}
+  .warn-band .seal-s{flex:0 0 auto;width:42px;height:42px;border-radius:6px;background:var(--cinnabar);display:grid;place-items:center;font-family:var(--serif);font-size:22px;transform:rotate(-3deg)}
+  .warn-band .wtxt{font-family:var(--serif);font-size:clamp(15px,2vw,17px);letter-spacing:.06em;line-height:1.75}
+  .warn-band .wtxt b{color:#f0c08a}
+  .skel{padding:60px 20px;text-align:center}
+  .skel .ic{width:46px;height:46px;color:var(--ink-3);margin:0 auto 18px}
+  .skel .t{font-family:var(--serif);font-size:19px;color:var(--ink);margin-bottom:8px;letter-spacing:.06em}
+  .skel .d{font-size:14px;color:var(--ink-2);max-width:520px;margin:0 auto;line-height:1.85}
+  .skel .tmpl{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .skel .tmpl span{font-size:12px;color:var(--ink-3);padding:5px 13px;border:1px dashed var(--line-2);border-radius:30px}
+  .roadmap{margin-top:70px;padding:48px 0;border-top:1px solid var(--line)}
+  .roadmap .rh{text-align:center;margin-bottom:30px}
+  .roadmap .rh h3{font-family:var(--serif);font-weight:700;font-size:22px;letter-spacing:.12em}
+  .roadmap .rh p{font-size:14px;color:var(--ink-2);margin-top:8px}
+  .rm-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  @media(max-width:860px){.rm-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.rm-grid{grid-template-columns:1fr}}
+  .rm{padding:20px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.4);text-align:center}
+  .rm.done{border-color:rgba(47,107,90,.35);background:rgba(47,107,90,.06)}
+  .rm .nm{font-family:var(--serif);font-weight:700;font-size:15px;margin-bottom:6px}
+  .rm .st{font-size:11px;letter-spacing:.16em;color:var(--ink-3)}
+  .rm.done .st{color:var(--teal)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html" class="active">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<!-- 子页 hero -->
+<header class="sub-hero">
+  <svg class="sk" viewBox="0 0 1440 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0,90 L0,60 L220,30 L460,55 L700,25 L940,50 L1180,30 L1440,55 L1440,90 Z" fill="rgba(43,42,38,.08)"/>
+    <path d="M0,90 L0,75 L300,55 L620,70 L980,55 L1280,72 L1440,60 L1440,90 Z" fill="rgba(43,42,38,.12)"/>
+  </svg>
+  <div class="wrap inner">
+    <div class="breadcrumb"><a href="index.html">首页</a> &nbsp;/&nbsp; 风险图鉴</div>
+    <div class="sec-kicker">RISK ATLAS</div>
+    <h2 class="sec-title">风险图鉴 · 六大场景</h2>
+    <p class="sec-desc" style="max-width:600px;margin:14px auto 0">它是什么、怎么发生、谁易中招、如何自救——逐类拆解，把"万一"翻译成可记忆的动作。</p>
+    <div class="cat-tabs" id="tabs">
+      <span class="tab" data-p="p0">生活日常</span>
+      <span class="tab active" data-p="p1">水域溺水</span>
+      <span class="tab" data-p="p2">交通出行</span>
+      <span class="tab" data-p="p3">自然灾害</span>
+      <span class="tab" data-p="p4">户外运动</span>
+      <span class="tab" data-p="p5">社会人身</span>
+    </div>
+  </div>
+</header>
+
+<section style="padding:30px 0 96px">
+  <div class="wrap">
+
+    <!-- p1 旗舰：水域溺水 -->
+    <div class="panel active" id="p1">
+      <div class="d-title">
+        <h2 class="sec-title" style="font-size:clamp(28px,5vw,42px)">水域 · 溺水</h2>
+      </div>
+      <div class="d-creed">水善利万物，亦能吞噬一切。每一起溺亡背后，都是一个本可挽回的夏天。</div>
+
+      <div class="detail-grid">
+        <div>
+          <div class="block">
+            <h4>它是什么</h4>
+            <p>人淹没于水中，呼吸道被液体堵塞或喉痉挛导致缺氧。溺水进程极快，多数溺亡发生在<b>入水后数分钟内</b>，且常常无声——没有电影里的扑腾呼喊，更多是安静地沉没。</p>
+          </div>
+          <div class="block">
+            <h4>高发人群与时段</h4>
+            <div class="chips" style="gap:10px">
+              <span class="chip">1-4岁幼儿</span><span class="chip">农村青少年</span><span class="chip">野泳男性</span>
+              <span class="chip">饮酒后戏水</span><span class="chip">夏季午后</span><span class="chip">节假日水域</span>
+            </div>
+          </div>
+          <div class="block">
+            <h4>发生过程</h4>
+            <div class="steps">
+              <div class="step"><div class="n">1</div><div class="t"><b>误入深水 / 抽筋</b>：水底陡深、暗流、酒后或饭后下水引发痉挛。</div></div>
+              <div class="step"><div class="n">2</div><div class="t"><b>呛水挣扎</b>：本能扑腾，体力急速耗尽，多数无法发声呼救。</div></div>
+              <div class="step"><div class="n">3</div><div class="t"><b>下沉缺氧</b>：口鼻没入水面，呼吸受阻，意识开始模糊。</div></div>
+              <div class="step"><div class="n">4</div><div class="t"><b>4-6 分钟脑损伤</b>：缺氧超此时限，大脑出现不可逆损伤。</div></div>
+              <div class="step"><div class="n">5</div><div class="t"><b>无人施救即溺亡</b>：黄金救援窗口极短，错过即无力回天。</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="prob-card">
+            <div class="prob-stat">中国每年约 <span class="big">5.7万</span> 人溺水死亡；<br>1-14岁儿童伤害致死<b>首位</b>（2011-2015）/<b>第二位</b>（2022）。</div>
+            <div class="prob-src">来源：原卫生部 · 中国疾控中心 · 公安部联合口径；北京疾控2022</div>
+            <div class="bars">
+              <div class="bar-row hi"><span>溺水</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span>首位</span></div>
+              <div class="bar-row"><span>道路交通</span><div class="bar-track"><div class="bar-fill" style="width:90%"></div></div><span>第二</span></div>
+              <div class="bar-row"><span>跌倒坠落</span><div class="bar-track"><div class="bar-fill" style="width:54%"></div></div><span>第三</span></div>
+              <div class="bar-row"><span>中毒</span><div class="bar-track"><div class="bar-fill" style="width:28%"></div></div><span>第四</span></div>
+              <div class="bar-row"><span>其他</span><div class="bar-track"><div class="bar-fill" style="width:40%"></div></div><span>—</span></div>
+            </div>
+            <div class="prob-src" style="margin-top:14px">1-14岁儿童伤害死因构成（2011-2015口径，CDC）；条形仅示量级，非精确占比</div>
+            <div class="bars" style="margin-top:18px">
+              <div class="bar-row"><span>天然水域</span><div class="bar-track"><div class="bar-fill" style="width:80%"></div></div><span>80%+</span></div>
+              <div class="bar-row"><span>6-8月</span><div class="bar-track"><div class="bar-fill" style="width:60%"></div></div><span>60%+</span></div>
+            </div>
+            <div class="prob-src" style="margin-top:8px">溺亡场所与季节分布 · 中国疾控中心；全球年超30万人（WHO）</div>
+          </div>
+
+          <div class="gold">
+            <div class="lbl">GOLDEN WINDOW · 黄金救援</div>
+            <div class="val">溺水后 <b>4-6 分钟</b> 即可造成不可逆脑损伤；<br>黄金救援窗口 <b>≤ 4 分钟</b>。</div>
+          </div>
+
+          <div class="block" style="margin-top:30px">
+            <h4>自救与他救口诀</h4>
+            <ul class="mantra">
+              <li><div class="grp">自救</div><b>冷静仰漂</b>：仰面使口鼻露水面，缓呼浅吸，<b>忌扑腾挣扎</b>耗体力。</li>
+              <li><div class="grp">他救</div>先<b>大声呼救、报警</b>；<b>不盲目下水</b>施救——会游一点者救人也常同溺。</li>
+              <li><div class="grp">岸上施救</div><b>抛绳 / 伸杆 / 抛救生圈</b>，从背后接近溺水者，防被抱住同沉。</li>
+              <li><div class="grp">上岸后</div>清理口鼻异物、侧卧位防误吸；无意识无呼吸即<b>心肺复苏</b>，持续至急救到达。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="warn-band">
+        <div class="seal-s">警</div>
+        <div class="wtxt">九成溺亡发生在<b>天然水域</b>——江、河、湖、塘、水库。<br>别让"会游一点"成为致命的自信。</div>
+      </div>
+    </div>
+
+    <!-- p0 生活日常 -->
+    <div class="panel" id="p0">
+      <div class="d-title">
+        <h2 class="sec-title" style="font-size:clamp(28px,5vw,42px)">生活日常 · 猫抓狗咬</h2>
+      </div>
+      <div class="d-creed">家，是最该安全的地方。一只温顺的猫狗背后，藏着一类致死率近100%的疾病。</div>
+
+      <div class="detail-grid">
+        <div>
+          <div class="block">
+            <h4>它是什么</h4>
+            <p>猫狗咬伤、抓伤的最大威胁并非伤口本身，而是<b>狂犬病</b>——一种由狂犬病毒引起、侵犯中枢神经的急性传染病。一旦发病，<b>致死率几乎100%</b>，目前无有效治疗手段。唯一出路是在发病前完成暴露后处置。</p>
+          </div>
+          <div class="block">
+            <h4>高发人群与时段</h4>
+            <div class="chips" style="gap:10px">
+              <span class="chip">儿童（与宠物亲近）</span><span class="chip">农村散养犬</span><span class="chip">流浪猫狗</span>
+              <span class="chip">夏季衣物薄</span><span class="chip">喂食逗弄时</span><span class="chip">被咬未出血也需处置</span>
+            </div>
+          </div>
+          <div class="block">
+            <h4>发生过程</h4>
+            <div class="steps">
+              <div class="step"><div class="n">1</div><div class="t"><b>暴露</b>：被咬、抓伤，或唾液接触破损皮肤、黏膜。</div></div>
+              <div class="step"><div class="n">2</div><div class="t"><b>病毒侵入</b>：病毒经伤口沿周围神经向中枢缓慢上行，潜伏期通常1-3个月。</div></div>
+              <div class="step"><div class="n">3</div><div class="t"><b>可预防窗</b>：潜伏期内接种疫苗+免疫球蛋白<b>仍有效</b>——这是最后的补救窗口。</div></div>
+              <div class="step"><div class="n">4</div><div class="t"><b>病毒入脑</b>：到达中枢神经后大量复制，出现恐水、怕风、吞咽痉挛。</div></div>
+              <div class="step"><div class="n">5</div><div class="t"><b>发病即不治</b>：症状出现后数日内死亡，几乎无例外。</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="prob-card">
+            <div class="prob-stat">中国每年约 <span class="big">4000万</span> 人被猫狗咬伤；<br>狂犬病发病 <b>致死率近100%</b>。</div>
+            <div class="prob-src">来源：国家疾控局；2025年发病244例、死亡233例</div>
+            <div class="bars" style="margin-top:22px">
+              <div class="bar-row"><span>被咬人数</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span>4000万</span></div>
+              <div class="bar-row"><span>发病</span><div class="bar-track"><div class="bar-fill" style="width:18%"></div></div><span>244例</span></div>
+              <div class="bar-row hi"><span>致死率</span><div class="bar-track"><div class="bar-fill" style="width:96%"></div></div><span>≈100%</span></div>
+            </div>
+            <div class="prob-src" style="margin-top:8px">"4000万"为广泛引用口径，建议配合狂犬病发病数（权威）理解</div>
+          </div>
+
+          <div class="gold">
+            <div class="lbl">暴露后处置 · 唯一出路</div>
+            <div class="val">被咬后 <b>立即</b> 肥皂水冲洗 <b>15分钟</b>；<br>24小时内接种疫苗，三级暴露加打<b>免疫球蛋白</b>。</div>
+          </div>
+
+          <div class="block" style="margin-top:30px">
+            <h4>处置口诀</h4>
+            <ul class="mantra">
+              <li><div class="grp">第一步</div><b>肥皂水+流动水</b>交替冲洗伤口至少15分钟，再碘伏消毒——冲洗比消毒更关键。</li>
+              <li><div class="grp">第二步</div><b>不要缝合包扎</b>，开放伤口利于病毒排出；<b>忌自行涂偏方</b>。</li>
+              <li><div class="grp">第三步</div><b>24小时内</b>到犬伤门诊接种狂犬疫苗，三级暴露（出血伤）需加免疫球蛋白。</li>
+              <li><div class="grp">判别</div>家犬咬伤也要处置——"看着健康"不等于不带毒；<b>十日观察法</b>需在兽医指导下进行。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="warn-band">
+        <div class="seal-s">警</div>
+        <div class="wtxt">狂犬病一旦<b>发病即无药可救</b>，但暴露后处置<b>几乎100%可预防</b>。<br>被咬后冲洗15分钟+及时接种，就是给自己留一条命。</div>
+      </div>
+    </div>
+
+    <div class="panel" id="p2">
+      <div class="d-title">
+        <h2 class="sec-title" style="font-size:clamp(28px,5vw,42px)">交通出行 · 车祸</h2>
+      </div>
+      <div class="d-creed">一脚油门的轻快，背后是六万家庭的沉重。安全带与头盔，是最便宜的两道防线。</div>
+
+      <div class="detail-grid">
+        <div>
+          <div class="block">
+            <h4>它是什么</h4>
+            <p>道路交通事故指车辆在道路上因过错或意外造成的人身伤亡或财产损失。中国每年约<b>6万人</b>死于交通事故——这意味着平均每<b>不到9分钟</b>，就有一人因此永别。它不分老幼，却对行人、电动车骑手与老人尤为残酷。</p>
+          </div>
+          <div class="block">
+            <h4>高发人群与时段</h4>
+            <div class="chips" style="gap:10px">
+              <span class="chip">19-21时夜间</span><span class="chip">电动车骑手</span><span class="chip">行人/老人</span>
+              <span class="chip">货车司机</span><span class="chip">酒驾醉驾</span><span class="chip">疲劳驾驶</span>
+              <span class="chip">雨雾天气</span><span class="chip">节假日出行高峰</span>
+            </div>
+          </div>
+          <div class="block">
+            <h4>发生过程</h4>
+            <div class="steps">
+              <div class="step"><div class="n">1</div><div class="t"><b>隐患积累</b>：超速、酒驾、疲劳、盲区、分心看手机——风险因子叠加。</div></div>
+              <div class="step"><div class="n">2</div><div class="t"><b>瞬间失控</b>：制动距离不够、雨路面打滑、盲区未看见，碰撞在零点几秒内发生。</div></div>
+              <div class="step"><div class="n">3</div><div class="t"><b>撞击致伤</b>：未系安全带者前冲撞方向盘/挡风；未戴头盔者头部直接着地——这是致命伤主因。</div></div>
+              <div class="step"><div class="n">4</div><div class="t"><b>二次伤害</b>：车辆起火、被后方车追尾、伤员移位不当加重损伤。</div></div>
+              <div class="step"><div class="n">5</div><div class="t"><b>错过救援窗</b>：白金十分钟、黄金一小时未获有效处置，可挽救的伤变为不治。</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="prob-card">
+            <div class="prob-stat">中国每年约 <span class="big">6万</span> 人死于<br>道路交通事故（2023年）。</div>
+            <div class="prob-src">来源：《中国统计年鉴2024》/ 公安部交管局</div>
+            <div class="bars" style="margin-top:22px">
+              <div class="bar-row"><span>19-21时</span><div class="bar-track"><div class="bar-fill" style="width:72%"></div></div><span>14.1%</span></div>
+              <div class="bar-row"><span>电动车死亡</span><div class="bar-track"><div class="bar-fill" style="width:55%"></div></div><span>年增</span></div>
+              <div class="bar-row"><span>酒驾相关</span><div class="bar-track"><div class="bar-fill" style="width:40%"></div></div><span>高发</span></div>
+            </div>
+            <div class="prob-src" style="margin-top:8px">高发时段与群体 · 公安部交管局近年数据</div>
+            <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)">
+              <div style="font-size:12px;letter-spacing:.16em;color:var(--amber);margin-bottom:12px">两道最便宜的防线</div>
+              <div class="bars">
+                <div class="bar-row hi"><span>戴头盔</span><div class="bar-track"><div class="bar-fill" style="width:74%"></div></div><span>-74%</span></div>
+                <div class="bar-row"><span>系安全带</span><div class="bar-track"><div class="bar-fill" style="width:50%"></div></div><span>-50%</span></div>
+              </div>
+              <div class="prob-src" style="margin-top:8px">头盔降脑损伤74%、死亡42%；安全带降死亡45-50% · WHO 2023</div>
+            </div>
+          </div>
+
+          <div class="gold">
+            <div class="lbl">GOLDEN HOUR · 黄金救援</div>
+            <div class="val">事故后 <b>10 分钟</b> 为"白金"窗口，<br><b>1 小时</b> 内有效处置决定生死。</div>
+          </div>
+
+          <div class="block" style="margin-top:30px">
+            <h4>自救与互救口诀</h4>
+            <ul class="mantra">
+              <li><div class="grp">上车即</div><b>系安全带</b>，骑两轮必<b>戴头盔</b>——这是最便宜的两道防线。</li>
+              <li><div class="grp">事故后</div>先<b>开双闪、摆三角牌</b>（车后50-150米）；人员迅速撤离至护栏外，<b>忌滞留车道</b>争论。</li>
+              <li><div class="grp">伤员处置</div>无意识者<b>通畅呼吸道</b>；疑似脊柱伤<b>勿随意搬动</b>；出血处<b>压迫止血</b>。</li>
+              <li><div class="grp">保命顺序</div><b>先呼救120</b>再拍照留证；记住"车靠边、人撤离、即报警"九字诀。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="warn-band">
+        <div class="seal-s">警</div>
+        <div class="wtxt">一条安全带、一顶头盔，能把死亡风险<b>砍掉一半</b>。<br>最便宜的两道防线，却最常被忽视。</div>
+      </div>
+    </div>
+
+    <div class="panel" id="p3">
+      <div class="d-title">
+        <h2 class="sec-title" style="font-size:clamp(28px,5vw,42px)">自然灾害 · 火灾</h2>
+      </div>
+      <div class="d-creed">天灾不可消，但可避可减。一场火从冒烟到吞没整屋，不过三四分钟。</div>
+
+      <div class="detail-grid">
+        <div>
+          <div class="block">
+            <h4>它是什么</h4>
+            <p>火灾指在时间或空间上失去控制的燃烧。致人死命的往往不是火焰，而是<b>有毒浓烟</b>——烟中的一氧化碳、氰化氢在数分钟内即可令人窒息昏迷。多数亡人火灾发生在<b>夜间居民住宅</b>，死者多因烟气中毒而非烧灼。</p>
+          </div>
+          <div class="block">
+            <h4>高发场景与时段</h4>
+            <div class="chips" style="gap:10px">
+              <span class="chip">冬季夜间</span><span class="chip">老旧住宅</span><span class="chip">电动自行车充电</span>
+              <span class="chip">厨房油锅</span><span class="chip">老化线路/超负荷</span><span class="chip">卧床吸烟</span>
+              <span class="chip">楼道堆物</span><span class="chip">独居老人</span>
+            </div>
+          </div>
+          <div class="block">
+            <h4>发生过程</h4>
+            <div class="steps">
+              <div class="step"><div class="n">1</div><div class="t"><b>起火</b>：烟头、短路、油锅、电动车锂电池热失控——一个引火源。</div></div>
+              <div class="step"><div class="n">2</div><div class="t"><b>阴燃冒烟</b>：可燃物分解产生浓烟，此时烟感报警器是救命关键。</div></div>
+              <div class="step"><div class="n">3</div><div class="t"><b>轰燃</b>：室温骤升到点燃点，全屋瞬间陷入火海——这一步只有几十秒。</div></div>
+              <div class="step"><div class="n">4</div><div class="t"><b>烟毒窒息</b>：有毒气体使人昏迷，这才是亡人主因，远先于烧灼。</div></div>
+              <div class="step"><div class="n">5</div><div class="t"><b>逃生受阻</b>：楼道被烟封、防盗窗未开、找不到湿毛巾，错失最后几秒。</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="prob-card">
+            <div class="prob-stat">2024年全国火灾 <span class="big">90.8万</span> 起，<br>亡 <b>2001</b> 人。</div>
+            <div class="prob-src">来源：国家消防救援局 · 2025年1月发布</div>
+            <div class="bars" style="margin-top:22px">
+              <div class="bar-row"><span>住宅火灾</span><div class="bar-track"><div class="bar-fill" style="width:85%"></div></div><span>多发</span></div>
+              <div class="bar-row hi"><span>烟气致死</span><div class="bar-track"><div class="bar-fill" style="width:80%"></div></div><span>主因</span></div>
+              <div class="bar-row"><span>夜间亡人</span><div class="bar-track"><div class="bar-fill" style="width:65%"></div></div><span>高发</span></div>
+            </div>
+            <div class="prob-src" style="margin-top:8px">火灾亡人主因为烟气中毒，非烧灼 · 消防部门统计</div>
+          </div>
+
+          <div class="gold">
+            <div class="lbl">GOLDEN 3 MINUTES · 黄金逃生</div>
+            <div class="val">从冒烟到轰燃仅 <b>3-4 分钟</b>；<br>烟感报警器可多争取 <b>2-3 分钟</b> 逃生。</div>
+          </div>
+
+          <div class="block" style="margin-top:30px">
+            <h4>自救与逃生口诀</h4>
+            <ul class="mantra">
+              <li><div class="grp">预防</div>装<b>独立烟感</b>、备<b>灭火毯/灭火器</b>、电动车<b>不进楼道不入户充电</b>。</li>
+              <li><div class="grp">初起</div>油锅起火<b>盖锅盖断氧</b>勿泼水；电气起火<b>先断电</b>再灭火。</li>
+              <li><div class="grp">逃生</div><b>低姿弯腰、湿毛巾捂口鼻</b>，沿安全出口撤离；<b>忌乘电梯</b>。</li>
+              <li><div class="grp">被困</div>退守有窗房间，<b>湿布封门缝</b>防烟渗入，到窗边呼救等待救援。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="warn-band">
+        <div class="seal-s">警</div>
+        <div class="wtxt">杀人最多的不是火，是<b>烟</b>；夺命最快的不是白天，是<b>夜间</b>。<br>一个烟感报警器，可能就是一家人的命。</div>
+      </div>
+    </div>
+
+    <div class="panel" id="p4">
+      <div class="d-title">
+        <h2 class="sec-title" style="font-size:clamp(28px,5vw,42px)">户外运动 · 中暑 / 雷击</h2>
+      </div>
+      <div class="d-creed">山野自由，亦藏锋芒。一程暴晒、一声闷雷，就能把远足变成绝境。</div>
+
+      <div class="detail-grid">
+        <div>
+          <div class="block">
+            <h4>它是什么</h4>
+            <p><b>中暑</b>是高温环境下体温调节失衡、体内热量蓄积的急症，重症即"热射病"——核心体温超40℃伴中枢神经障碍，<b>病死率高达20%-70%</b>。它不分室内外，但户外暴晒、高强度运动是高发场景。<b>雷击</b>则是雷电放电击中人体，可致心脏骤停、严重烧伤，幸存者多有后遗症。</p>
+          </div>
+          <div class="block">
+            <h4>高发人群与时段</h4>
+            <div class="chips" style="gap:10px">
+              <span class="chip">高温午后</span><span class="chip">户外徒步/工地</span><span class="chip">老人儿童</span>
+              <span class="chip">高温高湿无风</span><span class="chip">雷暴山顶/旷野</span><span class="chip">水边孤树</span>
+              <span class="chip">夏季午后14-16时</span><span class="chip">未及时补水</span>
+            </div>
+          </div>
+          <div class="block">
+            <h4>发生过程 · 中暑</h4>
+            <div class="steps">
+              <div class="step"><div class="n">1</div><div class="t"><b>先兆中暑</b>：口渴、头晕、多汗，此时休息补水即可恢复。</div></div>
+              <div class="step"><div class="n">2</div><div class="t"><b>轻症加重</b>：面色潮红或苍白、脉搏快弱、体温升至38℃以上。</div></div>
+              <div class="step"><div class="n">3</div><div class="t"><b>热射病</b>：核心体温超40℃，出现昏迷、抽搐——这是致命阶段。</div></div>
+              <div class="step"><div class="n">4</div><div class="t"><b>多器官衰竭</b>：高温破坏细胞，肝肾衰竭、DIC，<b>每延误1分钟降温，死亡率上升</b>。</div></div>
+              <div class="step"><div class="n">5</div><div class="t"><b>雷击致伤</b>：电流致心脏骤停或呼吸停止，需即刻心肺复苏。</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="prob-card">
+            <div class="prob-stat">热射病核心体温超 <span class="big">40℃</span>，<br>病死率 <b>20%-70%</b>。</div>
+            <div class="prob-src">来源：国家卫健委热射病诊疗共识</div>
+            <div class="bars" style="margin-top:22px">
+              <div class="bar-row"><span>雷击死亡</span><div class="bar-track"><div class="bar-fill" style="width:46%"></div></div><span>≈460/年</span></div>
+              <div class="bar-row"><span>高温作业</span><div class="bar-track"><div class="bar-fill" style="width:70%"></div></div><span>高发</span></div>
+              <div class="bar-row hi"><span>延误降温</span><div class="bar-track"><div class="bar-fill" style="width:90%"></div></div><span>致命</span></div>
+            </div>
+            <div class="prob-src" style="margin-top:8px">雷击数据据中国气象科学研究院（1997-2010均值约460人/年）</div>
+          </div>
+
+          <div class="gold">
+            <div class="lbl">GOLDEN 30 MINUTES · 黄金降温</div>
+            <div class="val">热射病发病后 <b>30分钟内</b> 降至39℃以下，<br>显著降低死亡风险；<b>降温比送医更急</b>。</div>
+          </div>
+
+          <div class="block" style="margin-top:30px">
+            <h4>自救与避险口诀</h4>
+            <ul class="mantra">
+              <li><div class="grp">中暑·先兆</div><b>立即停止活动</b>，到阴凉处，解开衣物，<b>补水+盐</b>（电解质）。</li>
+              <li><div class="grp">中暑·重症</div><b>冰水/冷水浸泡</b>或湿敷大动脉处（颈、腋、腹股沟），<b>边降温边呼120</b>。</li>
+              <li><div class="grp">雷暴避险</div>见电闪后<b>30秒内闻雷=危险近</b>；<b>远离孤树、山顶、水边</b>，低姿蹲于低洼处。</li>
+              <li><div class="grp">雷击后</div>伤者无呼吸心跳即<b>心肺复苏</b>，雷击伤者可安全接触施救。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="warn-band">
+        <div class="seal-s">警</div>
+        <div class="wtxt">"中暑扛一扛就好"是<b>致命误解</b>——热射病不挑壮汉。<br>雷暴来了，<b>下山比登顶更重要</b>。</div>
+      </div>
+    </div>
+
+    <div class="panel" id="p5">
+      <div class="d-title">
+        <h2 class="sec-title" style="font-size:clamp(28px,5vw,42px)">社会人身 · 诈骗 / 踩踏</h2>
+      </div>
+      <div class="d-creed">风险不止于身体，亦在人心。最深的伤口，有时不是骨折，是被骗走半生积蓄。</div>
+
+      <div class="detail-grid">
+        <div>
+          <div class="block">
+            <h4>它是什么</h4>
+            <p><b>电信网络诈骗</b>指以电话、短信、网络为手段，虚构事实骗取钱财的犯罪。手法从"猜猜我是谁"到"冒充公检法""杀猪盘""刷单返利"，层层升级，专攻人的恐惧与贪婪。<b>踩踏</b>则指人群密集场所因拥挤失控造成窒息、碾压伤亡，多见于节日庆典、疏散通道狭窄处。</p>
+          </div>
+          <div class="block">
+            <h4>高发人群与场景</h4>
+            <div class="chips" style="gap:10px">
+              <span class="chip">独居老人</span><span class="chip">全职主妇</span><span class="chip">应届毕业生</span>
+              <span class="chip">冒充客服/公检法</span><span class="chip">刷单兼职</span><span class="chip">杀猪盘</span>
+              <span class="chip">节日密集场所</span><span class="chip">狭窄通道</span><span class="chip">恐慌疏散</span>
+            </div>
+          </div>
+          <div class="block">
+            <h4>发生过程 · 诈骗</h4>
+            <div class="steps">
+              <div class="step"><div class="n">1</div><div class="t"><b>精准画像</b>：从泄露信息中拼出你的身份、关系、消费——你比想象中透明。</div></div>
+              <div class="step"><div class="n">2</div><div class="t"><b>制造紧迫</b>："账户将被冻结""涉嫌洗钱""航班取消"——用恐惧切断理性。</div></div>
+              <div class="step"><div class="n">3</div><div class="t"><b>隔离核实</b>："不要告诉任何人""转为保密通话"——切断你求证的可能。</div></div>
+              <div class="step"><div class="n">4</div><div class="t"><b>诱导转账</b>：引导至假APP、屏幕共享、验证码转交——钱被分秒转走。</div></div>
+              <div class="step"><div class="n">5</div><div class="t"><b>洗钱消迹</b>：资金经多层账户分流出境，追回概率随时间骤降。</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="prob-card">
+            <div class="prob-stat">电信诈骗最易中招的不是"笨人"，<br>是<b>处于情绪波动期的人</b>。</div>
+            <div class="prob-src">来源：公安部反诈中心 · 案件特征分析</div>
+            <div class="bars" style="margin-top:22px">
+              <div class="bar-row hi"><span>冒充公检法</span><div class="bar-track"><div class="bar-fill" style="width:88%"></div></div><span>高损</span></div>
+              <div class="bar-row"><span>刷单返利</span><div class="bar-track"><div class="bar-fill" style="width:76%"></div></div><span>多发</span></div>
+              <div class="bar-row"><span>杀猪盘</span><div class="bar-track"><div class="bar-fill" style="width:92%"></div></div><span>重损</span></div>
+            </div>
+            <div class="prob-src" style="margin-top:8px">三大高损类型 · 案件量级示意，非精确占比</div>
+          </div>
+
+          <div class="gold">
+            <div class="lbl">GOLDEN RULE · 止损黄金律</div>
+            <div class="val">转账前 <b>问三个人</b>：家人、银行、96110。<br>已被骗则 <b>96110 + 110</b> 立即报警，<b>越快越能追</b>。</div>
+          </div>
+
+          <div class="block" style="margin-top:30px">
+            <h4>识别与止损口诀</h4>
+            <ul class="mantra">
+              <li><div class="grp">三不一多</div><b>未知链接不点击</b>、<b>陌生来电不轻信</b>、<b>个人信息不透露</b>、<b>转账汇款多核实</b>。</li>
+              <li><div class="grp">反常即假</div>公检法<b>不会电话办案</b>、不会要验证码、不会让你转账到"安全账户"——这些一律是诈骗。</li>
+              <li><div class="grp">已转账</div><b>第一时间96110</b>报案，提供对方账户，争取<b>止付冻结</b>窗口（通常以小时计）。</li>
+              <li><div class="grp">密集场所</div>遇拥挤<b>顺人流不逆行</b>，双手护胸留呼吸空间，跌倒即<b>蜷缩侧卧护头颈</b>。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="warn-band">
+        <div class="seal-s">警</div>
+        <div class="wtxt">骗子不怕你聪明，怕你<b>冷静</b>。<br>所有要你"保密、紧急、马上转账"的，<b>几乎都是骗局</b>。</div>
+      </div>
+    </div>
+
+    <!-- 模板路线图 -->
+    <div class="roadmap">
+      <div class="rh">
+        <h3>同一模板 · 六类同构</h3>
+        <p>溺水为旗舰样板，其余五类将按同结构逐一展开。</p>
+      </div>
+      <div class="rm-grid">
+        <div class="rm done"><div class="nm">生活日常</div><div class="st">已上线</div></div>
+        <div class="rm done"><div class="nm">水域溺水</div><div class="st">已上线</div></div>
+        <div class="rm done"><div class="nm">交通出行</div><div class="st">已上线</div></div>
+        <div class="rm done"><div class="nm">自然灾害</div><div class="st">已上线</div></div>
+        <div class="rm done"><div class="nm">户外运动</div><div class="st">已上线</div></div>
+        <div class="rm done"><div class="nm">社会人身</div><div class="st">已上线</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <svg class="foot-mountains" viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0,160 L0,110 L200,70 L420,100 L660,60 L880,95 L1120,55 L1340,100 L1440,75 L1440,160 Z" fill="rgba(43,42,38,.07)"/>
+    <path d="M0,160 L0,135 L260,110 L560,128 L880,108 L1180,130 L1440,115 L1440,160 Z" fill="rgba(43,42,38,.11)"/>
+  </svg>
+  <div class="wrap foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处，坐看云起时</div>
+    <div class="foot-meta">风险地图 · 岁月静好 · 原型预览</div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    var tabs=document.querySelectorAll('#tabs .tab');
+    var panels=document.querySelectorAll('.panel');
+    tabs.forEach(function(tab){
+      tab.addEventListener('click',function(){
+        tabs.forEach(function(t){t.classList.remove('active')});
+        tab.classList.add('active');
+        var id=tab.getAttribute('data-p');
+        panels.forEach(function(p){p.classList.toggle('active',p.id===id)});
+        var sec=document.querySelector('section');if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    });
+  })();
+  (function(){
+    if(!('IntersectionObserver'in window))return;
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})
+    },{threshold:.12});
+    document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+  })();
+</script>
+</body>
+</html>

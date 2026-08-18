@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>风险保险中心 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .jg-hero{min-height:58vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 28px;position:relative;overflow:hidden}
+  .jg-hero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(180deg,transparent,rgba(181,61,46,.04));pointer-events:none}
+  .jg-hero .jg-seal{width:64px;height:64px;border-radius:50%;background:var(--cinnabar);color:var(--paper);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:30px;font-weight:700;margin-bottom:24px;box-shadow:0 8px 28px rgba(181,61,46,.2)}
+  .jg-hero h1{font-family:var(--serif);font-size:clamp(30px,5.5vw,46px);letter-spacing:.14em;color:var(--ink)}
+  .jg-hero .sub{margin-top:14px;font-size:15px;color:var(--ink-2);letter-spacing:.2em}
+  .jg-hero .desc{margin-top:14px;font-size:14px;color:var(--ink-3);max-width:560px;line-height:1.8}
+  .jg-hero .creed{margin-top:22px;font-family:var(--serif);font-size:13px;letter-spacing:.24em;color:var(--amber)}
+
+  .jg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1040px;margin:0 auto;padding:0 28px 30px}
+  @media(max-width:860px){.jg-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.jg-grid{grid-template-columns:1fr}}
+
+  .jg-card{
+    position:relative;background:rgba(255,255,255,.6);border:1px solid var(--line);
+    border-radius:16px;padding:34px 26px;transition:all .3s;display:flex;flex-direction:column;
+    gap:12px;text-decoration:none;color:inherit;overflow:hidden;
+  }
+  .jg-card::before{content:"";position:absolute;left:0;top:0;height:3px;width:0;transition:width .35s}
+  .jg-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(43,42,38,.1);border-color:rgba(181,61,46,.2)}
+  .jg-card:hover::before{width:100%}
+  .jg-card.coral::before{background:var(--cinnabar)}
+  .jg-card.teal::before{background:var(--teal)}
+  .jg-card.amber::before{background:var(--amber)}
+  .jg-card .jg-num{font-family:var(--serif);font-size:12px;letter-spacing:.2em;color:var(--ink-3)}
+  .jg-card .jg-icon{font-size:30px;line-height:1;margin-bottom:4px}
+  .jg-card .jg-name{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.08em;color:var(--ink)}
+  .jg-card .jg-tag{font-size:11px;letter-spacing:.16em;color:var(--ink-3)}
+  .jg-card .jg-desc{font-size:13px;color:var(--ink-2);line-height:1.75;flex-grow:1}
+  .jg-card .jg-go{font-size:13px;letter-spacing:.16em;color:var(--cinnabar);margin-top:6px}
+  .jg-badge{position:absolute;top:14px;right:14px;font-size:10px;letter-spacing:.1em;padding:3px 9px;border-radius:20px;background:rgba(181,61,46,.08);color:var(--cinnabar);border:1px solid rgba(181,61,46,.2)}
+
+  .jg-feature{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .jg-feature span{font-size:11px;padding:4px 10px;border-radius:20px;background:var(--paper-2);color:var(--ink-2);border:1px solid var(--line)}
+  .jg-feature span.coral{background:rgba(181,61,46,.06);color:var(--cinnabar);border-color:rgba(181,61,46,.15)}
+  .jg-feature span.teal{background:rgba(47,107,90,.06);color:var(--teal);border-color:rgba(47,107,90,.15)}
+
+  .jg-note{max-width:820px;margin:0 auto;padding:0 28px 80px;text-align:center}
+  .jg-note p{font-size:13px;color:var(--ink-3);line-height:1.9}
+  .jg-note .jg-quote{font-family:var(--serif);font-size:16px;color:var(--ink-2);letter-spacing:.1em;margin-top:16px}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html" class="active">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="jg-hero">
+  <div class="jg-seal">保</div>
+  <h1>风险保险中心</h1>
+  <div class="sub">把"万一"变成可量化的数字 · 精算师视角</div>
+  <div class="desc">看见风险、算清缺口、规划一生——用精算的语言，让客户"看见"自己缺什么、该备多少。<br>业务员有了演示武器，客户有了决策依据。</div>
+  <div class="creed">看见风险 · 精算守护 · 一生无忧</div>
+</div>
+
+<div class="jg-grid">
+  <a class="jg-card coral" href="kanjian.html">
+    <div class="jg-num">壹 · 具象风险</div>
+    <div class="jg-icon">👁️</div>
+    <div class="jg-name">看见风险</div>
+    <div class="jg-tag">可视化 · 场景库</div>
+    <div class="jg-desc">发生率总览、重疾双轴图、生活场景翻开卡、有保险/无保险对比——把"万一"变成可看见的数字，让客户先看见风险。</div>
+    <div class="jg-feature">
+      <span class="coral">发生率可视化</span>
+      <span>场景翻开卡</span>
+      <span>痛点对比</span>
+    </div>
+    <div class="jg-go">看见风险 →</div>
+  </a>
+  <a class="jg-card teal" href="fashenglv.html">
+    <div class="jg-badge">新增</div>
+    <div class="jg-num">贰 · 精算数据</div>
+    <div class="jg-icon">📊</div>
+    <div class="jg-name">风险发生率</div>
+    <div class="jg-tag">数据 · 意外/疾病/癌症</div>
+    <div class="jg-desc">2021 意外表分年龄身故/伤残率、交通与普通意外原因构成、疾病死因、癌症 TOP10、重疾理赔结构——业务员手中的精算数据武器。</div>
+    <div class="jg-feature">
+      <span class="teal">2021 意外表</span>
+      <span>国家癌症中心</span>
+      <span>重疾理赔结构</span>
+    </div>
+    <div class="jg-go">看发生率 →</div>
+  </a>
+  <a class="jg-card amber" href="yanglao.html">
+    <div class="jg-num">叁 · 精算师主场</div>
+    <div class="jg-icon">⏳</div>
+    <div class="jg-name">养老年金测算</div>
+    <div class="jg-tag">工具 · 余命 + 年金反推</div>
+    <div class="jg-desc">输入年龄、性别、退休年龄与期望年领——用 CL4 余命推演 + 年金现值反推，算出退休时需备多少、现在每年该交多少。</div>
+    <div class="jg-feature">
+      <span class="coral">余命推演</span>
+      <span>CL4 生命表</span>
+      <span>年金反推</span>
+    </div>
+    <div class="jg-go">算养老 →</div>
+  </a>
+  <a class="jg-card ink" href="baoxian.html">
+    <div class="jg-num">肆 · 精算逻辑</div>
+    <div class="jg-icon">¥</div>
+    <div class="jg-name">保险需求计算器</div>
+    <div class="jg-tag">工具 · 生命价值法</div>
+    <div class="jg-desc">生命价值法、双十法则、需求缺口法三法并陈——寿险/意外保额至少覆盖你未来收入的现值。不是推销，是让你知道缺多少。</div>
+    <div class="jg-feature">
+      <span class="coral">生命价值法 HLV</span>
+      <span>寿险/重疾/意外/医疗</span>
+      <span>预算 3%–8%</span>
+    </div>
+    <div class="jg-go">算缺口 →</div>
+  </a>
+  <a class="jg-card amber" href="shenji.html">
+    <div class="jg-num">伍 · 五维评估</div>
+    <div class="jg-icon">✓</div>
+    <div class="jg-name">家庭风险审计</div>
+    <div class="jg-tag">工具 · 清单体检</div>
+    <div class="jg-desc">住宅、出行、健康、应急、保险——五维度逐项勾选，红黄绿灯打分。最后告诉你最该补的三件事是什么。可打印一份贴在冰箱上。</div>
+    <div class="jg-feature">
+      <span>25 项清单</span>
+      <span>红黄绿灯</span>
+      <span>可打印</span>
+    </div>
+    <div class="jg-go">审计我家 →</div>
+  </a>
+  <a class="jg-card coral" href="dangan.html">
+    <div class="jg-num">陆 · 全站黏合</div>
+    <div class="jg-icon">◉</div>
+    <div class="jg-name">个人风险档案</div>
+    <div class="jg-tag">个人 · 全站成绩</div>
+    <div class="jg-desc">玩过的每个模块成绩都记在这里——暴露分、急救成绩、段位、保险缺口、养老测算……做完越多，画像越完整。最该提升哪一项？</div>
+    <div class="jg-feature">
+      <span class="teal">读取全模块</span>
+      <span>综合评级</span>
+      <span>提升建议</span>
+    </div>
+    <div class="jg-go">查看档案 →</div>
+  </a>
+</div>
+
+<div class="jg-note">
+  <p>保险中心的六个工具，从「看见风险」到「看懂发生率」到「算清养老」到「算清缺口」到「排查盲区」到「追踪成长」，构成一条完整的风险管理闭环。<br>先让客户看见风险，再用精算的语言讲清该备多少——每个工具的结果都可生成「建议书」打印或分享给客户。</p>
+  <div class="jg-quote">看见风险 · 精算守护 · 一生无忧</div>
+</div>
+
+<footer>
+  <div class="foot-mountains">
+    <svg viewBox="0 0 1120 160" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0 160 L0 100 Q140 40 280 80 Q420 20 560 70 Q700 30 840 75 Q980 25 1120 80 L1120 160Z" fill="rgba(43,42,38,.06)"/><path d="M0 160 L0 120 Q200 70 400 100 Q600 50 800 95 Q1000 60 1120 100 L1120 160Z" fill="rgba(43,42,38,.04)"/></svg>
+  </div>
+  <div class="foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处 · 坐看云起时</div>
+    <div class="foot-meta">生活安好 · 出行安好 · 岁月安好</div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>家庭风险审计 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<script src="assets/share-helper.js"></script>
+<style>
+  .sj-stage{min-height:calc(100vh - 60px);padding:50px 28px 80px}
+  .sj-head{text-align:center;margin-bottom:36px}
+  .sj-head h1{font-family:var(--serif);font-size:clamp(28px,5vw,44px);letter-spacing:.14em;color:var(--ink)}
+  .sj-head .sub{margin-top:12px;font-size:14px;color:var(--ink-2);letter-spacing:.2em}
+  .sj-head .desc{margin-top:10px;font-size:13px;color:var(--ink-3);max-width:540px;margin-left:auto;margin-right:auto;line-height:1.8}
+
+  .sj-grid{max-width:800px;margin:0 auto}
+  .sj-dim{margin-bottom:24px;background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .sj-dim-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;cursor:pointer;transition:background .2s}
+  .sj-dim-head:hover{background:rgba(255,255,255,.3)}
+  .sj-dim-title{display:flex;align-items:center;gap:12px}
+  .sj-dim-title h3{font-family:var(--serif);font-size:18px;letter-spacing:.08em;color:var(--ink)}
+  .sj-dim-icon{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font-size:18px;color:var(--paper)}
+  .sj-dim-score{display:flex;align-items:center;gap:14px}
+  .sj-dim-light{width:16px;height:16px;border-radius:50%;background:var(--ink-3);transition:all .3s}
+  .sj-dim-score-val{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--ink)}
+  .sj-dim-score-val .max{font-size:12px;color:var(--ink-3)}
+  .sj-dim-expand{font-size:14px;color:var(--ink-3);transition:transform .3s}
+  .sj-dim.open .sj-dim-expand{transform:rotate(180deg)}
+
+  .sj-items{display:none;padding:0 24px 20px}
+  .sj-dim.open .sj-items{display:block}
+  .sj-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .sj-item:last-child{border-bottom:none}
+  .sj-check{flex-shrink:0;width:22px;height:22px;border:2px solid var(--line-2);border-radius:6px;cursor:pointer;display:grid;place-items:center;transition:all .2s;margin-top:2px}
+  .sj-check:hover{border-color:var(--ink)}
+  .sj-check.checked{background:var(--teal);border-color:var(--teal)}
+  .sj-check.checked::after{content:"\\2713";color:var(--paper);font-size:14px;font-weight:700}
+  .sj-item-text{flex-grow:1}
+  .sj-item-text .sj-item-q{font-size:14px;color:var(--ink);line-height:1.6}
+  .sj-item-text .sj-item-tip{font-size:12px;color:var(--ink-3);line-height:1.5;margin-top:2px}
+
+  .sj-dim[data-dim="home"] .sj-dim-icon{background:var(--cinnabar)}
+  .sj-dim[data-dim="travel"] .sj-dim-icon{background:var(--amber)}
+  .sj-dim[data-dim="health"] .sj-dim-icon{background:var(--teal)}
+  .sj-dim[data-dim="emergency"] .sj-dim-icon{background:#7f77dd}
+  .sj-dim[data-dim="insurance"] .sj-dim-icon{background:var(--ink)}
+
+  .sj-total{max-width:800px;margin:30px auto 0;text-align:center}
+  .sj-total-box{display:inline-block;padding:24px 40px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(245,241,230,.5));border:1px solid var(--line)}
+  .sj-total-lbl{font-size:13px;letter-spacing:.2em;color:var(--ink-3)}
+  .sj-total-val{font-family:var(--serif);font-size:48px;font-weight:700;color:var(--ink);margin:6px 0}
+  .sj-total-val .max{font-size:20px;color:var(--ink-3)}
+  .sj-total-grade{font-family:var(--serif);font-size:20px;letter-spacing:.12em;margin-top:6px}
+
+  .sj-priority{max-width:800px;margin:30px auto 0;background:rgba(181,61,46,.05);border:1px solid rgba(181,61,46,.15);border-radius:16px;padding:24px}
+  .sj-priority h3{font-family:var(--serif);font-size:16px;letter-spacing:.1em;color:var(--cinnabar);margin-bottom:14px}
+  .sj-priority-item{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-size:14px;color:var(--ink);line-height:1.7}
+  .sj-priority-item:last-child{margin-bottom:0}
+  .sj-priority-num{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:var(--cinnabar);color:var(--paper);display:grid;place-items:center;font-size:11px;font-family:var(--serif);font-weight:700;margin-top:2px}
+
+  .sj-actions{display:flex;gap:14px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+  .sj-btn{font-family:var(--serif);font-size:14px;letter-spacing:.16em;padding:12px 28px;border-radius:40px;cursor:pointer;border:none;transition:all .25s}
+  .sj-btn.primary{background:var(--cinnabar);color:var(--paper)}
+  .sj-btn.primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(181,61,46,.3)}
+  .sj-btn.alt{background:var(--paper);color:var(--ink);border:1px solid var(--line-2)}
+  .sj-btn.alt:hover{border-color:var(--ink)}
+  @media print{
+    nav,.sj-actions,.sj-dim-expand{display:none!important}
+    .sj-dim{break-inside:avoid}
+    .sj-items{display:block!important}
+  }
+
+  /* 分享弹窗 */
+  .share-overlay{position:fixed;inset:0;z-index:100;background:rgba(43,42,38,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:28px}
+  .share-overlay.show{display:flex;animation:fadeIn .3s}
+  .share-card{max-width:420px;width:100%;background:#f5f1e6;border-radius:16px;padding:18px;border:1px solid rgba(43,42,38,.12);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .share-card img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .share-hint{text-align:center;font-size:13px;color:var(--ink-3);margin-top:14px;letter-spacing:.08em;line-height:1.7}
+  .share-actions{display:flex;gap:12px;margin-top:18px}
+  .share-btn{flex:1;text-align:center;font-family:var(--serif);font-size:14px;letter-spacing:.12em;padding:12px 0;border-radius:30px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .25s;text-decoration:none}
+  .share-btn.primary{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html" class="active">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="sj-stage">
+  <div class="sj-head">
+    <h1>家庭风险审计</h1>
+    <div class="sub">你家到底安全吗 · 逐项勾选就知道</div>
+    <div class="desc">从住宅到出行，从健康到应急，从保险到准备——五维度逐项审计。<br>每勾选一项有，分数就涨。红色=危险，黄色=需改善，绿色=安全。最后给你最该补的三件事。</div>
+  </div>
+
+  <div class="sj-grid" id="sjGrid"></div>
+
+  <div class="sj-total">
+    <div class="sj-total-box">
+      <div class="sj-total-lbl">总评分</div>
+      <div class="sj-total-val" id="totalScore">0<span class="max"> / 25</span></div>
+      <div class="sj-total-grade" id="totalGrade" style="color:var(--ink-3)">待审计</div>
+    </div>
+  </div>
+
+  <div class="sj-priority" id="priorityBox" style="display:none">
+    <h3>最该补的三件事</h3>
+    <div id="priorityList"></div>
+  </div>
+
+  <div class="sj-actions">
+    <button class="sj-btn alt" onclick="window.print()">打印审计报告</button>
+    <button class="sj-btn alt" onclick="resetAll()">重新审计</button>
+    <button class="sj-btn primary" onclick="shareResult()">分享我的审计结果</button>
+  </div>
+</div>
+
+<!-- 分享弹窗 -->
+<div class="share-overlay" id="shareOverlay">
+  <div class="share-card">
+    <img id="shareImg" alt="分享图片">
+    <div class="share-hint">长按图片保存 · 或下载后分享到朋友圈</div>
+    <div class="share-actions">
+      <a id="downloadLink" class="share-btn" download="家庭风险审计.png" style="text-decoration:none">下载图片</a>
+      <button class="share-btn primary" onclick="closeShare()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-mountains">
+    <svg viewBox="0 0 1120 160" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0 160 L0 100 Q140 40 280 80 Q420 20 560 70 Q700 30 840 75 Q980 25 1120 80 L1120 160Z" fill="rgba(43,42,38,.06)"/><path d="M0 160 L0 120 Q200 70 400 100 Q600 50 800 95 Q1000 60 1120 100 L1120 160Z" fill="rgba(43,42,38,.04)"/></svg>
+  </div>
+  <div class="foot-inner">
+    <div class="foot-creed">识别风险<span>·</span>远离风险<span>·</span>应对风险<span>·</span>珍爱生命</div>
+    <div class="foot-poem">行到水穷处 · 坐看云起时</div>
+    <div class="foot-meta">生活安好 · 出行安好 · 岁月静好</div>
+  </div>
+</footer>
+
+<script>
+var dims=[
+  {key:"home",icon:"家",title:"住宅安全",items:[
+    {q:"家里有灭火器吗？",tip:"干粉灭火器可扑灭大部分初起火灾。厨房必备。"},
+    {q:"安装了独立烟感报警器吗？",tip:"几十元一个，从冒烟到轰燃只有3-4分钟。"},
+    {q:"装了漏电保护器吗？",tip:"老旧线路改造首选，触电和火灾的第一道防线。"},
+    {q:"浴室和楼梯有防滑垫/扶手吗？",tip:"跌倒是老人伤害死亡首因。几块钱能防大祸。"},
+    {q:"有燃气/一氧化碳报警器吗？",tip:"一氧化碳无色无味，冬季门窗紧闭最危险。"},
+    {q:"阳台和窗户有防护措施吗？",tip:"儿童从2楼以上坠落即可能致命。"}
+  ]},
+  {key:"travel",icon:"行",title:"出行安全",items:[
+    {q:"骑电动车/摩托会戴头盔吗？",tip:"头盔降脑损伤74%、死亡42%。"},
+    {q:"乘车会系安全带吗（含后排）？",tip:"安全带降死亡风险45-50%。后排同样重要。"},
+    {q:"有小孩的话用了儿童安全座椅吗？",tip:"婴幼儿乘车不使用座椅，事故中致死率极高。"},
+    {q:"从不酒后驾车吗？",tip:"酒驾致事故率是正常驾车的7-10倍。"}
+  ]},
+  {key:"health",icon:"康",title:"健康风险",items:[
+    {q:"过去一年做过体检吗？",tip:"定期体检可早期发现高血压、糖尿病等慢病。"},
+    {q:"知道自己的过敏源吗？",tip:"严重过敏可致过敏性休克，数分钟内致命。"},
+    {q:"有慢病管理计划吗（如有慢病）？",tip:"高血压/糖尿病规范管理可大幅降低并发症。"},
+    {q:"接种了流感疫苗吗（老人/慢病者）？",tip:"流感可引发肺炎等严重并发症。"},
+    {q:"家中药品在有效期内吗？",tip:"过期药品效力降低甚至变质，应定期清理。"}
+  ]},
+  {key:"emergency",icon:"急",title:"应急准备",items:[
+    {q:"家里有家庭急救包吗？",tip:"含绷带、碘伏、创可贴、止血带、急救剪刀等。"},
+    {q:"会做CPR和海姆立克法吗？",tip:"心脏骤停和气道梗阻的黄金救援仅几分钟。"},
+    {q:"手机里有紧急联系人吗？",tip:"锁屏可见的紧急联系人和过敏信息。"},
+    {q:"知道最近的AED（自动除颤器）在哪吗？",tip:"心脏骤停3分钟内AED除颤存活率超70%。"},
+    {q:"家人知道燃气/电路总阀在哪吗？",tip:"紧急时刻能第一时间切断源头。"}
+  ]},
+  {key:"insurance",icon:"保",title:"保险保障",items:[
+    {q:"全家都有基本医保吗？",tip:"医保是最基础的保障，应保尽保。"},
+    {q:"有百万医疗险吗？",tip:"年缴几百元撬动数百万保额，性价比最高。"},
+    {q:"有意外伤害险吗？",tip:"保费低、杠杆高，意外身故/伤残的重要补充。"},
+    {q:"有重大疾病险吗？",tip:"覆盖治疗费+康复+收入补偿。建议年收入5-10倍。"},
+    {q:"家庭经济支柱有定期寿险吗？",tip:"覆盖房贷+家庭开支+抚养赡养。保至退休或房贷还清。"}
+  ]}
+];
+var checked={};
+try{checked=JSON.parse(localStorage.getItem('rm_shenji_checked')||'{}')}catch(e){checked={}}
+
+var grid=document.getElementById('sjGrid');
+dims.forEach(function(dim){
+  var dimEl=document.createElement('div');
+  dimEl.className='sj-dim';
+  dimEl.dataset.dim=dim.key;
+  dimEl.innerHTML=
+    '<div class="sj-dim-head" onclick="this.parentElement.classList.toggle(\'open\')">'+
+      '<div class="sj-dim-title"><div class="sj-dim-icon">'+dim.icon+'</div><h3>'+dim.title+'</h3></div>'+
+      '<div class="sj-dim-score"><div class="sj-dim-light" id="light_'+dim.key+'"></div><span class="sj-dim-score-val" id="score_'+dim.key+'">0<span class="max">/'+dim.items.length+'</span></span><span class="sj-dim-expand">▼</span></div>'+
+    '</div>'+
+    '<div class="sj-items">'+
+      dim.items.map(function(item,idx){
+        var k=dim.key+'_'+idx;
+        return '<div class="sj-item"><div class="sj-check'+(checked[k]?' checked':'')+'" data-k="'+k+'" onclick="toggleCheck(this)"></div><div class="sj-item-text"><div class="sj-item-q">'+item.q+'</div><div class="sj-item-tip">'+item.tip+'</div></div></div>';
+      }).join('')+
+    '</div>';
+  grid.appendChild(dimEl);
+});
+
+function toggleCheck(el){
+  el.classList.toggle('checked');
+  var k=el.dataset.k;
+  checked[k]=el.classList.contains('checked');
+  try{localStorage.setItem('rm_shenji_checked',JSON.stringify(checked))}catch(e){}
+  updateScores();
+}
+
+function updateScores(){
+  var totalScore=0;
+  var totalItems=0;
+  var priorities=[];
+  dims.forEach(function(dim){
+    var score=0;
+    dim.items.forEach(function(item,idx){
+      var k=dim.key+'_'+idx;
+      if(checked[k]){
+        score++;
+        totalScore++;
+      } else {
+        priorities.push({dim:dim.title,text:item.q,tip:item.tip});
+      }
+      totalItems++;
+    });
+    var light=document.getElementById('light_'+dim.key);
+    var scoreEl=document.getElementById('score_'+dim.key);
+    scoreEl.innerHTML=score+'<span class="max">/'+dim.items.length+'</span>';
+    var pct=score/dim.items.length;
+    if(pct>=0.7){light.style.background='var(--teal)';light.style.boxShadow='0 0 8px rgba(47,107,90,.4)';}
+    else if(pct>=0.4){light.style.background='var(--amber)';light.style.boxShadow='0 0 8px rgba(187,138,31,.4)';}
+    else{light.style.background='var(--cinnabar)';light.style.boxShadow='0 0 8px rgba(181,61,46,.4)';}
+  });
+
+  document.getElementById('totalScore').innerHTML=totalScore+'<span class="max"> / '+totalItems+'</span>';
+  var gradeEl=document.getElementById('totalGrade');
+  var pct=totalScore/totalItems;
+  if(pct>=0.8){gradeEl.textContent='安全等级 · 优秀';gradeEl.style.color='var(--teal)';}
+  else if(pct>=0.6){gradeEl.textContent='安全等级 · 良好';gradeEl.style.color='var(--teal)';}
+  else if(pct>=0.4){gradeEl.textContent='安全等级 · 需改善';gradeEl.style.color='var(--amber)';}
+  else{gradeEl.textContent='安全等级 · 危险';gradeEl.style.color='var(--cinnabar)';}
+
+  // 最该补的三件事
+  var pBox=document.getElementById('priorityBox');
+  var pList=document.getElementById('priorityList');
+  if(priorities.length>0){
+    var top3=priorities.slice(0,3);
+    pList.innerHTML=top3.map(function(p,i){
+      return '<div class="sj-priority-item"><div class="sj-priority-num">'+(i+1)+'</div><div><b>'+p.text+'</b><br><span style="font-size:12px;color:var(--ink-3)">'+p.tip+'</span></div></div>';
+    }).join('');
+    pBox.style.display='block';
+  } else {
+    pBox.style.display='none';
+  }
+
+  // 保存到localStorage
+  localStorage.setItem('rm_shenji_score',totalScore);
+  localStorage.setItem('rm_shenji_total',totalItems);
+}
+
+function resetAll(){
+  if(!confirm('确定重新审计？所有勾选记录将清空。'))return;
+  checked={};
+  try{localStorage.setItem('rm_shenji_checked',JSON.stringify(checked))}catch(e){}
+  document.querySelectorAll('.sj-check').forEach(function(c){c.classList.remove('checked')});
+  updateScores();
+}
+
+function shareResult(){
+  var total=document.getElementById('totalScore').textContent.trim();
+  var grade=document.getElementById('totalGrade').textContent;
+  var priorities=[];
+  document.querySelectorAll('.sj-priority-item').forEach(function(p){
+    var b=p.querySelector('b');
+    if(b) priorities.push(b.textContent);
+  });
+
+  var canvas=document.createElement('canvas');
+  canvas.width=600;canvas.height=880;
+  var ctx=canvas.getContext('2d');
+
+  ctx.fillStyle='#f5f1e6';ctx.fillRect(0,0,600,880);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,600,8);
+  ctx.fillStyle='rgba(43,42,38,.07)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,100);
+  ctx.quadraticCurveTo(80,50,160,80);ctx.quadraticCurveTo(240,110,320,70);
+  ctx.quadraticCurveTo(400,40,480,75);ctx.quadraticCurveTo(540,90,600,65);
+  ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(43,42,38,.11)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,125);
+  ctx.quadraticCurveTo(120,95,240,115);ctx.quadraticCurveTo(360,130,480,105);
+  ctx.quadraticCurveTo(540,95,600,110);ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+
+  ctx.save();ctx.translate(530,25);ctx.rotate(-0.06);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,40,40);
+  ctx.fillStyle='#f5f1e6';ctx.font='700 22px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('安',20,22);
+  ctx.restore();
+
+  ctx.fillStyle='#2b2a26';ctx.font='700 26px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.fillText('家庭风险审计',300,225);
+  ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('HOME RISK AUDIT · 风险地图',300,248);
+
+  ctx.strokeStyle='rgba(43,42,38,.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(120,270);ctx.lineTo(480,270);ctx.stroke();
+
+  ctx.font='700 40px "Noto Serif SC",serif';ctx.fillStyle='#2b2a26';
+  ctx.fillText(total,300,330);
+  ctx.font='700 22px "Noto Serif SC",serif';ctx.fillStyle='#b53d2e';
+  ctx.fillText(grade,300,370);
+  ctx.font='400 14px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('住宅·出行·健康·应急·保险 五维审计',300,400);
+
+  ctx.font='400 14px "Noto Sans SC",sans-serif';ctx.fillStyle='#2b2a26';
+  var yPos=440;
+  if(priorities.length>0){
+    ctx.font='700 14px "Noto Sans SC",sans-serif';ctx.fillStyle='#b53d2e';
+    ctx.fillText('最该补的三件事',300,yPos);
+    yPos+=28;
+    ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#2b2a26';
+    priorities.slice(0,3).forEach(function(q,i){
+      shareHelper.wrapText(ctx,(i+1)+'. '+q,300,yPos+i*28,460,22);
+    });
+  }else{
+    shareHelper.wrapText(ctx,'逐项勾选审计项，即可获得专属风险评分与改进建议。',300,yPos,460,24);
+  }
+
+  ctx.strokeStyle='rgba(43,42,38,.1)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(80,580);ctx.lineTo(520,580);ctx.stroke();
+
+  shareHelper.drawWebQRPlaceholder(ctx,95,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码访问\n风险地图网站',155,745,120,16);
+  shareHelper.drawGZHQR(ctx,385,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码关注\n西红精算公众号',445,745,120,16);
+
+  shareHelper.drawFooter(ctx,600,820,'风险地图');
+
+  var dataUrl=canvas.toDataURL('image/png');
+  document.getElementById('shareImg').src=dataUrl;
+  document.getElementById('downloadLink').href=dataUrl;
+  document.getElementById('shareOverlay').classList.add('show');
+}
+function closeShare(){document.getElementById('shareOverlay').classList.remove('show')}
+
+document.getElementById('shareOverlay').addEventListener('click',function(e){if(e.target===this)closeShare()});
+
+updateScores();
+</script>
+</body>
+</html>

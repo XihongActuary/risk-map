@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>倒计时急救 · 风险地图</title>
+<link rel="stylesheet" href="assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<script src="assets/share-helper.js"></script>
+<style>
+  .em-stage{min-height:calc(100vh - 60px);padding:50px 28px 80px;display:flex;flex-direction:column;align-items:center}
+  .em-title{text-align:center;font-family:var(--serif);font-size:clamp(28px,5vw,42px);letter-spacing:.16em;color:var(--ink);margin-bottom:10px}
+  .em-sub{text-align:center;font-size:14px;letter-spacing:.2em;color:var(--ink-2);margin-bottom:50px;max-width:600px}
+
+  .em-scenarios{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:560px;width:100%;margin-bottom:40px}
+  @media(max-width:480px){.em-scenarios{grid-template-columns:1fr}}
+  .em-sc-card{
+    padding:24px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.55);
+    cursor:pointer;transition:all .25s;text-align:center;
+  }
+  .em-sc-card:hover{border-color:var(--cinnabar);box-shadow:0 8px 24px rgba(181,61,46,.12);transform:translateY(-2px)}
+  .em-sc-icon{font-size:28px;margin-bottom:10px;line-height:1}
+  .em-sc-name{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--ink);margin-bottom:4px}
+  .em-sc-time{font-size:12px;letter-spacing:.16em;color:var(--cinnabar)}
+
+  .em-game{display:none;width:100%;max-width:640px}
+  .em-game.show{display:block;animation:fadeIn .4s}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+  .em-timer-bar{width:100%;height:6px;background:var(--paper-3);border-radius:3px;overflow:hidden;margin-bottom:8px}
+  .em-timer-fill{height:100%;background:var(--cinnabar);border-radius:3px;transition:width .1s linear;width:100%}
+  .em-timer-fill.warn{background:var(--amber)}
+  .em-timer-fill.crit{background:var(--cinnabar);animation:critPulse .5s infinite}
+  @keyframes critPulse{0%,100%{opacity:1}50%{opacity:.5}}
+  .em-timer-text{text-align:center;font-size:12px;letter-spacing:.16em;color:var(--ink-3);margin-bottom:30px}
+  .em-timer-text b{color:var(--cinnabar);font-family:var(--serif);font-size:18px}
+
+  .em-scene{padding:24px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.55);margin-bottom:24px}
+  .em-scene-lbl{font-size:11px;letter-spacing:.2em;color:var(--amber);margin-bottom:10px}
+  .em-scene-text{font-size:15px;color:var(--ink);line-height:1.8}
+  .em-scene-text b{color:var(--cinnabar)}
+
+  .em-question{font-family:var(--serif);font-size:18px;color:var(--ink);margin-bottom:20px;line-height:1.7}
+  .em-choices{display:flex;flex-direction:column;gap:12px}
+  .em-choice{
+    padding:16px 20px;border:1px solid var(--line-2);border-radius:12px;background:var(--paper);
+    cursor:pointer;transition:all .2s;font-size:14px;color:var(--ink);line-height:1.7;
+    display:flex;align-items:flex-start;gap:12px;
+  }
+  .em-choice:hover{border-color:var(--ink);box-shadow:0 4px 12px rgba(43,42,38,.08)}
+  .em-choice .letter{width:24px;height:24px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--ink-2);flex-shrink:0}
+  .em-choice.correct{background:rgba(47,107,90,.1);border-color:var(--teal)}
+  .em-choice.correct .letter{background:var(--teal);color:var(--paper);border-color:var(--teal)}
+  .em-choice.wrong{background:rgba(181,61,46,.08);border-color:var(--cinnabar)}
+  .em-choice.wrong .letter{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+  .em-choice.disabled{pointer-events:none;opacity:.6}
+
+  .em-feedback{padding:20px;border-radius:12px;margin-top:20px;display:none;animation:fadeIn .3s}
+  .em-feedback.show{display:block}
+  .em-feedback.ok{background:rgba(47,107,90,.08);border:1px solid rgba(47,107,90,.2)}
+  .em-feedback.fail{background:rgba(181,61,46,.08);border:1px solid rgba(181,61,46,.2)}
+  .em-feedback-lbl{font-size:12px;letter-spacing:.2em;margin-bottom:8px}
+  .em-feedback.ok .em-feedback-lbl{color:var(--teal)}
+  .em-feedback.fail .em-feedback-lbl{color:var(--cinnabar)}
+  .em-feedback-text{font-size:14px;color:var(--ink);line-height:1.8}
+  .em-feedback-text b{color:var(--cinnabar)}
+
+  .em-next{margin-top:20px;text-align:center}
+  .em-btn{font-size:14px;letter-spacing:.14em;padding:11px 32px;border-radius:30px;cursor:pointer;border:1px solid var(--line-2);background:var(--paper);color:var(--ink-2);transition:all .2s;font-family:var(--sans)}
+  .em-btn:hover{border-color:var(--ink);color:var(--ink)}
+  .em-btn.primary{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+  .em-btn:disabled{opacity:.4;cursor:default}
+
+  .em-result{display:none;text-align:center;max-width:500px}
+  .em-result.show{display:block;animation:fadeIn .4s}
+  .em-result-seal{width:64px;height:64px;border-radius:10px;margin:0 auto 20px;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:32px;color:var(--paper);transform:rotate(-4deg)}
+  .em-result-title{font-family:var(--serif);font-size:26px;font-weight:700;letter-spacing:.1em;color:var(--ink);margin-bottom:10px}
+  .em-result-score{font-size:48px;font-weight:700;margin:10px 0}
+  .em-result-desc{font-size:14px;color:var(--ink-2);line-height:1.8;margin-bottom:24px}
+  .em-result-desc b{color:var(--ink)}
+
+  /* 分享弹窗 */
+  .share-overlay{position:fixed;inset:0;z-index:100;background:rgba(43,42,38,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:28px}
+  .share-overlay.show{display:flex;animation:fadeIn .3s}
+  .share-card{max-width:420px;width:100%;background:#f5f1e6;border-radius:16px;padding:18px;border:1px solid rgba(43,42,38,.12);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .share-card img{width:100%;border-radius:10px;border:1px solid var(--line)}
+  .share-hint{text-align:center;font-size:13px;color:var(--ink-3);margin-top:14px;letter-spacing:.08em;line-height:1.7}
+  .share-actions{display:flex;gap:12px;margin-top:18px}
+  .share-btn{flex:1;text-align:center;font-family:var(--serif);font-size:14px;letter-spacing:.12em;padding:12px 0;border-radius:30px;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);cursor:pointer;transition:all .25s;text-decoration:none}
+  .share-btn.primary{background:var(--cinnabar);color:var(--paper);border-color:var(--cinnabar)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-inner">
+    <a href="index.html" class="brand"><span class="seal">安</span>风险地图</a>
+    <div class="nav-links">
+      <a href="tujian.html">风险图鉴</a>
+      <a href="map.html">风险地图</a>
+      <a href="dongcha.html">风险洞察</a>
+      <a href="yingdui.html">风险应对</a>
+      <a href="jinguan.html">保险中心</a>
+      <a href="mingren.html">名人启示</a>
+      <a href="chengyu.html">成语典故</a>
+      <a href="wanqu.html" class="active">风险馆</a>
+      <a href="jingwei.html">风险警示</a>
+      <a href="about.html">关于</a>
+    </div>
+  </div>
+</nav>
+
+<div class="em-stage">
+  <h1 class="em-title">倒计时急救</h1>
+  <div class="em-sub">四分钟内 · 你做对了吗<br>时间不等人 · 紧张感即记忆</div>
+
+  <div class="em-scenarios" id="scenarioList">
+    <div class="em-sc-card" onclick="startGame(0)">
+      <div class="em-sc-icon">~~</div><div class="em-sc-name">溺水急救</div><div class="em-sc-time">4分钟脑损伤窗</div>
+    </div>
+    <div class="em-sc-card" onclick="startGame(1)">
+      <div class="em-sc-icon">+</div><div class="em-sc-name">心脏骤停</div><div class="em-sc-time">4分钟黄金窗</div>
+    </div>
+    <div class="em-sc-card" onclick="startGame(2)">
+      <div class="em-sc-icon">!</div><div class="em-sc-name">异物窒息</div><div class="em-sc-time">4-5分钟窗</div>
+    </div>
+    <div class="em-sc-card" onclick="startGame(3)">
+      <div class="em-sc-icon">~</div><div class="em-sc-name">烧烫伤</div><div class="em-sc-time">冲脱泡盖送</div>
+    </div>
+  </div>
+
+  <div class="em-game" id="game"></div>
+</div>
+
+<!-- 分享弹窗 -->
+<div class="share-overlay" id="shareOverlay">
+  <div class="share-card">
+    <img id="shareImg" alt="分享图片">
+    <div class="share-hint">长按图片保存 · 或下载后分享到朋友圈</div>
+    <div class="share-actions">
+      <a id="downloadLink" class="share-btn" download="风险应急清单.png" style="text-decoration:none">下载图片</a>
+      <button class="share-btn primary" onclick="closeShare()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const scenarios=[
+  {name:"溺水急救",totalTime:240,steps:[
+    {scene:"你看到有人在水里挣扎，附近没有其他人。<b>时间已经开始倒计时。</b>",q:"你的第一步是？",
+     choices:["立刻跳下去救他","大声呼救找人来帮忙，同时找绳子/竹竿/浮物伸过去","打电话报警后等救援","脱衣服跳下去"],
+     correct:1,
+     ok:"正确！<b>岸上施救优先于下水</b>——'伸过去'优于'跳下去'。大多数溺水者身边的人，若贸然下水施救，会成为第二个溺水者。",
+     wrong:"危险！贸然下水施救是<b>最常见致命错误</b>——溺水者力量惊人，会把你拖下去。正确做法是岸上呼救+找延伸物（竿/绳/浮物）。"},
+    {scene:"你找来了一根长竹竿，溺水者还能抓握。接下来？",q:"怎样递竿？",
+     choices:["把竿头递到他手里让他抓住","趴下降低重心，把竿伸到他能抓到的位置，慢慢拉回","把竿扔到他旁边让他自己游过来","用力戳过去"],
+     correct:1,
+     ok:"正确！<b>降低重心趴下递竿</b>，防止自己被拉入水中。缓慢拉回岸边，避免二次挣扎。",
+     wrong:"错误！站着递竿容易被拖入水中。<b>趴下、降低重心</b>是关键。如果递不到，扔漂浮物（救生圈/空瓶/衣物包）给他。"},
+    {scene:"溺水者被拉上岸，意识模糊，没有呼吸。",q:"立即做什么？",
+     choices:["控水——把他倒过来拍背排水","立即心肺复苏（CPR）","掐人中","等120来再说"],
+     correct:1,
+     ok:"正确！<b>不要控水！立即CPR</b>——控水不仅无效还耽误时间。溺水者气道内水很少，关键是缺氧。先30次胸外按压，再2次人工呼吸。",
+     wrong:"危险！<b>控水是延误救命的过时做法</b>。溺水者需的是<b>立即CPR</b>——30次按压+2次人工呼吸循环。每耽误1分钟，生存率下降7-10%。"},
+    {scene:"CPR进行中，溺水者恢复了微弱呼吸。",q:"接下来？",
+     choices:["停止按压让他休息","继续监测，保持侧卧位防呕吐窒息，等120","给他喝水补充体力","扶他站起来走动"],
+     correct:1,
+     ok:"正确！<b>恢复呼吸后保持侧卧位</b>（恢复体位），防止呕吐物堵塞气道。持续监测，等待专业救援。即使看起来恢复，也需就医检查——'二次溺水'可迟发。",
+     wrong:"错误！恢复呼吸≠安全。必须<b>保持侧卧位</b>防呕吐窒息，持续监测，等120。'二次溺水'可在数小时后发生，需就医观察。"}
+  ]},
+  {name:"心脏骤停",totalTime:240,steps:[
+    {scene:"同事突然倒地，叫不醒，没有呼吸。<b>倒计时开始。</b>",q:"第一步做什么？",
+     choices:["掐人中","大声呼叫拍肩膀确认反应+呼救120找AED","直接按压","给他喝水"],
+     correct:1,
+     ok:"正确！先<b>拍肩呼喊确认无反应</b>，观察胸部5-10秒确认无呼吸，立即<b>呼救120并找AED</b>。确认心脏骤停后立即CPR。",
+     wrong:"错误！<b>掐人中无效</b>。正确流程：拍肩呼喊→看胸部5-10秒→无呼吸即确认骤停→呼救120+找AED→立即CPR。"},
+    {scene:"确认心脏骤停，AED还没到。立即开始CPR。",q:"胸外按压的正确手法？",
+     choices:["双手交叠掌根放胸骨中下段，垂直下压5-6cm，频率100-120次/分","单手按压，轻一点怕压断骨头","尽量快越快越好","按一下歇一下"],
+     correct:0,
+     ok:"正确！<b>双手交叠、掌根放胸骨中下段、垂直下压5-6cm、100-120次/分</b>。30次按压+2次人工呼吸循环。按压中断不超过10秒。",
+     wrong:"错误！关键参数：<b>深度5-6cm、频率100-120次/分、30:2比例</b>。怕压断骨头而不敢用力是常见错误——'骨头断了能修，命没了没了'。"},
+    {scene:"AED送到。按指示贴好电极片后。",q:"AED分析心律后建议除颤，你应该？",
+     choices:["按提示让人离开患者后按除颤键","不管提示直接按","继续按压不除颤","等医生来按"],
+     correct:0,
+     ok:"正确！<b>AED会语音提示</b>——'离开患者'后按下除颤键。除颤后立即继续CPR。AED会自动分析心律，不需要你判断。",
+     wrong:"错误！AED设计为<b>非专业人员可用</b>——它自动分析心律并语音提示。贴电极→听提示→离开患者→按除颤键→继续CPR。越早除颤生存率越高。"}
+  ]},
+  {name:"异物窒息",totalTime:300,steps:[
+    {scene:"饭桌上有人双手掐住喉咙，面色发紫，<b>说不出话</b>。",q:"这是窒息的典型信号——'海姆立克征'。你的反应？",
+     choices:["拍背","立刻问'你噎住了吗？'确认后从背后环抱施海姆立克法","给他喝水","让他躺下"],
+     correct:1,
+     ok:"正确！双手掐喉+面色发紫+不能说话=<b>气道完全阻塞</b>。立即站到背后，一拳放脐上两指处，另一手包住，<b>快速向上向内冲击</b>。",
+     wrong:"错误！拍背对完全阻塞<b>无效且可能推更深</b>。正确做法是<b>海姆立克法</b>：从背后环抱，拳头放脐上两指，快速向上向内冲击，反复至排出。"},
+    {scene:"冲击了5-6次，异物没有排出，患者开始失去意识。",q:"倒地失去意识后？",
+     choices:["继续海姆立克","立即心肺复苏CPR（从胸外按压开始）","掐人中","倒过来拍背"],
+     correct:1,
+     ok:"正确！患者失去意识后<b>立即开始CPR</b>——胸外按压可能将异物推出。每30次按压后检查口腔，看到异物用手指钩出（看不到不要盲掏）。<b>不要停止按压直到120到达</b>。",
+     wrong:"危险！失去意识后海姆立克法失效。<b>立即CPR</b>——胸外按压的力度可能推出异物。每30次检查口腔，看到才掏，看不到不盲掏。"},
+    {scene:"婴儿（1岁以下）吃果冻噎住，面色发紫，哭不出声。",q:"婴儿窒息的施救手法与成人不同——？",
+     choices:["和成人一样从背后抱","翻面朝下趴在前臂上，掌根拍背5次+翻过来压胸5次交替","倒提双脚拍背","喂水冲下去"],
+     correct:1,
+     ok:"正确！婴儿用<b>拍背压胸法</b>：面朝下趴在前臂上（头低于胸），掌根拍肩胛间5次→翻面朝上压胸5次→交替反复。<b>不用海姆立克法</b>（婴儿内脏脆弱）。",
+     wrong:"错误！婴儿不能用成人海姆立克法。用<b>拍背+压胸交替法</b>：面朝下拍背5次→翻面朝上用两指压胸5次→交替。反复至排出。"}
+  ]},
+  {name:"烧烫伤",totalTime:120,steps:[
+    {scene:"厨房里孩子打翻了热汤，手臂被大面积烫伤，皮肤发红起泡。",q:"第一步做什么？",
+     choices:["涂牙膏/酱油/香油","撕掉粘在皮肤上的衣物","立即用流动冷水冲洗15-20分钟","冰块直接敷"],
+     correct:2,
+     ok:"正确！<b>冲</b>——立即用15-20℃流动冷水冲洗<b>15-20分钟</b>。这是五字诀'冲脱泡盖送'的第一步，也是最重要的——降温止痛、减少深部损伤。",
+     wrong:"危险！<b>涂牙膏/酱油/香油是民间偏方，会感染并妨碍医生判断</b>。正确做法：<b>立即流动冷水冲洗15-20分钟</b>。冰块直接敷会冻伤，用凉水即可。"},
+    {scene:"冷水冲了20分钟，衣物粘在伤口上。",q:"怎样处理粘住的衣物？",
+     choices:["用力撕下来","用剪刀小心剪周围未粘住的衣物，粘住的不动","不管它直接去医院","泡热水泡软再撕"],
+     correct:1,
+     ok:"正确！<b>脱</b>——在冲水同时小心剪除周围衣物。粘在伤口上的<b>不要强行撕</b>，留给医生处理。强行撕会扯掉皮肤组织。",
+     wrong:"错误！<b>强行撕会扯掉皮肤</b>。正确做法：<b>剪刀剪周围未粘住的</b>，粘住的部分留给医生。"},
+    {scene:"伤口处理完，需要送医。送医前怎样覆盖伤口？",q:"用什么覆盖？",
+     choices:["干净保鲜膜/纱布松松覆盖","涂药膏后包紧","不覆盖直接去医院","用棉花贴上"],
+     correct:0,
+     ok:"正确！<b>盖</b>——用干净保鲜膜或无菌纱布<b>松松覆盖</b>，不涂任何药膏。保鲜膜不粘伤口、防感染、减少水分蒸发。然后<b>送</b>医。",
+     wrong:"错误！涂药膏会妨碍医生判断伤情、增加感染。<b>用保鲜膜或纱布松松覆盖</b>即可。棉花会粘在伤口上，禁用。"}
+  ]}
+];
+let currentGame=null,stepIdx=0,score=0,timerInt=null,timeLeft=0,answered=false;
+function startGame(idx){
+  currentGame=scenarios[idx];
+  stepIdx=0;score=0;
+  document.getElementById('scenarioList').style.display='none';
+  const game=document.getElementById('game');
+  game.classList.add('show');
+  renderStep();
+}
+function renderStep(){
+  if(stepIdx>=currentGame.steps.length){showResult();return}
+  const step=currentGame.steps[stepIdx];
+  timeLeft=currentGame.totalTime;answered=false;
+  const game=document.getElementById('game');
+  game.innerHTML=`
+    <div class="em-timer-bar"><div class="em-timer-fill" id="timerFill"></div></div>
+    <div class="em-timer-text">剩余 <b id="timerNum">${Math.floor(timeLeft/60)}:${String(timeLeft%60).padStart(2,'0')}</b></div>
+    <div class="em-scene"><div class="em-scene-lbl">场景 ${stepIdx+1}/${currentGame.steps.length}</div><div class="em-scene-text">${step.scene}</div></div>
+    <div class="em-question">${step.q}</div>
+    <div class="em-choices" id="choices">
+      ${step.choices.map((c,i)=>`<div class="em-choice" onclick="answer(${i})"><div class="letter">${String.fromCharCode(65+i)}</div><div>${c}</div></div>`).join('')}
+    </div>
+    <div class="em-feedback" id="feedback"></div>
+    <div class="em-next" id="nextArea"></div>
+  `;
+  startTimer();
+}
+function startTimer(){
+  clearInterval(timerInt);
+  timerInt=setInterval(()=>{
+    timeLeft--;
+    const num=document.getElementById('timerNum');
+    const fill=document.getElementById('timerFill');
+    if(num)num.textContent=`${Math.floor(timeLeft/60)}:${String(timeLeft%60).padStart(2,'0')}`;
+    if(fill){
+      fill.style.width=(timeLeft/currentGame.totalTime*100)+'%';
+      if(timeLeft<60)fill.className='em-timer-fill crit';
+      else if(timeLeft<120)fill.className='em-timer-fill warn';
+    }
+    if(timeLeft<=0){
+      clearInterval(timerInt);
+      if(!answered)answer(-1);
+    }
+  },1000);
+}
+function answer(i){
+  if(answered)return;
+  answered=true;
+  clearInterval(timerInt);
+  const step=currentGame.steps[stepIdx];
+  const choices=document.querySelectorAll('.em-choice');
+  choices.forEach((el,idx)=>{
+    el.classList.add('disabled');
+    if(idx===step.correct)el.classList.add('correct');
+    else if(idx===i)el.classList.add('wrong');
+  });
+  const fb=document.getElementById('feedback');
+  const isOk=i===step.correct;
+  if(isOk){score++}
+  fb.className='em-feedback show '+(isOk?'ok':'fail');
+  fb.innerHTML=`<div class="em-feedback-lbl">${isOk?'✓ 正确':'✗ 错误'}</div><div class="em-feedback-text">${isOk?step.ok:step.wrong}</div>`;
+  document.getElementById('nextArea').innerHTML=`<button class="em-btn primary" onclick="nextStep()">${stepIdx<currentGame.steps.length-1?'下一题 →':'查看结果 →'}</button>`;
+}
+function nextStep(){
+  stepIdx++;
+  renderStep();
+}
+function showResult(){
+  const total=currentGame.steps.length;
+  const pct=Math.round(score/total*100);
+  try{localStorage.setItem('rm_emergency_score',pct)}catch(e){}
+  let seal,title,desc;
+  if(pct===100){seal='满';title='急救达人';desc=`<b>${score}/${total}</b>全对！在真正的黄金窗口里，你的每一步都可能挽救一条命。`;document.querySelector('.em-result-seal')?.style.setProperty('--c','var(--teal)')}
+  else if(pct>=75){seal='良';title='基本可靠';desc=`<b>${score}/${total}</b>正确。大部分判断准确，但仍有可致命的误区需补课。`;document.querySelector('.em-result-seal')?.style.setProperty('--c','var(--amber)')}
+  else if(pct>=50){seal='中';title='还需练习';desc:`<b>${score}/${total}</b>正确。急救不是靠运气——错的那些题，是真正会致命的。`;document.querySelector('.em-result-seal')?.style.setProperty('--c','var(--cinnabar)')}
+  else{seal='危';title='危险水平';desc:`<b>${score}/${total}</b>正确。你的急救知识可能<b>比不做还危险</b>——建议去风险应对页系统学习。`;document.querySelector('.em-result-seal')?.style.setProperty('--c','var(--cinnabar)')}
+  const game=document.getElementById('game');
+  const color=pct>=75?'var(--teal)':pct>=50?'var(--amber)':'var(--cinnabar)';
+  game.innerHTML=`
+    <div class="em-result show">
+      <div class="em-result-seal" style="background:${color}">${seal}</div>
+      <div class="em-result-title">${title}</div>
+      <div class="em-result-score" style="color:${color}">${pct}<span style="font-size:20px">分</span></div>
+      <div class="em-result-desc">${desc}</div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="em-btn" onclick="backToStart()">换一个场景</button>
+        <button class="em-btn" onclick="shareEmergency('${title}',${pct})">分享成绩</button>
+        <a href="yingdui.html"><button class="em-btn primary">去学急救口诀</button></a>
+      </div>
+    </div>
+  `;
+}
+function backToStart(){
+  document.getElementById('game').classList.remove('show');
+  document.getElementById('game').innerHTML='';
+  document.getElementById('scenarioList').style.display='grid';
+}
+function shareEmergency(title,pct){
+  var canvas=document.createElement('canvas');
+  canvas.width=600;canvas.height=880;
+  var ctx=canvas.getContext('2d');
+
+  ctx.fillStyle='#f5f1e6';ctx.fillRect(0,0,600,880);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,600,8);
+  ctx.fillStyle='rgba(43,42,38,.07)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,100);
+  ctx.quadraticCurveTo(80,50,160,80);ctx.quadraticCurveTo(240,110,320,70);
+  ctx.quadraticCurveTo(400,40,480,75);ctx.quadraticCurveTo(540,90,600,65);
+  ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(43,42,38,.11)';
+  ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(0,125);
+  ctx.quadraticCurveTo(120,95,240,115);ctx.quadraticCurveTo(360,130,480,105);
+  ctx.quadraticCurveTo(540,95,600,110);ctx.lineTo(600,160);ctx.closePath();ctx.fill();
+
+  ctx.save();ctx.translate(530,25);ctx.rotate(-0.06);
+  ctx.fillStyle='#b53d2e';ctx.fillRect(0,0,40,40);
+  ctx.fillStyle='#f5f1e6';ctx.font='700 22px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('安',20,22);
+  ctx.restore();
+
+  ctx.fillStyle='#2b2a26';ctx.font='700 26px "Noto Serif SC",serif';
+  ctx.textAlign='center';ctx.fillText('倒计时急救',300,225);
+  ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  ctx.fillText('EMERGENCY AID · 风险地图',300,248);
+
+  ctx.strokeStyle='rgba(43,42,38,.15)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(120,270);ctx.lineTo(480,270);ctx.stroke();
+
+  ctx.fillStyle='#b53d2e';ctx.font='700 56px "Noto Serif SC",serif';
+  ctx.fillText(pct+'分',300,340);
+  ctx.fillStyle='#2b2a26';ctx.font='700 22px "Noto Serif SC",serif';
+  ctx.fillText(title,300,385);
+  ctx.font='400 14px "Noto Sans SC",sans-serif';ctx.fillStyle='#6b6660';
+  shareHelper.wrapText(ctx,'四分钟倒计时里，你做对了几步？紧张感即记忆——在游戏里犯过错，现实里就记得。',300,430,480,24);
+  ctx.font='400 13px "Noto Sans SC",sans-serif';ctx.fillStyle='#9a9590';
+  shareHelper.wrapText(ctx,'识别风险·远离风险·应对风险·珍爱生命',300,500,480,22);
+
+  ctx.strokeStyle='rgba(43,42,38,.1)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(80,580);ctx.lineTo(520,580);ctx.stroke();
+
+  shareHelper.drawWebQRPlaceholder(ctx,95,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码访问\n风险地图网站',155,745,120,16);
+  shareHelper.drawGZHQR(ctx,385,610,120);
+  ctx.fillStyle='#6b6660';ctx.font='400 12px "Noto Sans SC",sans-serif';ctx.textAlign='center';
+  shareHelper.wrapText(ctx,'扫码关注\n西红精算公众号',445,745,120,16);
+
+  shareHelper.drawFooter(ctx,600,820,'风险地图');
+
+  var dataUrl=canvas.toDataURL('image/png');
+  document.getElementById('shareImg').src=dataUrl;
+  document.getElementById('downloadLink').href=dataUrl;
+  document.getElementById('shareOverlay').classList.add('show');
+}
+function closeShare(){document.getElementById('shareOverlay').classList.remove('show')}
+document.getElementById('shareOverlay').addEventListener('click',function(e){if(e.target===this)closeShare()});
+</script>
+</body>
+</html>
