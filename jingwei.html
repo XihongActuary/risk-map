@@ -7,6 +7,7 @@
 <meta name="description" content="风险无处不在。墨菲定律、黑天鹅、灰犀牛、海恩法则……凡可能出错的事终将出错，看得见与看不见的风险都在逼近。风险警示、热爱生命、守护健康。">
 <link rel="stylesheet" href="assets/style.css">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<script src="assets/share-helper.js"></script>
 <style>
   .jw-hero{min-height:54vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 28px 48px;position:relative;overflow:hidden}
   .jw-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(180deg,transparent,rgba(47,107,90,.05));pointer-events:none}
@@ -193,5 +194,6 @@
   els.forEach(function(e){io.observe(e)});
 })();
 </script>
+<button class="share-fab" title="分享风险警示" onclick="shareHelper.sharePage('风险警示','风险无处不在 · 敬畏生命 · 守护健康','','','风险地图 · 风险警示')">享</button>
 </body>
 </html>
