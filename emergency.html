@@ -376,5 +376,6 @@ function shareEmergency(title,pct){
 function closeShare(){document.getElementById('shareOverlay').classList.remove('show')}
 document.getElementById('shareOverlay').addEventListener('click',function(e){if(e.target===this)closeShare()});
 </script>
+<button class="share-fab" title="分享本页" onclick="shareHelper.sharePage('急救闪卡','关键时刻，记得住才救得了','','','风险地图 · 急救闪卡')">享</button>
 </body>
 </html>

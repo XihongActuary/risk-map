@@ -475,5 +475,6 @@ function fmt(v){return v?(+v).toFixed(0):'?';}
 function closeShare(){document.getElementById('shareOverlay').classList.remove('show')}
 document.getElementById('shareOverlay').addEventListener('click',function(e){if(e.target===this)closeShare()});
 </script>
+<button class="share-fab" title="分享本页" onclick="shareHelper.sharePage('保险需求计算器','把“万一”变成可量化的数字','','','风险地图 · 保险需求计算器')">享</button>
 </body>
 </html>
