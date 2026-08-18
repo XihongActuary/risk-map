@@ -56,6 +56,7 @@
   .jq-season-card .jq-season-risks{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
   .jq-season-card .jq-season-risks span{font-size:11px;padding:3px 10px;border-radius:20px;background:var(--paper-2);color:var(--ink-2)}
 </style>
+  <script src="assets/share-helper.js"></script>
 </head>
 <body>
 <nav>
@@ -233,5 +234,6 @@ setTimeout(function(){scroll.scrollTo({left:currentIdx*218,behavior:'smooth'})},
   document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
 })();
 </script>
+  <button class="share-fab" title="分享本页" onclick="shareHelper.sharePage()">享</button>
 </body>
 </html>

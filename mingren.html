@@ -111,6 +111,7 @@
   .closing p{font-family:var(--serif);font-size:17px;line-height:2;color:var(--ink);letter-spacing:.08em;max-width:620px;margin:0 auto}
   .closing .seal-c{display:inline-block;width:48px;height:48px;border-radius:8px;background:var(--cinnabar);color:var(--paper);font-family:var(--serif);font-size:26px;line-height:48px;transform:rotate(-3deg);margin-bottom:20px}
 </style>
+  <script src="assets/share-helper.js"></script>
 </head>
 <body>
 
@@ -383,5 +384,6 @@
   document.querySelectorAll('.pcard').forEach(function(el){el.classList.add('reveal');io.observe(el)});
 })();
 </script>
+  <button class="share-fab" title="分享本页" onclick="shareHelper.sharePage()">享</button>
 </body>
 </html>

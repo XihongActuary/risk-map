@@ -76,6 +76,7 @@
   .rm .st{font-size:11px;letter-spacing:.16em;color:var(--ink-3)}
   .rm.done .st{color:var(--teal)}
 </style>
+  <script src="assets/share-helper.js"></script>
 </head>
 <body>
 
@@ -593,5 +594,6 @@
     document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
   })();
 </script>
+  <button class="share-fab" title="分享本页" onclick="shareHelper.sharePage()">享</button>
 </body>
 </html>

@@ -84,6 +84,7 @@
   .cta-band .ctxt b{color:#f0c08a}
   @media(max-width:600px){.cta-band{flex-direction:column;text-align:center}}
 </style>
+  <script src="assets/share-helper.js"></script>
 </head>
 <body>
 
@@ -403,5 +404,6 @@
     document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
   })();
 </script>
+  <button class="share-fab" title="分享本页" onclick="shareHelper.sharePage()">享</button>
 </body>
 </html>
