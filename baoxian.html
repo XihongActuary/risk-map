@@ -36,6 +36,10 @@
   .bx-result{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:16px;padding:30px 26px}
   .bx-result-empty{text-align:center;color:var(--ink-3);font-size:14px;padding:40px 0;line-height:1.8}
   .bx-result h2{font-family:var(--serif);font-size:18px;letter-spacing:.1em;margin-bottom:16px;color:var(--ink)}
+  .bx-res-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .bx-res-head h2{margin-bottom:0}
+  .bx-share-mini{flex-shrink:0;font-family:var(--serif);font-size:12px;letter-spacing:.18em;color:var(--cinnabar);background:transparent;border:1px solid rgba(181,61,46,.45);border-radius:30px;padding:7px 18px;cursor:pointer;transition:all .2s}
+  .bx-share-mini:hover{background:rgba(181,61,46,.08);border-color:var(--cinnabar)}
 
   .bx-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
   @media(max-width:520px){.bx-methods{grid-template-columns:1fr}}
@@ -317,7 +321,7 @@ function calculate(){
   var maxVal=Math.max(lifeRec,ciRec,accidentRec,medicalRec);
   function pct(v){return Math.min(100,(v/maxVal*100)).toFixed(0);}
 
-  var html='<h2>保障缺口与保额建议</h2>'+
+  var html='<div class="bx-res-head"><h2>保障缺口与保额建议</h2><button class="bx-share-mini" onclick="shareResult()">分 享 结 果</button></div>'+
     '<div class="bx-methods">'+
       '<div class="bx-method hl"><div class="bm-name">生命价值法</div><div class="bm-val">'+hlv.toFixed(0)+' 万</div><div class="bm-note">未来收入现值</div></div>'+
       '<div class="bx-method"><div class="bm-name">双十法则</div><div class="bm-val">'+doubleTen.toFixed(0)+' 万</div><div class="bm-note">10倍年收入</div></div>'+

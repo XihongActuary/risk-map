@@ -7,3 +7,10 @@ desktop.ini
 
 # 本地依赖（本项目为纯静态站，不需要）
 node_modules/
+
+# 部署脚本/构建工具（纯静态站不需要，且已排除出线上部署）
+build_ppt.py
+write_notes.py
+add_share_batch.py
+add_share_remaining.py
+deploy_riskmap_api.py
