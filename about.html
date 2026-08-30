@@ -15,9 +15,11 @@
   .ab-hero .desc{margin-top:14px;font-size:14px;color:var(--ink-3);max-width:560px;line-height:1.8}
   .ab-hero .creed{margin-top:22px;font-family:var(--serif);font-size:13px;letter-spacing:.24em;color:var(--amber)}
 
-  .ab-intro{display:flex;gap:48px;align-items:flex-start;flex-wrap:wrap;justify-content:center;max-width:880px;margin:0 auto;padding:56px 28px 40px}
-  .ab-qr-side{text-align:center;flex-shrink:0}
-  .ab-qr-side .qr-img{width:180px;height:180px;border-radius:14px;border:1px solid var(--line-2);display:block}
+  .ab-intro{display:flex;gap:48px;align-items:flex-start;flex-wrap:wrap;justify-content:center;max-width:960px;margin:0 auto;padding:56px 28px 40px}
+  .ab-qr-side{display:flex;gap:24px;flex-shrink:0;flex-wrap:wrap;justify-content:center}
+  .ab-qr-item{text-align:center}
+  .ab-qr-side .qr-img{width:170px;height:170px;border-radius:14px;border:1px solid var(--line-2);display:block;margin:0 auto;transition:transform .25s,box-shadow .25s}
+  .ab-qr-side a:hover .qr-img{transform:translateY(-2px);box-shadow:0 8px 24px rgba(43,42,38,.12)}
   .ab-qr-side .qr-label{font-size:12px;color:var(--ink-3);letter-spacing:.15em;margin-top:12px}
   .ab-text-side{flex:1;min-width:300px;max-width:520px}
   .ab-text-side h2{font-family:var(--serif);font-size:22px;letter-spacing:.1em;color:var(--ink);margin-bottom:18px;line-height:1.5}
@@ -90,8 +92,16 @@
 
 <div class="ab-intro">
   <div class="ab-qr-side">
-    <img src="assets/img/qrcode.jpg" alt="西红精算公众号二维码" class="qr-img">
-    <div class="qr-label">扫码关注「西红精算」</div>
+    <div class="ab-qr-item">
+      <img src="assets/img/qrcode.jpg" alt="西红精算公众号二维码" class="qr-img">
+      <div class="qr-label">扫码关注「西红精算」</div>
+    </div>
+    <div class="ab-qr-item">
+      <a href="https://t.zsxq.com/JhXu6" target="_blank" rel="noopener">
+        <img src="assets/img/zsxq-qrcode.png" alt="知识星球二维码" class="qr-img">
+      </a>
+      <div class="qr-label">扫码加入「知识星球」</div>
+    </div>
   </div>
   <div class="ab-text-side">
     <h2>保险的本质，是对风险的识别与应对</h2>
